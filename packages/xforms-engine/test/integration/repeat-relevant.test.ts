@@ -104,44 +104,42 @@ describe('Interaction between `<repeat>` and `relevant`', () => {
     });
 
     describe('repeat', () => {
-      describe('1-based position predicates', () => {
-        it('is non-relevant when `relevant` is a static `false()` expression', async () => {
-          const scenario = await Scenario.init(
-            'Repeat relevance - false()',
-            html(
-              head(
-                title('Repeat relevance - false()'),
-                model(
-                  mainInstance(t('data id="repeat_relevance_false"', t('repeat1', t('q1')))),
-                  bind('/data/repeat1').relevant('false()')
-                )
-              ),
-              body(repeat('/data/repeat1', input('/data/repeat1/q1')))
-            )
-          );
+      it('is non-relevant when `relevant` is a static `false()` expression', async () => {
+        const scenario = await Scenario.init(
+          'Repeat relevance - false()',
+          html(
+            head(
+              title('Repeat relevance - false()'),
+              model(
+                mainInstance(t('data id="repeat_relevance_false"', t('repeat1', t('q1')))),
+                bind('/data/repeat1').relevant('false()')
+              )
+            ),
+            body(repeat('/data/repeat1', input('/data/repeat1/q1')))
+          )
+        );
 
-          const formDef = scenario.getFormDef();
+        const formDef = scenario.getFormDef();
 
-          expect(formDef.isRepeatRelevant(getRef('/data/repeat1[1]'))).toBe(false);
-        });
+        expect(formDef.isRepeatRelevant(getRef('/data/repeat1[1]'))).toBe(false);
+      });
 
-        it('is non-relevant when a repeat node-set is bound with a static `relevant="false()"` expression (non-`FormDef` alternate)', async () => {
-          const scenario = await Scenario.init(
-            'Repeat relevance - false()',
-            html(
-              head(
-                title('Repeat relevance - false()'),
-                model(
-                  mainInstance(t('data id="repeat_relevance_false"', t('repeat1', t('q1')))),
-                  bind('/data/repeat1').relevant('false()')
-                )
-              ),
-              body(repeat('/data/repeat1', input('/data/repeat1/q1')))
-            )
-          );
+      it('is non-relevant when a repeat node-set is bound with a static `relevant="false()"` expression (non-`FormDef` alternate)', async () => {
+        const scenario = await Scenario.init(
+          'Repeat relevance - false()',
+          html(
+            head(
+              title('Repeat relevance - false()'),
+              model(
+                mainInstance(t('data id="repeat_relevance_false"', t('repeat1', t('q1')))),
+                bind('/data/repeat1').relevant('false()')
+              )
+            ),
+            body(repeat('/data/repeat1', input('/data/repeat1/q1')))
+          )
+        );
 
-          expect(scenario.getInstanceNode('/data/repeat1[1]')).toBeNonRelevant();
-        });
+        expect(scenario.getInstanceNode('/data/repeat1[1]')).toBeNonRelevant();
       });
 
       describe('instance relevance', () => {
