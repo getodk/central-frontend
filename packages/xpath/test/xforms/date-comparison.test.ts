@@ -37,7 +37,7 @@ describe('date comparison', () => {
   });
 
   describe('today', () => {
-    it('should be less than today()', () => {
+    it('should not be less than today()', () => {
       testContext.assertBooleanValue(todayExpression + ' < today()', false);
     });
 

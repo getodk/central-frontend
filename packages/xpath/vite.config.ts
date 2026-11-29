@@ -117,7 +117,6 @@ export default defineConfig(() => {
         headless: true,
         screenshotFailures: false,
       },
-      setupFiles: ['test/setup.ts'],
       environment: TEST_ENVIRONMENT,
       globals: false,
       include: ['test/**/*.test.ts'],

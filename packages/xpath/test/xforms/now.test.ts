@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { XFormsTestContext } from '../helpers.ts';
 import { createXFormsTestContext } from '../helpers.ts';
+import { Temporal } from 'temporal-polyfill';
 
 describe('#now()', () => {
   let testContext: XFormsTestContext;
@@ -15,11 +16,7 @@ describe('#now()', () => {
   // > under the dateTime datatype.
   it('should return a timestamp for this instant', () => {
     // given
-    const now = new Date();
-    const today = `${now.getFullYear()}-${(1 + now.getMonth()).toString().padStart(2, '0')}-${now
-      .getDate()
-      .toString()
-      .padStart(2, '0')}`;
+    const today = Temporal.Now.plainDateISO(TZ).toString();
 
     // when
     const result = testContext.evaluate('now()', null, XPathResult.STRING_TYPE).stringValue;

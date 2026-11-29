@@ -22,10 +22,7 @@ export const today = new FunctionImplementation('today', [], (context) => {
     microsecond: 0,
     nanosecond: 0,
   });
-
-  return new DateLikeEvaluation(context, todayDateTime.toPlainDate(), {
-    numberValue: todayDateTime.epochMilliseconds / DAY_MILLISECONDS,
-  });
+  return new DateLikeEvaluation(context, todayDateTime.toPlainDate());
 });
 
 export const xfNow = new FunctionImplementation('now', [], (context) => {
