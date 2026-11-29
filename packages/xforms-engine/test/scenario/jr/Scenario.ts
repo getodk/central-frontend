@@ -816,7 +816,7 @@ export class Scenario {
         return;
       }
 
-      if (!this.proposed_canCreateOrRemoveRepeat(positionPredicatedReference)) {
+      if (!this.canCreateOrRemoveRepeat(positionPredicatedReference)) {
         return;
       }
 
@@ -865,17 +865,7 @@ export class Scenario {
     return !this.isCountControlled(node);
   }
 
-  /**
-   * **PORTING NOTES**
-   *
-   * This method is proposed as an alternative to
-   * {@link JRFormDef.canCreateRepeat}, intended to be roughly equivalent in
-   * semantics without reliance on several aspects of JavaRosa internal APIs.
-   * The intent is that we might share test logic with JavaRosa exercising the
-   * question "can I create a repeat instance in this specified
-   * range/sequence/series?"
-   */
-  proposed_canCreateOrRemoveRepeat(repeatRangeReference: string): boolean {
+  canCreateOrRemoveRepeat(repeatRangeReference: string): boolean {
     const node = getNodeForReference(this.instanceRoot, repeatRangeReference);
 
     if (node == null) {
