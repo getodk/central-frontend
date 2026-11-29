@@ -21,10 +21,6 @@ import setvalueAction from '../../scenario/fixtures/test-javarosa/resources/form
 import groupWithNodeset from '../../scenario/fixtures/test-javarosa/resources/group-with-nodeset-attr.xml?raw';
 import groupWithRef from '../../scenario/fixtures/test-javarosa/resources/group-with-ref-attr.xml?raw';
 
-interface FailureExpectationOptions {
-  readonly disregardJavaRosaFailureExpectation: boolean;
-}
-
 /**
  * **PORTING NOTES**
  *
@@ -58,9 +54,7 @@ interface FailureExpectationOptions {
  *     - In some cases, an expected error seems highly unlikely to represent a
  *       valid/meaningful requirement (e.g. acknowledging a limitiation in
  *       current JavaRosa behavior, with known deviation from pertinent aspects
- *       of the spec). In those cases, the test will be parameterized with
- *       {@link FailureExpectationOptions} to demonstrate both JavaRosa's
- *       expectation and the behavior most consistent with spec expectations.
+ *       of the spec).
  *
  *     - Otherwise, if an expected error condition does not occur, the test will
  *       be run with {@link it.fails} so we'll know to update it for future
@@ -188,7 +182,7 @@ describe('Form initialization smoke tests', () => {
       expect(restored.getTitle()).toBe('Form with a Range');
     });
 
-    it('form with rank rank', async () => {
+    it('initializes a form with a rank question correctly', async () => {
       const scenario = await Scenario.init(rank);
       expect(scenario.getTitle()).toBe('Rank Form');
       scenario.next('/data/rankWidget');
@@ -239,10 +233,6 @@ describe('Form initialization smoke tests', () => {
       };
 
       await expect(init).rejects.toThrow("Select question 'First' has no choices");
-    });
-
-    it('form with meta namespace', async () => {
-      await Scenario.init(metaNamespace);
     });
 
     it('save and restore form with meta namespace', async () => {
@@ -343,7 +333,7 @@ describe('Form initialization smoke tests', () => {
       );
     });
 
-    it('parseFormWithSubmissionElement', async () => {
+    it('initializes a form with a submission element without errors', async () => {
       await Scenario.init(submissionElement);
 
       // // Given & When
