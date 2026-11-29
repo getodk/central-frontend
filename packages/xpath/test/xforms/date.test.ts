@@ -88,7 +88,6 @@ describe('#date()', () => {
 
       describe('with explicit number() call', () => {
         it('example 1', () => {
-          // TODO remove all rounded?
           testContext.assertNumberValue('number("2018-01-01" + 1)', 17533);
         });
       });
