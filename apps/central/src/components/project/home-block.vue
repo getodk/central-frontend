@@ -161,7 +161,7 @@ export default {
 @import '../../assets/scss/mixins';
 
 .project-home-block {
-  margin-bottom: 15px;
+  margin-bottom: 30px;
 
   .title {
     font-size: 18px;
