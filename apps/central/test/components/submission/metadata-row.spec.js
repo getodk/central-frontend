@@ -40,6 +40,15 @@ describe('SubmissionMetadataRow', () => {
     td.text().should.equal('1000');
   });
 
+  it('renders a link to submission details on the row number', () => {
+    mockLogin();
+    testData.extendedForms.createPast(1, { xmlFormId: 'a b', submissions: 1 });
+    testData.extendedSubmissions.createPast(1, { instanceId: 'c d' });
+    const link = mountComponent().getComponent('.row-number a');
+    link.attributes('target').should.equal('_blank');
+    link.props().to.should.equal('/projects/1/forms/a%20b/submissions/c%20d');
+  });
+
   describe('submitter name', () => {
     it('shows the submitter name for a form', async () => {
       mockLogin({ displayName: 'Alice Allison' });

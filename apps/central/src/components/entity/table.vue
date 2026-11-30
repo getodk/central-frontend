@@ -14,13 +14,13 @@ except according to the terms contained in the LICENSE file.
     :data="odataEntities.value" key-prop="__id"
     :frozen-only="properties == null" divider @action="afterAction">
     <template #head-frozen>
-      <th class="col-actions"></th>
       <th><span class="sr-only">{{ $t('common.rowNumber') }}</span></th>
       <th v-if="!deleted && project.verbs.has('entity.delete')" class="col-select-row">
         <label :aria-label="$t('action.selectRow')">
           <input type="checkbox" :checked="allSelected" @change="changeAllSelection($event.target.checked)">
         </label>
       </th>
+      <th class="col-actions"></th>
       <th>{{ $t('header.createdBy') }}</th>
       <th>{{ $t('header.createdAt') }}</th>
       <th v-if="!deleted">{{ $t('common.lastUpdate') }}</th>

@@ -23,7 +23,10 @@ const mountComponent = (props = undefined) => {
     props: mergedProps,
     container: {
       router: mockRouter('/projects/1/entity-lists/trees/entities'),
-      requestData: { project: testData.extendedProjects.last() }
+      requestData: {
+        project: testData.extendedProjects.last(),
+        dataset: testData.extendedDatasets.last()
+      }
     }
   });
 };
@@ -34,6 +37,15 @@ describe('EntityMetadataRow', () => {
     testData.extendedEntities.createPast(1);
     const td = mountComponent({ rowNumber: 1000 }).get('.row-number');
     td.text().should.equal('1000');
+  });
+
+  it('renders a link to entity details on the row number', () => {
+    mockLogin();
+    testData.extendedDatasets.createPast(1, { name: 'trees' });
+    testData.extendedEntities.createPast(1, { uuid: 'abc123' });
+    const link = mountComponent().getComponent('.row-number a');
+    link.attributes('target').should.equal('_blank');
+    link.props().to.should.equal('/projects/1/entity-lists/trees/entities/abc123');
   });
 
   it('shows the creator name for an entity', async () => {
