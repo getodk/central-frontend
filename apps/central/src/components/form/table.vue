@@ -79,7 +79,7 @@ export default {
   margin-bottom: 0px;
   table-layout: fixed;
 
-  // if the following widths are changed then form-row.vue should be updated as well
+  // if the following widths are changed then form-row.vue and trash-row.vue should be updated as well
   .review-state {
     width: 360px; // 120 * 3col;
   }

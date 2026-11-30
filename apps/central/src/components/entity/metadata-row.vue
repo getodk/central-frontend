@@ -11,6 +11,16 @@ except according to the terms contained in the LICENSE file.
 -->
 <template>
   <tr class="entity-metadata-row" :class="{ 'entity-row-selected': entity.__system.selected }">
+    <td class="row-number">
+      <router-link :to="entityDetailsPath" target="_blank" @click.stop>
+        {{ $n(rowNumber, 'noGrouping') }}
+      </router-link>
+    </td>
+    <td v-if="!deleted && verbs.has('entity.delete')" class="col-select-row">
+      <label :aria-label="$t('action.selectRow')" @click.stop>
+        <input type="checkbox" :checked="entity.__system.selected" @change="$emit('selectionChanged', $event.target.checked)">
+      </label>
+    </td>
     <td class="col-actions">
       <entity-actions v-if="!deleted" :entity="entity" :awaiting-response="awaitingResponse"/>
       <div v-else-if="deleted && verbs.has('entity.restore')" class="btn-group">
@@ -20,12 +30,6 @@ except according to the terms contained in the LICENSE file.
           <span class="icon-recycle"></span>{{ $t('action.restore') }}<spinner :state="awaitingResponse"/>
         </button>
       </div>
-    </td>
-    <td class="row-number">{{ $n(rowNumber, 'noGrouping') }}</td>
-    <td v-if="!deleted && verbs.has('entity.delete')" class="col-select-row">
-      <label :aria-label="$t('action.selectRow')" @click.stop>
-        <input type="checkbox" :checked="entity.__system.selected" @change="$emit('selectionChanged', $event.target.checked)">
-      </label>
     </td>
     <td class="creator-name">
       <span v-tooltip.text>{{ entity.__system.creatorName }}</span>
@@ -46,14 +50,19 @@ except according to the terms contained in the LICENSE file.
 </template>
 
 <script setup>
+import { computed } from 'vue';
+
 import DateTime from '../date-time.vue';
 import EntityActions from './actions.vue';
 import Spinner from '../spinner.vue';
 
+import useRoutes from '../../composables/routes';
+import { useRequestData } from '../../request-data';
+
 defineOptions({
   name: 'EntityMetadataRow'
 });
-defineProps({
+const props = defineProps({
   entity: {
     type: Object,
     required: true
@@ -73,6 +82,12 @@ defineProps({
   awaitingResponse: Boolean
 });
 defineEmits(['selectionChanged']);
+
+const { dataset } = useRequestData();
+const { entityPath } = useRoutes();
+
+const entityDetailsPath = computed(() =>
+  entityPath(dataset.projectId, dataset.name, props.entity.__id));
 </script>
 
 <style lang="scss">

@@ -14,8 +14,8 @@ except according to the terms contained in the LICENSE file.
     :data="chunkyOData" key-prop="__id" :frozen-only="fields == null" divider
     @action="handleActions">
     <template #head-frozen>
-      <th class="col-actions"></th>
       <th><span class="sr-only">{{ $t('common.rowNumber') }}</span></th>
+      <th class="col-actions"></th>
       <th v-if="!draft">{{ $t('header.submitterName') }}</th>
       <th>{{ $t('header.submissionDate') }}</th>
       <th v-if="!draft && !deleted">{{ $t('header.state') }}</th>

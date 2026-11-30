@@ -73,15 +73,17 @@ const htmlClass = computed(() => {
   &.approved { @include review-state-color($color-success); }
   &.rejected { @include review-state-color($color-danger); }
 
-  // Minimize the CSS specificity to make it easy to override this style (e.g.,
-  // in FeedEntry).
-  :where(&) [class^="icon-"] { margin-right: $margin-right-icon; }
-
   &.align {
     .icon-dot-circle-o, .icon-pencil, .icon-check-circle, .icon-times-circle {
       padding-left: 1px;
       padding-right: 1px;
     }
+
+    [class^="icon-"] { margin-right: $margin-right-icon; }
+  }
+
+  &.tag {
+    padding: 4px 10px 4px 6px;
   }
 }
 </style>

@@ -4166,10 +4166,6 @@
       "title": {
         "string": "Trash"
       },
-      "trashCount": {
-        "string": "({count})",
-        "developer_comment": "{count} is the number of Forms in the trash."
-      },
       "alert": {
         "restore": {
           "string": "The Form “{name}” has been successfully restored."

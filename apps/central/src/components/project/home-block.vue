@@ -61,7 +61,7 @@ except according to the terms contained in the LICENSE file.
           <a href="#" role="button" class="expand-button" @click.prevent="toggleDatasetExpanded">
             <template v-if="!datasetExpanded">
               {{ $tcn('showMoreDatasets', numDatasets) }}
-              <span v-if="hiddenConflicts > 0" class="tag tag-danger">
+              <span v-if="hiddenConflicts > 0" class="tag tag-danger hidden-conflicts">
                 <span class="icon-warning"></span>
                 {{ $n(hiddenConflicts) }}
               </span>
@@ -161,18 +161,18 @@ export default {
 @import '../../assets/scss/mixins';
 
 .project-home-block {
-  margin-bottom: 15px;
+  margin-bottom: 30px;
 
   .title {
     font-size: 18px;
     font-weight: bold;
     letter-spacing: -0.02em;
-    margin-top: 20px;
-    margin-bottom: 5px;
     background-color: $color-page-background;
     box-shadow: 0 0 20px $color-page-background;
     position: sticky;
     top: 0;
+    padding: 10px 0;
+    z-index: 1; // icons are transformed (creating a new stacking context)
   }
 
   .encrypted {
@@ -219,11 +219,15 @@ export default {
     &:focus {
       background-color: transparent;
     }
+
+    .hidden-conflicts {
+      vertical-align: -5px;
+    }
+    .icon-angle-down, .icon-angle-up {
+      margin-left: 5px;
+    }
   }
 
-  .icon-angle-down, .icon-angle-up {
-    margin-left: 5px;
-  }
 
   .icon-warning {
     color: $color-text-muted;
