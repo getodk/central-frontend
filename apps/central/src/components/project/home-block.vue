@@ -167,12 +167,12 @@ export default {
     font-size: 18px;
     font-weight: bold;
     letter-spacing: -0.02em;
-    margin-top: 20px;
-    margin-bottom: 5px;
     background-color: $color-page-background;
     box-shadow: 0 0 20px $color-page-background;
     position: sticky;
     top: 0;
+    padding: 10px 0;
+    z-index: 1; // icons are transformed (creating a new stacking context)
   }
 
   .encrypted {
