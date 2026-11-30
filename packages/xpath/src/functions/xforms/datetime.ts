@@ -14,7 +14,7 @@ import { isValidTimeString } from '../../lib/datetime/predicates.ts';
 import { DateLikeEvaluation } from '../../evaluations/DateLikeEvaluation.ts';
 
 export const today = new FunctionImplementation('today', [], (context) => {
-  const todayDateTime = now(context.timeZone).withTimeZone('UTC').with({
+  const todayDateTime = now(context.timeZone).with({
     hour: 0,
     minute: 0,
     second: 0,
