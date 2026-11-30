@@ -148,7 +148,7 @@ export default {
         position: absolute;
         transform: rotate(-45deg);
         transform-origin: center left;
-        width: 120px;
+        width: 85px;
 
         overflow: hidden;
         text-overflow: ellipsis;
