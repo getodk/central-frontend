@@ -24,7 +24,7 @@ const reviewStateTag = new Map()
   .set(null, 'tag-info')
   .set('hasIssues', 'tag-warning')
   .set('approved', 'tag-success')
-  .set('edited', 'tag-default')
+  .set('edited', 'tag-info')
   .set('rejected', 'tag-danger');
 reviewStateTag.set('received', reviewStateTag.get(null));
 

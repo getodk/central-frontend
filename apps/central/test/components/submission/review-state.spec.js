@@ -21,7 +21,7 @@ describe('SubmissionReviewState', () => {
 
   it('renders correctly for edited', () => {
     const component = mountComponent({ value: 'edited' });
-    component.classes('tag-default').should.be.true;
+    component.classes('tag-info').should.be.true;
     component.find('.icon-pencil').exists().should.be.true;
     component.text().should.equal('Edited');
   });
