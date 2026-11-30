@@ -45,7 +45,7 @@ except according to the terms contained in the LICENSE file.
       <template v-else-if="entry.action === 'entity.create'">
         <span class="icon-magic"></span>
         <i18n-t v-if="entry.details.source?.submission != null"
-          keypath="title.entity.create.submission">
+          keypath="title.entity.create.inDataset">
           <template #label>
             <span class="entity-label">{{ entity.currentVersion.label }}</span>
           </template>
@@ -73,7 +73,15 @@ except according to the terms contained in the LICENSE file.
       <template v-else-if="entry.action === 'entity.bulk.upsert'">
         <span class="icon-cloud-upload"></span>
         <div class="bulk-event">
-          <i18n-t keypath="title.entity.create.submission">
+          <i18n-t v-if="entityVersion.version == 1" keypath="title.entity.create.inDataset">
+            <template #label>
+              <span class="entity-label">{{ entity.currentVersion.label }}</span>
+            </template>
+            <template #dataset>
+              <dataset-link :project-id="projectId" :name="datasetName"/>
+            </template>
+          </i18n-t>
+          <i18n-t v-else keypath="title.entity.update_version.inDataset">
             <template #label>
               <span class="entity-label">{{ entity.currentVersion.label }}</span>
             </template>
@@ -82,6 +90,11 @@ except according to the terms contained in the LICENSE file.
             </template>
           </i18n-t>
         </div>
+        <span class="entity-version-tag">
+          <router-link :to="versionAnchor(entityVersion.version)">
+            {{ $t('common.versionShort', entityVersion) }}
+          </router-link>
+        </span>
         <div class="bulk-source">
           <i18n-t keypath="title.entity.create.bulkSource">
             <template #name>
@@ -277,7 +290,7 @@ const showBranchData = () => {
       "entity": {
         "create": {
           // @transifexKey component.SubmissionFeedEntry.title.entity.create
-          "submission": "Created Entity {label} in {dataset} Entity List",
+          "inDataset": "Created Entity {label} in {dataset} Entity List",
           // This text is shown in a list of events. {name} is the name of a Web
           // User.
           "api": "Entity {label} created by {name}",
@@ -286,6 +299,7 @@ const showBranchData = () => {
           "bulkSource": "File {name} uploaded by {actor}"
         },
         "update_version": {
+          "inDataset": "Updated Entity {label} in {dataset} Entity List",
           "submission": {
             "notDeleted": "Data updated by Submission {instanceName}",
             "deleted": {

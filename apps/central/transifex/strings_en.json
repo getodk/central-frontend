@@ -2530,6 +2530,9 @@
             }
           },
           "update_version": {
+            "inDataset": {
+              "string": "Updated Entity {label} in {dataset} Entity List"
+            },
             "submission": {
               "notDeleted": {
                 "string": "Data updated by Submission {instanceName}"
