@@ -61,7 +61,7 @@ except according to the terms contained in the LICENSE file.
           <a href="#" role="button" class="expand-button" @click.prevent="toggleDatasetExpanded">
             <template v-if="!datasetExpanded">
               {{ $tcn('showMoreDatasets', numDatasets) }}
-              <span v-if="hiddenConflicts > 0" class="tag tag-danger">
+              <span v-if="hiddenConflicts > 0" class="tag tag-danger hidden-conflicts">
                 <span class="icon-warning"></span>
                 {{ $n(hiddenConflicts) }}
               </span>
@@ -219,11 +219,15 @@ export default {
     &:focus {
       background-color: transparent;
     }
+
+    .hidden-conflicts {
+      vertical-align: -5px;
+    }
+    .icon-angle-down, .icon-angle-up {
+      margin-left: 5px;
+    }
   }
 
-  .icon-angle-down, .icon-angle-up {
-    margin-left: 5px;
-  }
 
   .icon-warning {
     color: $color-text-muted;
