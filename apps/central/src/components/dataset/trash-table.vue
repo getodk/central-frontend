@@ -15,11 +15,10 @@ except according to the terms contained in the LICENSE file.
       <summary>
         <div class="trash-list-header">
           <span class="trash-list-title">
-            <span :class="{ 'icon-chevron-right': isDatasetTrashCollapsed, 'icon-chevron-down': !isDatasetTrashCollapsed }" class="trash-expander"></span>
-            <span class="icon-trash"></span>
             <span>{{ $t('common.trash') }}</span>
           </span>
-          <span class="trash-list-count">{{ $t('trashCount', { count: $n(datasets.length, 'default') }) }}</span>
+          <span class="badge">{{ $n(datasets.length, 'default') }}</span>
+          <span :class="{ 'icon-chevron-right': isDatasetTrashCollapsed, 'icon-chevron-down': !isDatasetTrashCollapsed }" class="trash-expander"></span>
           <span class="trash-list-note">{{ $t('message') }}</span>
         </div>
       </summary>
@@ -30,7 +29,7 @@ except according to the terms contained in the LICENSE file.
             <th class="entities">{{ $t('header.entities') }}</th>
             <th>{{ $t('header.lastEntity') }}</th>
             <th>{{ $t('deletedAt') }}</th>
-            <th>{{ $t('header.actions') }}</th>
+            <th></th>
           </tr>
         </thead>
         <tbody v-if="datasets.dataExists">
@@ -72,7 +71,6 @@ const onToggleTrashExpansion = (evt) => {
   }
 
   .entities {
-    text-align: right;
     padding-right: 10%;
   }
 
@@ -84,35 +82,26 @@ const onToggleTrashExpansion = (evt) => {
     display: flex;
     align-items: center;
     cursor: pointer;
+    margin-bottom: 20px;
 
     .trash-expander {
-      display: inline-block;
-      width: 1em;
-      margin-right: 15px;
-      font-size: 12px;
-    }
-
-    .icon-trash {
-      padding-right: 8px;
-    }
-
-    .trash-count {
-      font-weight: normal;
-      color: black;
+      margin-left: 15px;
+      margin-top: 3px;
     }
 
     .trash-list-title {
-      font-size: 26px;
-      font-weight: 700;
+      font-size: 24px;
       color: $color-danger;
       display: flex;
       align-items: center;
     }
 
-    .trash-list-count {
-      font-size: 20px;
-      color: $color-text-muted;
-      padding-left: 4px;
+    .badge {
+      background-color: $color-action-light;
+      color: $color-text;
+      margin-left: 4px;
+      font-weight: normal;
+      font-size: 14px;
     }
 
     .trash-list-note {
@@ -134,8 +123,6 @@ const onToggleTrashExpansion = (evt) => {
     "en": {
       // @transifexKey component.EntityTable.header.deletedAt
       "deletedAt": "Deleted at",
-      // @transifexKey component.FormTrashList.trashCount
-      "trashCount": "({count})",
       "message": "Entity Lists are deleted after 30 days in the Trash"
     }
   }

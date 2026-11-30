@@ -116,16 +116,14 @@ export default {
 @import '../../assets/scss/variables';
 
 .form-trash-row {
+  .table {
+    table-layout: fixed;
+  }
   .table tbody & td { vertical-align: middle; }
 
   td {
-    font-size: 16px;
     padding: 3px 0px 3px 6px;
     color: $color-text-secondary;
-  }
-
-  .name {
-    font-size: 18px;
   }
 
   .duplicate-form-id {
@@ -135,20 +133,19 @@ export default {
   }
 
   .deleted {
-    width: 300px;
+    width: 360px;
     text-align: right;
   }
 
   .last-submission {
-    width: 150px;
+    width: 170px;
   }
 
   .total-submissions {
-    width: 100px;
+    width: 120px;
   }
 
   .last-submission, .total-submissions {
-    text-align: right;
     [class*='icon'] {
       margin-left: 5px;
       color: $color-text-muted;
@@ -156,7 +153,11 @@ export default {
   }
 
   .actions {
-    width: 100px;
+    width: 150px;
+
+    .btn {
+      width: 100%;
+    }
   }
 
   .deleted-date {

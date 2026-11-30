@@ -81,7 +81,7 @@ describe('FormTrashList', () => {
       .respondWithData(() => [{ xmlFormId: 'a', deletedAt: new Date().toISOString() }])
       .afterResponses(component => {
         component.get('#form-trash-list-title').text().should.equal('Trash');
-        component.get('#form-trash-list-count').text().should.equal('(1)');
+        component.get('.badge').text().should.equal('1');
         component.get('#form-trash-list-note').text().should.equal('Forms and Form-related data are deleted after 30 days in the Trash');
       }));
 });
