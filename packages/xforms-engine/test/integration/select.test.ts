@@ -579,24 +579,7 @@ describe('SelectCachingTest.java', () => {
 });
 
 describe('SelectChoiceTest.java', () => {
-  /**
-   * **PORTING NOTES**
-   *
-   * - Call to {@link Scenario.newInstance} has been updated to reflect the fact
-   *   that it returns a new {@link Scenario} instance (more detail on the
-   *   method's JSDoc).
-   *
-   * - This test is select-specific, and comes from a select-specific JavaRosa
-   *   file (er "bag"/"vat" 😂 @lognaturel), but falls into the same category as
-   *   those from `FormDefSerializationTest.java` (also skipped in
-   *   {@link ./serialization.test.ts}).
-   *
-   * - Note: this test would hypothetically pass with a call to
-   *   {@link Scenario.serializeAndRestoreInstanceState}, but the test
-   *   would lose its meaning with that change. It is clearly intended to
-   *   exercise **form serde**.
-   */
-  it.skip('value_should_continue_being_an_empty_string_after_deserialization', async () => {
+  it('value should continue being an empty string after deserialization', async () => {
     const scenario = await Scenario.init(
       'SelectChoice.getValue() regression test form',
       html(
@@ -615,13 +598,11 @@ describe('SelectChoiceTest.java', () => {
 
     expect(scenario.getQuestionAtIndex('select').getChoice(0).getValue()).toBe('');
 
-    const deserializedScenario = await scenario.serializeAndDeserializeForm();
+    const deserialized = await scenario.serializeAndRestoreInstanceState();
 
-    const newInstance = deserializedScenario.newInstance();
+    deserialized.next('/data/the-choice');
 
-    newInstance.next('/data/the-choice');
-
-    expect(newInstance.getQuestionAtIndex('select').getChoice(0).getValue()).toBe('');
+    expect(deserialized.getQuestionAtIndex('select').getChoice(0).getValue()).toBe('');
   });
 
   /**
