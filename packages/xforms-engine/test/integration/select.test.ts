@@ -635,13 +635,11 @@ describe('SelectChoiceTest.java', () => {
 
     expect(scenario.getQuestionAtIndex('select').getChoice(0).getValue()).toBe('');
 
-    const deserializedScenario = await scenario.serializeAndRestoreInstanceState();
+    const deserialized = await scenario.serializeAndRestoreInstanceState();
 
-    const newInstance = deserializedScenario.newInstance();
+    deserialized.next('/data/the-choice');
 
-    newInstance.next('/data/the-choice');
-
-    expect(newInstance.getQuestionAtIndex('select').getChoice(0).getValue()).toBe('');
+    expect(deserialized.getQuestionAtIndex('select').getChoice(0).getValue()).toBe('');
   });
 
   /**
