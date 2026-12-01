@@ -231,12 +231,6 @@ describe('Form initialization smoke tests', () => {
      *   filter expression's predicate will never produce any items?
      */
     it.fails('throws exception on empty select', async () => {
-      // exceptionRule.expect(XFormParseException.class);
-      // exceptionRule.expectMessage("Select question 'First' has no choices");
-
-      // Path formName = r("internal_empty_select.xml");
-      // FormDef formDef = parse(formName);
-
       const init = async () => {
         await Scenario.init(internalEmptySelect);
       };
