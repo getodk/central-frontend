@@ -163,7 +163,7 @@ defineExpose({ afterUpdate, afterDelete });
     padding: 0;
 
     label {
-      padding: 14px 15px;
+      padding: 11px 15px;
       cursor: pointer;
       margin-bottom: 0;
 
