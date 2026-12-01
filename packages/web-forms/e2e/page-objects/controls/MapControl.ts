@@ -1,17 +1,15 @@
 import { expect, Locator, Page } from '@playwright/test';
+import type Map from 'ol/Map.js';
 import { expectFullScreenScreenshot, expectScreenshot } from '../../screenshot.ts';
 
-const matchSettledCountOtherThan = (settledCount: string | null) => {
-  return new RegExp(`^(?!${settledCount}$)\\d+$`);
-};
-
 const SCREENSHOT_RETRY_TIMEOUT = 5000;
+
+type MapElement = HTMLElement & { mapInstance: Map };
 
 export class MapControl {
   private readonly MAP_COMPONENT_SELECTOR = '.map-block-component';
   private readonly MAP_CONTAINER_SELECTOR = '.map-container';
   private readonly MAP_SELECTOR = '.map-block';
-  private readonly SETTLED_ATTRIBUTE = 'data-render-settled';
 
   private readonly page: Page;
 
@@ -246,21 +244,46 @@ export class MapControl {
     );
   }
 
+  private async waitForSettledRender(map: Locator) {
+    await map.evaluate((element: MapElement) => {
+      const mapInstance = element.mapInstance;
+      const isViewMoving = () => {
+        const view = mapInstance.getView();
+        return view.getAnimating() || view.getInteracting();
+      };
+
+      return new Promise<void>((resolve) => {
+        const resolveWhenSettled = () => {
+          if (isViewMoving()) {
+            return;
+          }
+          mapInstance.un('rendercomplete', resolveWhenSettled);
+          resolve();
+        };
+        mapInstance.on('rendercomplete', resolveWhenSettled);
+        mapInstance.render();
+      });
+    });
+  }
+
   private async waitForMapToSettle(mapComponent: Locator) {
     const map = mapComponent.locator(this.MAP_SELECTOR);
     await this.waitForNextPaint(map);
-    await expect(map).toHaveAttribute(this.SETTLED_ATTRIBUTE);
+    await this.waitForSettledRender(map);
     await this.page.waitForLoadState('networkidle');
   }
 
   private async moveMapAndWaitToSettle(mapComponent: Locator, moveMap: () => Promise<void>) {
     const map = mapComponent.locator(this.MAP_SELECTOR);
-    const settledCount = await map.getAttribute(this.SETTLED_ATTRIBUTE);
+    const move = await map.evaluateHandle((element: MapElement) => {
+      const started = new Promise<void>((resolve) =>
+        element.mapInstance.once('movestart', () => resolve())
+      );
+      return { started };
+    });
     await moveMap();
-    await expect(map).toHaveAttribute(
-      this.SETTLED_ATTRIBUTE,
-      matchSettledCountOtherThan(settledCount)
-    );
+    await move.evaluate(({ started }) => started);
+    await this.waitForSettledRender(map);
   }
 
   private async expectRedrawnMapScreenshot(

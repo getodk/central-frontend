@@ -78,26 +78,19 @@ const DEFAULT_VIEW_PROJECTION = 'EPSG:3857';
 
 export const ODK_VALUE_PROPERTY = 'odk_value';
 
-const RENDER_SETTLED_ATTRIBUTE = 'data-render-settled';
+interface MapContainer extends HTMLElement {
+  mapInstance?: Map;
+}
 
-const isViewMoving = (map: Map) => {
-  const view = map.getView();
-  return view.getAnimating() || view.getInteracting();
+const exposeMapOnContainer = (map: Map, mapContainer: MapContainer) => {
+  mapContainer.mapInstance = map;
 };
 
-const markRenderSettled = (map: Map, mapContainer: HTMLElement, frameIndex = 0) => {
-  if (isViewMoving(map)) {
-    mapContainer.removeAttribute(RENDER_SETTLED_ATTRIBUTE);
-    return;
+const removeMapFromContainer = (map: Map) => {
+  const mapContainer: MapContainer | undefined = map.getTargetElement();
+  if (mapContainer) {
+    delete mapContainer.mapInstance;
   }
-  mapContainer.setAttribute(RENDER_SETTLED_ATTRIBUTE, String(frameIndex));
-};
-
-const trackRenderSettled = (map: Map, mapContainer: HTMLElement) => {
-  map.on(['movestart', 'loadstart'], () => mapContainer.removeAttribute(RENDER_SETTLED_ATTRIBUTE));
-  map.on('rendercomplete', (event) =>
-    markRenderSettled(map, mapContainer, event.frameState?.index)
-  );
 };
 
 interface MapErrorMessage {
@@ -190,7 +183,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
       interactions: defaultInteractions({ doubleClickZoom: false }),
       moveTolerance: 8, // Prevents micro-panning from suppressing click events
     });
-    trackRenderSettled(mapInstance, mapContainer);
+    exposeMapOnContainer(mapInstance, mapContainer);
 
     baseLayer = useBaseLayer(mapInstance, config.provider, () => showProviderError());
     mapViewControls = useMapViewControls(mapInstance);
@@ -515,6 +508,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
       }
       mapInstance.getInteractions().clear();
       mapInstance.getOverlays().clear();
+      removeMapFromContainer(mapInstance);
       mapInstance.dispose();
       mapInstance.setTarget();
       mapInstance = undefined;
