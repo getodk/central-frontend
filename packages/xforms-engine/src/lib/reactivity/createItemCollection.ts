@@ -13,7 +13,7 @@ import type { EngineXPathEvaluator } from '../../integration/xpath/EngineXPathEv
 import type { ItemDefinition } from '../../parse/body/control/ItemDefinition.ts';
 import type { ItemsetDefinition } from '../../parse/body/control/ItemsetDefinition.ts';
 import type { ItemCollectionDefinition } from '../../parse/body/control/parseItemCollection.ts';
-import { createComputedExpression, type ComputedExpression } from './createComputedExpression.ts';
+import { createComputedExpression } from './createComputedExpression.ts';
 import type { ReactiveScope } from './scope.ts';
 import { createTextRange } from './text/createTextRange.ts';
 
@@ -31,7 +31,7 @@ const labelError = (label: ClientTextRange<'item-label'>): Error | null => {
   return label instanceof TextRange ? label.error : null;
 };
 
-type ItemProperty = [string, ComputedExpression<'string'>];
+type ItemProperty = [name: string, value: string];
 
 const registerItemsError = (
   control: ItemCollectionControl,
@@ -125,10 +125,17 @@ const createItemsetItemLabel = (
   return createTextRange(context, 'item-label', label);
 };
 
+const readItemProperties = (itemNode: EngineXPathNode): ItemProperty[] => {
+  return itemNode
+    .getXPathChildNodes()
+    .filter((node) => node.nodeType === 'static-element')
+    .map((node): ItemProperty => [node.qualifiedName.localName, node.getXPathValue()]);
+};
+
 interface ItemsetItem {
   label(): ClientTextRange<'item-label'>;
   value(): string;
-  properties: Array<[string, () => string]>;
+  properties: ItemProperty[];
   context: ItemsetItemEvaluationContext;
 }
 
@@ -186,19 +193,10 @@ const createItemsetItems = (
           });
           const label = createItemsetItemLabel(context, itemset, value);
 
-          const nodeElements = itemNode
-            .getXPathChildNodes()
-            .filter((node) => node.nodeType === 'static-element');
-          const properties = itemset.getPropertiesExpressions(nodeElements).map((expression) => {
-            return [
-              expression.toString(),
-              createComputedExpression(context, expression),
-            ] as ItemProperty;
-          });
           return {
             label,
             value,
-            properties,
+            properties: readItemProperties(itemNode),
             context,
           };
         });
@@ -218,9 +216,7 @@ const createItemset = (
         return {
           label: item.label(),
           value: item.value(),
-          properties: item.properties.map(
-            ([propLabel, propValue]) => [propLabel, propValue()] as [string, string]
-          ),
+          properties: item.properties,
         };
       });
     });
