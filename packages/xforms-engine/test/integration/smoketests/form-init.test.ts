@@ -20,6 +20,8 @@ import twoModels from '../../scenario/fixtures/test-javarosa/resources/two-model
 import setvalueAction from '../../scenario/fixtures/test-javarosa/resources/form-with-setvalue-action.xml?raw';
 import groupWithNodeset from '../../scenario/fixtures/test-javarosa/resources/group-with-nodeset-attr.xml?raw';
 import groupWithRef from '../../scenario/fixtures/test-javarosa/resources/group-with-ref-attr.xml?raw';
+import unknownRelevantRef from '../../scenario/fixtures/test-javarosa/resources/unknown-relevant-ref.xml?raw';
+import { floatAnswer } from '../../scenario/answer/ExpectedFloatAnswer.ts';
 
 /**
  * **PORTING NOTES**
@@ -63,10 +65,7 @@ import groupWithRef from '../../scenario/fixtures/test-javarosa/resources/group-
  * - If initialization is expected to succeed in JavaRosa, but fails in web
  *   forms, the test will be run with {@link it.fails}. As appropriate and
  *   reasonable, these tests will be accompanied by porting notes discussing
- *   known and/or hypothesized deatils of their failure mode. As with passing
- *   tests, a call to {@link expectNoInitializationErrors} will either be added,
- *   or stand in for calls to JavaRosa's conceptually similar
- *   `assertNoParseErrors` method.
+ *   known and/or hypothesized deatils of their failure mode.
  *
  * - Some tests may be marked {@link it.todo} if there are test environment
  *   preconditions we can't yet satisfy. These will be kept as minimal as
@@ -113,6 +112,14 @@ describe('Form initialization smoke tests', () => {
   describe('parse', () => {
     it('simple form', async () => {
       await Scenario.init(simple);
+    });
+
+    it('parses form with relevant reference that does not exist', async () => {
+      const scenario = await Scenario.init(unknownRelevantRef);
+      scenario.next('/data/firstname');
+      expect(scenario.getQuestionLabelText({ assertCurrentReference: '/data/firstname' })).toEqual(
+        'What is your first name?'
+      );
     });
 
     /**
@@ -170,16 +177,18 @@ describe('Form initialization smoke tests', () => {
 
     it('save and restore cascading select', async () => {
       const scenario = await Scenario.init(simplerCascadingSelect);
-      expect(scenario.getTitle()).toBe('Simpler Cascading Select Form');
+      scenario.answer('/form/county', 'king');
+      expect(scenario.answerOf('/form/county')).toEqualAnswer(stringAnswer('king'));
       const restored = await scenario.serializeAndRestoreInstanceState();
-      expect(restored.getTitle()).toBe('Simpler Cascading Select Form');
+      expect(restored.answerOf('/form/county')).toEqualAnswer(stringAnswer('king'));
     });
 
     it('save and restore range', async () => {
       const scenario = await Scenario.init(range);
-      expect(scenario.getTitle()).toBe('Form with a Range');
+      scenario.answer('/stats/balance', '1.5');
+      expect(scenario.answerOf('/stats/balance')).toEqualAnswer(floatAnswer(1.5));
       const restored = await scenario.serializeAndRestoreInstanceState();
-      expect(restored.getTitle()).toBe('Form with a Range');
+      expect(restored.answerOf('/stats/balance')).toEqualAnswer(floatAnswer(1.5));
     });
 
     it('initializes a form with a rank question correctly', async () => {
@@ -221,7 +230,7 @@ describe('Form initialization smoke tests', () => {
      *   would it also be expected to apply if there are filtered items, but the
      *   filter expression's predicate will never produce any items?
      */
-    it.fails('throwsExceptionOnEmptySelect', async () => {
+    it.fails('throws exception on empty select', async () => {
       // exceptionRule.expect(XFormParseException.class);
       // exceptionRule.expectMessage("Select question 'First' has no choices");
 
@@ -236,64 +245,8 @@ describe('Form initialization smoke tests', () => {
     });
 
     it('save and restore form with meta namespace', async () => {
-      // // Given
-      // FormDef formDef = parse(r("meta-namespace-form.xml"));
-      await Scenario.init(metaNamespace);
-
-      // assertEquals(formDef.getTitle(), "Namespace for Metadata");
-
-      // assertNoParseErrors(formDef);
-
-      // TreeElement audit = findDepthFirst(formDef.getInstance().getRoot(), AUDIT_NODE);
-      // TreeElement audit2 = findDepthFirst(formDef.getInstance().getRoot(), AUDIT_2_NODE);
-      // TreeElement audit3 = findDepthFirst(formDef.getInstance().getRoot(), AUDIT_3_NODE);
-
-      // assertNotNull(audit);
-      // assertEquals(ORX_2_NAMESPACE_PREFIX, audit.getNamespacePrefix());
-      // assertEquals(ORX_2_NAMESPACE_URI, audit.getNamespace());
-
-      // assertNotNull(audit2);
-      // assertEquals(ORX_2_NAMESPACE_PREFIX, audit2.getNamespacePrefix());
-      // assertEquals(ORX_2_NAMESPACE_URI, audit2.getNamespace());
-
-      // assertNotNull(audit3);
-      // assertNull(audit3.getNamespacePrefix());
-      // assertNull(audit3.getNamespace());
-
-      // audit.setAnswer(new StringData(AUDIT_ANSWER));
-      // audit2.setAnswer(new StringData(AUDIT_2_ANSWER));
-      // audit3.setAnswer(new StringData(AUDIT_3_ANSWER));
-
-      // // When
-
-      // // serialize the form instance
-      // XFormSerializingVisitor serializer = new XFormSerializingVisitor();
-      // ByteArrayPayload xml = (ByteArrayPayload) serializer.createSerializedPayload(formDef.getInstance());
-      // copy(xml.getPayloadStream(), FORM_INSTANCE_XML_FILE_NAME, REPLACE_EXISTING);
-
-      // // restore (deserialize) the form instance
-      // byte[] formInstanceBytes = readAllBytes(FORM_INSTANCE_XML_FILE_NAME);
-      // FormInstance formInstance = XFormParser.restoreDataModel(formInstanceBytes, null);
-
-      // // Then
-      // audit = findDepthFirst(formInstance.getRoot(), AUDIT_NODE);
-      // audit2 = findDepthFirst(formInstance.getRoot(), AUDIT_2_NODE);
-      // audit3 = findDepthFirst(formInstance.getRoot(), AUDIT_3_NODE);
-
-      // assertNotNull(audit);
-      // assertEquals(ORX_2_NAMESPACE_PREFIX, audit.getNamespacePrefix());
-      // assertEquals(ORX_2_NAMESPACE_URI, audit.getNamespace());
-      // assertEquals(AUDIT_ANSWER, audit.getValue().getValue());
-
-      // assertNotNull(audit2);
-      // assertEquals(ORX_2_NAMESPACE_PREFIX, audit2.getNamespacePrefix());
-      // assertEquals(ORX_2_NAMESPACE_URI, audit2.getNamespace());
-      // assertEquals(AUDIT_2_ANSWER, audit2.getValue().getValue());
-
-      // assertNotNull(audit3);
-      // assertNull(audit3.getNamespacePrefix());
-      // assertNull(audit3.getNamespace());
-      // assertEquals(AUDIT_3_ANSWER, audit3.getValue().getValue());
+      const scenario = await Scenario.init(metaNamespace);
+      await scenario.serializeAndRestoreInstanceState();
     });
 
     it('throws when xforms namespace not defined', async () => {
@@ -335,20 +288,6 @@ describe('Form initialization smoke tests', () => {
 
     it('initializes a form with a submission element without errors', async () => {
       await Scenario.init(submissionElement);
-
-      // // Given & When
-      // FormDef formDef = parse(r("submission-element.xml"));
-
-      // // Then
-      // assertEquals(formDef.getTitle(), "Single Submission Element");
-
-      // assertNoParseErrors(formDef);
-
-      // SubmissionProfile submissionProfile = formDef.getSubmissionProfile();
-      // assertEquals("http://some.destination.com", submissionProfile.getAction());
-      // assertEquals("form-data-post", submissionProfile.getMethod());
-      // assertNull(submissionProfile.getMediaType());
-      // assertEquals("/data/text", submissionProfile.getRef().getReference().toString());
     });
 
     /**
@@ -365,7 +304,7 @@ describe('Form initialization smoke tests', () => {
      * Fails on assertions of a completely made up `warnings` interface. We
      * definitely should produce, and test, warnings for forms like this!
      */
-    it.fails('parseFormWithTwoModels', async () => {
+    it.fails('parse form with two models', async () => {
       interface NotARealAPIProposal extends Scenario {
         readonly TODO?: {
           readonly warnings: readonly string[];
@@ -392,17 +331,7 @@ describe('Form initialization smoke tests', () => {
 
       const scenario = await Scenario.init(twoModels);
 
-      // // Then
-      // assertEquals(formDef.getTitle(), "Two Models");
-      // List<String> parseWarnings = formDef.getParseWarnings();
-      // assertEquals("Number of error messages", 1, parseWarnings.size());
-
       expectInitializationToProduceWarnings(scenario, 1);
-
-      // assertEquals("XForm Parse Warning: Multiple models not supported. Ignoring subsequent models.\n" +
-      // 		"    Problem found at nodeset: /html/head/model\n" +
-      // 		"    With element <model><instance><data id=\"second-model\">...\n" +
-      // 		"", parseWarnings.get(0));
 
       expectInitializationToProduceWarning(
         scenario,
@@ -411,15 +340,6 @@ describe('Form initialization smoke tests', () => {
           '    With element <model><instance><data id="second-model">...\n' +
           ''
       );
-
-      // String firstModelInstanceId =
-      // 		(String) formDef
-      // 				.getMainInstance()
-      // 				.getRoot()
-      // 				.getAttribute(null, "id")
-      // 				.getValue()
-      // 				.getValue();
-      // assertEquals("first-model", firstModelInstanceId);
     });
 
     it('form with a setvalue action', async () => {
