@@ -2248,12 +2248,12 @@
     "DatasetShow": {
       "infoNav": {
         "connectedForms": {
-          "string": "{count, plural, one {Updating Form} other {Updating Forms}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are updated by a Form."
+          "string": "Updated by",
+          "developer_comment": "This dropdown title refers to an Entity List that is updated by one or more Forms."
         },
         "linkedForms": {
-          "string": "{count, plural, one {Referencing Form} other {Referencing Forms}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are linked to a Form."
+          "string": "Linked to",
+          "developer_comment": "This dropdown title refers to an Entity List that is linked to one or more Forms."
         }
       }
     },

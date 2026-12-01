@@ -18,7 +18,7 @@ except according to the terms contained in the LICENSE file.
       <template #infonav>
         <infonav v-if="dataset.dataExists && dataset.sourceForms.length > 0" :count="dataset.sourceForms.length">
           <template #title>
-            <span class="icon-magic"></span>{{ $tc('infoNav.connectedForms', dataset.sourceForms.length) }}
+            <span class="icon-magic"></span>{{ $t('infoNav.connectedForms') }}
           </template>
           <template #dropdown>
             <li v-for="form in dataset.sourceForms" :key="form.xmlFormId">
@@ -28,7 +28,7 @@ except according to the terms contained in the LICENSE file.
         </infonav>
         <infonav v-if="dataset.dataExists && dataset.linkedForms.length > 0" :count="dataset.linkedForms.length">
           <template #title>
-            <span class="icon-chain"></span>{{ $tc('infoNav.linkedForms', dataset.linkedForms.length) }}
+            <span class="icon-chain"></span>{{ $t('infoNav.linkedForms') }}
           </template>
           <template #dropdown>
             <li v-for="form in dataset.linkedForms" :key="form.xmlFormId">
@@ -154,10 +154,12 @@ export default {
 {
   "en": {
     "infoNav": {
-      // This dropdown title refers to Entity Lists that are updated by a Form.
-      "connectedForms": "Updating Form | Updating Forms",
-      // This dropdown title refers to Entity Lists that are linked to a Form.
-      "linkedForms": "Referencing Form | Referencing Forms"
+      // This dropdown title refers to an Entity List that is updated by
+      // one or more Forms.
+      "connectedForms": "Updated by",
+      // This dropdown title refers to an Entity List that is linked to
+      // one or more Forms.
+      "linkedForms": "Linked to"
     }
   },
 }
