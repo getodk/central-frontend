@@ -2,7 +2,7 @@ import { expect, Locator, Page } from '@playwright/test';
 import type Map from 'ol/Map.js';
 import { expectFullScreenScreenshot, expectScreenshot } from '../../screenshot.ts';
 
-const SCREENSHOT_RETRY_TIMEOUT = 5000;
+const MAP_TIMEOUT = 5000;
 
 type MapElement = HTMLElement & { mapInstance: Map };
 
@@ -269,7 +269,7 @@ export class MapControl {
   private async waitForMapToSettle(mapComponent: Locator) {
     const map = mapComponent.locator(this.MAP_SELECTOR);
     await this.waitForNextPaint(map);
-    await this.waitForSettledRender(map);
+    await expect(() => this.waitForSettledRender(map)).toPass({ timeout: MAP_TIMEOUT });
     await this.page.waitForLoadState('networkidle');
   }
 
@@ -282,8 +282,8 @@ export class MapControl {
       return { started };
     });
     await moveMap();
-    await move.evaluate(({ started }) => started);
-    await this.waitForSettledRender(map);
+    await expect(() => move.evaluate(({ started }) => started)).toPass({ timeout: MAP_TIMEOUT });
+    await expect(() => this.waitForSettledRender(map)).toPass({ timeout: MAP_TIMEOUT });
   }
 
   private async expectRedrawnMapScreenshot(
@@ -312,7 +312,7 @@ export class MapControl {
     await this.waitForMapToSettle(mapComponent);
     // A redraw while tiles still fade in leaves tiles from other zoom levels, so it is retried.
     await expect(() => this.expectRedrawnMapScreenshot(map, screenshotName, isFullScreen)).toPass({
-      timeout: SCREENSHOT_RETRY_TIMEOUT,
+      timeout: MAP_TIMEOUT,
     });
   }
 }
