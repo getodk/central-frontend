@@ -528,3 +528,45 @@ export const parseQualifiedNameExpression = (
     localPart: localPartNode.text,
   };
 };
+
+export const getUnprefixedNameExpression = (expression: string): string | null => {
+  const { rootNode } = expressionParser.parse(expression);
+  const syntaxNode = findTypedPrincipalExpressionNode(['unprefixed_name'], rootNode);
+  return syntaxNode?.text ?? null;
+};
+
+export interface InstancePathReference {
+  readonly instanceId: string;
+  readonly stepNames: readonly string[];
+}
+
+type InstancePathStepNode = FilterPathExprNode['children'][number];
+
+const getStepName = (stepNode: InstancePathStepNode): string => {
+  const [stepTestNode] = stepNode.children;
+  return stepTestNode?.text ?? stepNode.text;
+};
+
+/**
+ * For `instance('cities')/root/item[...]`, gets the id `cities` and the steps `root` and `item`.
+ * Null when the expression is more than that single path.
+ */
+export const getInstancePathReference = (expression: string): InstancePathReference | null => {
+  const { rootNode } = expressionParser.parse(expression);
+  const pathNode = findTypedPrincipalExpressionNode(['filter_path_expr'], rootNode);
+
+  if (pathNode == null || !isInstancePath(pathNode)) {
+    return null;
+  }
+
+  const [filterExprNode, ...stepNodes] = pathNode.children;
+  const [instanceIdNode] = collectTypedNodes(['string_literal'], filterExprNode);
+  if (instanceIdNode == null) {
+    return null;
+  }
+
+  return {
+    instanceId: instanceIdNode.text.slice(1, -1),
+    stepNames: stepNodes.map((stepNode) => getStepName(stepNode)),
+  };
+};

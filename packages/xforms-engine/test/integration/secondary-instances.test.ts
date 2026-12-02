@@ -36,6 +36,37 @@ import externalDataCsv from '../scenario/fixtures/test-javarosa/resources/extern
 
 // Ported as of https://github.com/getodk/javarosa/commit/5ae68946c47419b83e7d28290132d846e457eea6
 describe('Secondary instances', () => {
+  const initCSVSelect = async (
+    resourceService: JRResourceService,
+    nodeset: string,
+    valueRef: string,
+    labelRef: string
+  ) => {
+    const csvAttachmentFileName = 'external-data.csv';
+    const csvAttachmentURL = `jr://file-csv/${csvAttachmentFileName}` as const;
+    resourceService.activateResource(
+      { url: csvAttachmentURL, fileName: csvAttachmentFileName, mimeType: 'text/csv' },
+      externalDataCsv
+    );
+
+    return Scenario.init(
+      'CSV select',
+      html(
+        head(
+          title('CSV select'),
+          model(
+            mainInstance(t('data id="csv-select"', t('first'))),
+            t(`instance id="external-csv" src="${csvAttachmentURL}"`),
+            instance('internal', item('x', 'X')),
+            bind('/data/first').type('string')
+          )
+        ),
+        body(select1Dynamic('/data/first', nodeset, valueRef, labelRef))
+      ),
+      { resourceService }
+    );
+  };
+
   let resourceService: JRResourceService;
 
   beforeEach(() => {
@@ -549,18 +580,7 @@ describe('Secondary instances', () => {
      */
     describe('[failure] xformParseException', () => {
       describe('when itemset configures value or label not in external instance', () => {
-        /**
-         * **PORTING NOTES**
-         *
-         * - Looking for... some BDD-ish description to fit the format here.
-         *
-         * - Fails because this doesn't currently produce an error condition.
-         *
-         * - Assertion of the error's instance type is not preserved. We should
-         *   discuss a more portable concept, and keep in mind our goal for
-         *   engine-produced errors to come in the form of a Result type.
-         */
-        it.fails('[produces an error | fails to load | ?]', async () => {
+        it('fails to load when the value and label are not in the CSV', async () => {
           const csvAttachmentFileName = 'external-data.csv';
           const csvAttachmentURL = `jr://file-csv/${csvAttachmentFileName}` as const;
           resourceService.activateResource(
@@ -589,16 +609,33 @@ describe('Secondary instances', () => {
               ),
               { resourceService }
             );
-
-            // JR:
-            //
-            // fail("Expected XFormParseException because itemset references don't exist in external instance");
           };
 
-          // JR: } catch (XFormParseException e) {
-          //	// pass
-
           await expect(init).rejects.toThrowError();
+        });
+
+        it('fails to load when the choice filter matches no choices', async () => {
+          const init = async () => {
+            await initCSVSelect(
+              resourceService,
+              "instance('external-csv')/root/item[first = 'none']",
+              'foo',
+              'label'
+            );
+          };
+
+          await expect(init).rejects.toThrowError('Column "foo" used by /data/first not found');
+        });
+
+        it('loads when the choices also come from another instance', async () => {
+          const scenario = await initCSVSelect(
+            resourceService,
+            "instance('external-csv')/root/item[false()] | instance('internal')/root/item",
+            'value',
+            'label'
+          );
+
+          expect(scenario.choicesOf('/data/first').get(0)?.getValue()).toBe('x');
         });
       });
     });

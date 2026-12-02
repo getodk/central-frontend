@@ -83,11 +83,18 @@ const loadExternal = async (
   }
 };
 
+const isCSVSource = (
+  source: SecondaryInstanceSource
+): source is CSVExternalSecondaryInstanceSource => {
+  return source instanceof CSVExternalSecondaryInstanceSource;
+};
+
 export class SecondaryInstancesDefinition
   extends Map<string, SecondaryInstanceRootDefinition>
   implements XFormsSecondaryInstanceMap<EngineXPathNode>
 {
   readonly hasLastSaved: boolean;
+  readonly csvResourceURLs: ReadonlyMap<string, JRResourceURL>;
   private lastSaved: SecondaryInstanceSource | undefined;
 
   resetLastSaved(lastSavedXml: string) {
@@ -117,7 +124,7 @@ export class SecondaryInstancesDefinition
         const src = domElement.getAttribute('src');
 
         if (src == null) {
-          return new InternalSecondaryInstanceSource(instanceId, src, domElement).parseDefinition();
+          return new InternalSecondaryInstanceSource(instanceId, src, domElement);
         }
 
         if (!JRResourceURL.isJRResourceReference(src)) {
@@ -129,32 +136,36 @@ export class SecondaryInstancesDefinition
         const resourceURL = JRResourceURL.from(src);
 
         if (resourceURL.isLastSavedInstance()) {
-          const { source, parsed } = createLastSavedInstance(
-            domElement,
-            instanceId,
-            resourceURL,
-            options.lastSavedXml
-          );
-          lastSavedSource = source;
-          return parsed;
+          lastSavedSource = new BlankSecondaryInstanceSource(instanceId, resourceURL, domElement);
+          return lastSavedSource;
         }
 
-        const source = await loadExternal(domElement, instanceId, resourceURL, options);
-        return source.parseDefinition();
+        return loadExternal(domElement, instanceId, resourceURL, options);
       })
     );
+    const definitions = sources.map((source) => source.parseDefinition());
+    const csvSources = sources.filter((source) => isCSVSource(source));
 
-    return new this(sources, lastSavedSource);
+    const secondaryInstances = new this(definitions, lastSavedSource, csvSources);
+    if (options.lastSavedXml) {
+      secondaryInstances.resetLastSaved(options.lastSavedXml);
+    }
+    return secondaryInstances;
   }
 
   private constructor(
     definitions: readonly SecondaryInstanceDefinition[],
-    lastSaved: SecondaryInstanceSource | undefined
+    lastSaved: SecondaryInstanceSource | undefined,
+    csvSources: readonly CSVExternalSecondaryInstanceSource[]
   ) {
     super(
       definitions.map((definition) => [definition.root.getAttributeValue('id'), definition.root])
     );
     this.lastSaved = lastSaved;
     this.hasLastSaved = !!this.lastSaved;
+    const csvResourceURLEntries = csvSources.map((source): [string, JRResourceURL] => {
+      return [source.instanceId, source.resourceURL];
+    });
+    this.csvResourceURLs = new Map(csvResourceURLEntries);
   }
 }

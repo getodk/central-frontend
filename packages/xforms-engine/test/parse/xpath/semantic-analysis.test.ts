@@ -2,6 +2,8 @@ import { expressionParser } from '@getodk/xpath/expressionParser.js';
 import { describe, expect, it } from 'vitest';
 import {
   findLocationPathSubExpressionNodes,
+  getInstancePathReference,
+  getUnprefixedNameExpression,
   isConstantExpression,
   isConstantTruthyExpression,
   isTranslationExpression,
@@ -109,6 +111,47 @@ describe('Semantic analysis', () => {
       const actual = nodes.map((node) => node.text);
 
       expect(actual).toEqual(expected);
+    });
+  });
+
+  describe('Unprefixed name expressions', () => {
+    interface UnprefixedNameCase {
+      readonly expression: string;
+      readonly expected: string | null;
+    }
+
+    it.each<UnprefixedNameCase>([
+      { expression: 'name', expected: 'name' },
+      { expression: './name', expected: null },
+      { expression: 'name[1]', expected: null },
+      { expression: "concat(name, '-x')", expected: null },
+    ])('gets the name $expected from expression $expression', ({ expression, expected }) => {
+      expect(getUnprefixedNameExpression(expression)).toBe(expected);
+    });
+  });
+
+  describe('Instance path references', () => {
+    interface InstancePathReferenceCase {
+      readonly expression: string;
+      readonly expected: { instanceId: string; stepNames: string[] } | null;
+    }
+
+    it.each<InstancePathReferenceCase>([
+      {
+        expression: "instance('cities')/root/item",
+        expected: { instanceId: 'cities', stepNames: ['root', 'item'] },
+      },
+      {
+        expression: 'instance( "cities" )/root/item[state = /data/state]',
+        expected: { instanceId: 'cities', stepNames: ['root', 'item'] },
+      },
+      {
+        expression: "instance('cities')/root/item[false()] | instance('towns')/root/item",
+        expected: null,
+      },
+      { expression: "count(instance('cities')/root/item)", expected: null },
+    ])('gets the instance path reference of expression $expression', ({ expression, expected }) => {
+      expect(getInstancePathReference(expression)).toEqual(expected);
     });
   });
 
