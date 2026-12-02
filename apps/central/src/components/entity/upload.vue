@@ -57,7 +57,8 @@ except according to the terms contained in the LICENSE file.
           {{ $t('action.cancel') }}
         </button>
         <button type="button" class="btn btn-primary"
-          :aria-disabled="csvEntities == null || uploading" @click="upload">
+          :aria-disabled="csvEntities == null || errors != null || uploading"
+          @click="upload">
           {{ $t('action.import') }}
         </button>
       </div>
