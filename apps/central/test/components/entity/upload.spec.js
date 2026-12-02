@@ -1637,6 +1637,9 @@ describe('EntityUpload', () => {
           errors.count.should.equal(1);
           should.exist(errors.unknownEntities);
           findError(modal).props().ranges.should.eql([[6, 6]]);
+
+          const button = modal.get('.modal-actions .btn-primary');
+          button.attributes('aria-disabled').should.equal('true');
         })
         .request(modal =>
           modal.get('.pagination [aria-label="Next page"]').trigger('click'))
@@ -1667,6 +1670,8 @@ describe('EntityUpload', () => {
           // Selecting any file clears the error.
           await selectFile(modal, csv);
           findError(modal).exists().should.be.false;
+          const button = modal.get('.modal-actions .btn-primary');
+          button.attributes('aria-disabled').should.equal('false');
         });
     });
   });

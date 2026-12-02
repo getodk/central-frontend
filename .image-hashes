@@ -1,6 +1,6 @@
 apps/central/src/assets/images/odk-logo.png:864211b092fce4c72c37e089b8bb96a2d0d84f140129935286f071605237fc3c
-apps/central/src/assets/images/whats-new/banner@1x.png:915dfb8f90a5bac95b3484ac87366ebf12363b01f6ff5304d30ac2a45486ed0b
-apps/central/src/assets/images/whats-new/banner@2x.png:a27f7be6b7ff6152405df95fdd988ecbe52a617b74f763aa92731713add54d69
+apps/central/src/assets/images/whats-new/banner@1x.png:3191027d47a5e8066a358346b2769df97d40c183973cbb8f043a79bfc1c78dc8
+apps/central/src/assets/images/whats-new/banner@2x.png:86874ff430f61103d4f17cd82e484d532164f504a2025962e64df0453668b0eb
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/geopoint-maps-current-location-chromium.png:a8abdc63f067638c1d4777ad7fb345f750c31af69991df9c3365be6300e782b9
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/geopoint-maps-current-location-firefox.png:f2e7cc6a0250b594b11436d7aad52ff7a0a092997e6a4f9908f2fdf3156e6d73
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/geopoint-maps-current-location-webkit.png:451a59852a88772eb7e0281fd9fbd57c86ab9012b934880063805df1ea75e777

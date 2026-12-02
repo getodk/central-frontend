@@ -64,6 +64,7 @@ const orderedProps = computed(() => {
 	position: absolute;
 	top: var(--odk-spacing-m);
 	left: var(--odk-spacing-m);
+	z-index: var(--odk-z-index-form-floating);
 	padding: var(--odk-spacing-xl);
 	border: 1px solid var(--odk-border-color);
 	border-radius: var(--odk-radius);
