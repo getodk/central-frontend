@@ -118,14 +118,13 @@ export class SecondaryInstancesDefinition
     const { secondaryInstanceElements } = xformDOM;
     let lastSavedSource;
 
-    const instances = await Promise.all(
+    const sources = await Promise.all(
       secondaryInstanceElements.map(async (domElement) => {
         const instanceId = domElement.getAttribute('id');
         const src = domElement.getAttribute('src');
 
         if (src == null) {
-          const source = new InternalSecondaryInstanceSource(instanceId, src, domElement);
-          return { source, parsed: source.parseDefinition() };
+          return new InternalSecondaryInstanceSource(instanceId, src, domElement);
         }
 
         if (!JRResourceURL.isJRResourceReference(src)) {
@@ -137,24 +136,21 @@ export class SecondaryInstancesDefinition
         const resourceURL = JRResourceURL.from(src);
 
         if (resourceURL.isLastSavedInstance()) {
-          const lastSaved = createLastSavedInstance(
+          const { source } = createLastSavedInstance(
             domElement,
             instanceId,
             resourceURL,
             options.lastSavedXml
           );
-          lastSavedSource = lastSaved.source;
-          return lastSaved;
+          lastSavedSource = source;
+          return source;
         }
 
-        const source = await loadExternal(domElement, instanceId, resourceURL, options);
-        return { source, parsed: source.parseDefinition() };
+        return loadExternal(domElement, instanceId, resourceURL, options);
       })
     );
-    const definitions = instances.map(({ parsed }) => parsed);
-    const csvSources = instances
-      .map(({ source }) => source)
-      .filter((source) => isCSVSource(source));
+    const definitions = sources.map((source) => source.parseDefinition());
+    const csvSources = sources.filter((source) => isCSVSource(source));
 
     return new this(definitions, lastSavedSource, csvSources);
   }

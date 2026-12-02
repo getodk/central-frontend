@@ -580,16 +580,7 @@ describe('Secondary instances', () => {
      */
     describe('[failure] xformParseException', () => {
       describe('when itemset configures value or label not in external instance', () => {
-        /**
-         * **PORTING NOTES**
-         *
-         * - Looking for... some BDD-ish description to fit the format here.
-         *
-         * - Assertion of the error's instance type is not preserved. We should
-         *   discuss a more portable concept, and keep in mind our goal for
-         *   engine-produced errors to come in the form of a Result type.
-         */
-        it('[produces an error | fails to load | ?]', async () => {
+        it('fails to load when the value and label are not in the CSV', async () => {
           const csvAttachmentFileName = 'external-data.csv';
           const csvAttachmentURL = `jr://file-csv/${csvAttachmentFileName}` as const;
           resourceService.activateResource(
@@ -618,14 +609,7 @@ describe('Secondary instances', () => {
               ),
               { resourceService }
             );
-
-            // JR:
-            //
-            // fail("Expected XFormParseException because itemset references don't exist in external instance");
           };
-
-          // JR: } catch (XFormParseException e) {
-          //	// pass
 
           await expect(init).rejects.toThrowError();
         });
