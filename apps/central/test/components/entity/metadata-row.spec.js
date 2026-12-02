@@ -121,6 +121,14 @@ describe('EntityMetadataRow', () => {
   });
 
   describe('showing deleted entity', () => {
+    it('does not render a link on the row number', () => {
+      testData.extendedDatasets.createPast(1);
+      testData.extendedEntities.createPast(1, { deletedAt: new Date().toISOString() });
+      const td = mountComponent({ deleted: true }).get('.row-number');
+      td.find('a').exists().should.be.false;
+      td.text().should.equal('1');
+    });
+
     it('shows the deleted date', () => {
       testData.extendedDatasets.createPast(1);
       const { deletedAt } = testData.extendedEntities.createPast(1, { deletedAt: new Date().toISOString() }).last();

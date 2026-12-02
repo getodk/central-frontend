@@ -226,6 +226,13 @@ describe('SubmissionMetadataRow', () => {
   });
 
   describe('deleted', () => {
+    it('does not render a link on the row number', () => {
+      testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() });
+      const td = mountComponent({ deleted: true }).get('.row-number');
+      td.find('a').exists().should.be.false;
+      td.text().should.equal('1');
+    });
+
     it('shows the deleted date', () => {
       const { deletedAt } = testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() }).last();
       mountComponent({ deleted: true }).findAll('td')[4].getComponent(DateTime).props().iso.should.equal(deletedAt);

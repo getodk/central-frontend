@@ -11,6 +11,7 @@ except according to the terms contained in the LICENSE file.
 -->
 <template>
   <table-freeze v-if="project.dataExists" id="entity-table" ref="table"
+    :class="{ deleted }"
     :data="odataEntities.value" key-prop="__id"
     :frozen-only="properties == null" divider @action="afterAction">
     <template #head-frozen>
@@ -64,7 +65,7 @@ import { useRequestData } from '../../request-data';
 defineOptions({
   name: 'EntityTable'
 });
-defineProps({
+const props = defineProps({
   properties: Array,
   deleted: {
     type: Boolean,
@@ -98,6 +99,7 @@ const afterAction = ({ target, data }) => {
   else if (classList.contains('restore-button'))
     emit('restore', data);
   else if (target.tagName === 'TR') {
+    if (props.deleted) return;
     // allows selecting cell content for copy/paste
     const selection = window.getSelection();
     if (selection && selection.toString().length > 0) {
@@ -149,6 +151,10 @@ defineExpose({ afterUpdate, afterDelete });
 
   tbody tr {
     cursor: pointer;
+  }
+
+  &.deleted tbody tr {
+    cursor: auto;
   }
 
   .table-freeze-scrolling {
