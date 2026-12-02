@@ -100,7 +100,7 @@ jobs:
         path: client
         fetch-depth: 0
         persist-credentials: false
-    - uses: $/client/.github/actions/relegate-azure-mirrors
+    - uses: $/.github/actions/relegate-azure-mirrors
     - name: Clone getodk/central repo
       run: |
         git clone -b next https://github.com/getodk/central.git
