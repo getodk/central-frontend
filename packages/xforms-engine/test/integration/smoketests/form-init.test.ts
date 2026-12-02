@@ -237,6 +237,14 @@ describe('Form initialization smoke tests', () => {
       expect(scenario.answerOf('/data/item')).toEqualAnswer(stringAnswer('Foo'));
     });
 
+    it('ignores last saved instance when its XML is malformed', async () => {
+      const lastSavedXml = '<data id="data"><item>Foo</data>';
+
+      const scenario = await Scenario.init(lastSavedBlank, { lastSavedXml });
+      expectNoInitializationErrors(scenario);
+      expect(scenario.answerOf('/data/item')).toEqualAnswer(stringAnswer(''));
+    });
+
     it('ignores last saved instance when editing form', async () => {
       const lastSavedXml = `
         <data id="data">

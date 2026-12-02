@@ -136,14 +136,8 @@ export class SecondaryInstancesDefinition
         const resourceURL = JRResourceURL.from(src);
 
         if (resourceURL.isLastSavedInstance()) {
-          const { source } = createLastSavedInstance(
-            domElement,
-            instanceId,
-            resourceURL,
-            options.lastSavedXml
-          );
-          lastSavedSource = source;
-          return source;
+          lastSavedSource = new BlankSecondaryInstanceSource(instanceId, resourceURL, domElement);
+          return lastSavedSource;
         }
 
         return loadExternal(domElement, instanceId, resourceURL, options);
@@ -152,7 +146,11 @@ export class SecondaryInstancesDefinition
     const definitions = sources.map((source) => source.parseDefinition());
     const csvSources = sources.filter((source) => isCSVSource(source));
 
-    return new this(definitions, lastSavedSource, csvSources);
+    const secondaryInstances = new this(definitions, lastSavedSource, csvSources);
+    if (options.lastSavedXml) {
+      secondaryInstances.resetLastSaved(options.lastSavedXml);
+    }
+    return secondaryInstances;
   }
 
   private constructor(
