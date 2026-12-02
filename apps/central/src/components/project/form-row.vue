@@ -30,9 +30,9 @@ except according to the terms contained in the LICENSE file.
       <span v-if="showIdForDuplicateName" class="duplicate-form-id">({{ form.xmlFormId }})</span>
     </td>
     <td v-for="reviewState of visibleReviewStates" :key="reviewState" class="review-state">
-      <span v-if="form.publishedAt != null" v-tooltip.no-aria="$t(`reviewState.${reviewState}`)">
+      <template v-if="form.publishedAt != null">
         <template v-if="canLinkToSubmissions">
-          <router-link :to="submissionsPath[reviewState]">
+          <router-link :to="submissionsPath[reviewState]" v-tooltip.no-aria="$t(`reviewState.${reviewState}`)">
             <span class="tag" :class="reviewState === 'hasIssues' && form.reviewStates[reviewState] > 0 ? reviewStateTag(reviewState) : 'tag-info'">
               <span :class="reviewStateIcon(reviewState)"></span>
               {{ $n(form.reviewStates[reviewState], 'default') }}
@@ -40,18 +40,18 @@ except according to the terms contained in the LICENSE file.
           </router-link>
         </template>
         <template v-else>
-          <span class="tag" :class="reviewStateTag(reviewState)">
+          <span class="tag" :class="reviewStateTag(reviewState)" v-tooltip.no-aria="$t(`reviewState.${reviewState}`)">
             <span :class="reviewStateIcon(reviewState)"></span>
             {{ $n(form.reviewStates[reviewState], 'default') }}
           </span>
         </template>
-      </span>
+      </template>
     </td>
     <td class="last-submission">
-      <span v-if="form.publishedAt != null" v-tooltip.no-aria="$t('header.lastSubmission')">
+      <template v-if="form.publishedAt != null">
         <template v-if="form.lastSubmission != null">
           <template v-if="canLinkToSubmissions">
-            <router-link :to="submissionsPath.all">
+            <router-link :to="submissionsPath.all" v-tooltip.no-aria="$t('header.lastSubmission')">
               <span class="icon-clock-o"></span>
               <date-time :iso="form.lastSubmission"
                 :tooltip="false"/>
@@ -59,26 +59,28 @@ except according to the terms contained in the LICENSE file.
           </template>
           <template v-else>
             <date-time :iso="form.lastSubmission"
-              :tooltip="false"/>
+              :tooltip="false" v-tooltip.no-aria="$t('header.lastSubmission')"/>
           </template>
         </template>
         <template v-else>{{ $t('submission.noSubmission') }}</template>
-      </span>
+      </template>
       <span v-else>{{ $t('formState.unpublished') }}</span>
     </td>
     <td class="total-submissions">
-      <span v-if="form.publishedAt != null" v-tooltip.no-aria="$t('common.totalSubmissions')">
+      <template v-if="form.publishedAt != null">
         <template v-if="canLinkToSubmissions">
-          <router-link :to="submissionsPath.all">
+          <router-link :to="submissionsPath.all" v-tooltip.no-aria="$t('common.totalSubmissions')">
             <span class="icon-star"></span>
             <span>{{ $n(form.submissions, 'default') }}</span>
           </router-link>
         </template>
         <template v-else>
-          <span class="icon-star"></span>
-          <span>{{ $n(form.submissions, 'default') }}</span>
+          <span v-tooltip.no-aria="$t('common.totalSubmissions')">
+            <span class="icon-star"></span>
+            <span>{{ $n(form.submissions, 'default') }}</span>
+          </span>
         </template>
-      </span>
+      </template>
     </td>
   </tr>
 </template>

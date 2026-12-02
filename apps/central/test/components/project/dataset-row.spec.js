@@ -46,11 +46,11 @@ describe('ProjectDatasetRow', () => {
     setLuxon({ defaultZoneName: 'UTC' });
     const lastEntity = '2023-01-01T00:00:00Z';
     testData.extendedDatasets.createPast(1, { name: 'people', lastEntity });
-    const span = mountComponent().get('.last-entity span');
-    span.text().should.equal('2023/01/01 00:00');
-    const dateTime = span.getComponent(DateTime);
+    const link = mountComponent().get('.last-entity a');
+    link.text().should.equal('2023/01/01 00:00');
+    const dateTime = link.getComponent(DateTime);
     dateTime.props().iso.should.equal(lastEntity);
-    await span.should.have.tooltip('Latest Entity');
+    await link.should.have.tooltip('Latest Entity');
     await dateTime.should.not.have.tooltip();
   });
 
@@ -84,7 +84,7 @@ describe('ProjectDatasetRow', () => {
     testData.extendedDatasets.createPast(1, { name: 'people', entities: 4 });
     const cell = mountComponent().find('.total-entities');
     cell.find('.icon-star').exists().should.be.true;
-    await cell.get('span').should.have.tooltip('Total Entities');
+    await cell.get('a').should.have.tooltip('Total Entities');
   });
 
   it('entity count links to the right place', () => {

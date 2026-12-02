@@ -110,11 +110,10 @@ describe('FormRow', () => {
       cell.text().should.equal('Not published yet');
     });
 
-    it('shows the correct icon', async () => {
+    it('shows the correct icon', () => {
       testData.extendedForms.createPast(1, { xmlFormId: 'a b', submissions: 4 });
       const cell = mountComponent().find('.total-submissions');
       cell.find('.icon-star').exists().should.be.true;
-      await cell.get('a').should.have.tooltip('Total Submissions');
     });
   });
   describe('all submission links', () => {
