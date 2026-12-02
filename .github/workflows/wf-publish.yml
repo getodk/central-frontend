@@ -1,8 +1,5 @@
 name: Publish Web Forms packages
 
-permissions:
-  contents: read
-
 on:
   push:
     tags:
