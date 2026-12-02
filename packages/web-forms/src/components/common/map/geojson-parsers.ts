@@ -140,7 +140,7 @@ export const createFeatureCollectionAndProps = (
 
     normalizedFeature.properties.forEach(([key = '', value = '']) => {
       if (RESERVED_MAP_PROPERTIES.includes(key)) {
-        reservedProps[PROPERTY_PREFIX + key] = value.trim();
+        reservedProps[PROPERTY_PREFIX + key] ??= value.trim();
       } else {
         orderedProps.push([key, value.trim()]);
       }

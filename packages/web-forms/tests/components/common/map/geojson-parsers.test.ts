@@ -55,6 +55,33 @@ describe('GeoJson Parsers', () => {
       expect(orderedExtraPropsMap).toEqual(new Map());
     });
 
+    it('still shows a feature whose properties repeat the geometry name', () => {
+      const odkFeatures: SelectItem[] = [
+        createSelectItem('point1', 'Point 1', '40.7128 -74.0060 100 5', [
+          ['geometry', 'not a geometry'],
+        ]),
+      ];
+
+      const { featureCollection, orderedExtraPropsMap } =
+        createFeatureCollectionAndProps(odkFeatures);
+
+      expect(featureCollection.features).toEqual([
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Point',
+            coordinates: [-74.006, 40.7128, 100, 5],
+          },
+          properties: {
+            odk_label: 'Point 1',
+            odk_value: 'point1',
+            odk_geometry: '40.7128 -74.0060 100 5',
+          },
+        },
+      ]);
+      expect(orderedExtraPropsMap).toEqual(new Map());
+    });
+
     it('converts an ODK trace to a GeoJSON LineString feature', () => {
       const odkFeatures: SelectItem[] = [
         createSelectItem('trace1', 'Trace 1', '40.7128 -74.0060;40.7129 -74.0061 0 25', [

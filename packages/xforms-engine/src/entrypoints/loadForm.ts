@@ -7,6 +7,7 @@ import { retrieveFormDefinition } from '../instance/resource.ts';
 import type { ReactiveScope } from '../lib/reactivity/scope.ts';
 import { XFormDOM } from '../parse/XFormDOM.ts';
 import { XFormDefinition } from '../parse/XFormDefinition.ts';
+import { assertItemsetCSVColumnsExist } from '../parse/model/SecondaryInstance/assertItemsetCSVColumnsExist.ts';
 import { SecondaryInstancesDefinition } from '../parse/model/SecondaryInstance/SecondaryInstancesDefinition.ts';
 import { FormFailureResult } from './FormResult/FormFailureResult.ts';
 import { FormSuccessResult } from './FormResult/FormSuccessResult.ts';
@@ -79,12 +80,13 @@ const loadFormResult = async (
       fetchFormDefinition,
     });
     const xformDOM = XFormDOM.from(sourceXML);
-    const { model } = new XFormDefinition(xformDOM);
+    const { body, model } = new XFormDefinition(xformDOM);
     const secondaryInstances = await SecondaryInstancesDefinition.load(xformDOM, {
       fetchResource: fetchFormAttachment,
       lastSavedXml,
       missingResourceBehavior,
     });
+    assertItemsetCSVColumnsExist(body, secondaryInstances);
     const instanceOptions = {
       scope,
       model,
