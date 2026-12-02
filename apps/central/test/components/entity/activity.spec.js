@@ -173,6 +173,32 @@ describe('EntityActivity', () => {
       .should.eql([undefined, 3, 2, 1]);
   });
 
+  it('passes entityVersion to entity.bulk.upsert events for create and update', () => {
+    testData.extendedEntities.createPast(1, {
+      label: 'dogwood',
+      data: { height: '1', circumference: '2' }
+    });
+    testData.extendedEntityVersions.createPast(1);
+    testData.extendedAudits.createPast(1, {
+      action: 'entity.bulk.upsert',
+      details: { source: { name: 'new_entitites.csv' } }
+    });
+    testData.extendedAudits.createPast(1, {
+      action: 'entity.bulk.upsert',
+      details: { source: { name: 'updated_entities.csv' } }
+    });
+    mountComponent().findAllComponents(EntityFeedEntry)
+      .map(entry => ({
+        action: entry.props().entry.action,
+        source: entry.props().entry.details.source.name,
+        version: entry.props().entityVersion?.version
+      }))
+      .should.eql([
+        { action: 'entity.bulk.upsert', source: 'updated_entities.csv', version: 2 },
+        { action: 'entity.bulk.upsert', source: 'new_entitites.csv', version: 1 }
+      ]);
+  });
+
   describe('scroll behavior', () => {
     it('sets data-version attributes correctly', () => {
       resolveConflict();
