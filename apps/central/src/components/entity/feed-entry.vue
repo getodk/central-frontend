@@ -89,12 +89,12 @@ except according to the terms contained in the LICENSE file.
               <dataset-link :project-id="projectId" :name="datasetName"/>
             </template>
           </i18n-t>
+          <span class="entity-version-tag">
+            <router-link :to="versionAnchor(entityVersion.version)">
+              {{ $t('common.versionShort', entityVersion) }}
+            </router-link>
+          </span>
         </div>
-        <span class="entity-version-tag">
-          <router-link :to="versionAnchor(entityVersion.version)">
-            {{ $t('common.versionShort', entityVersion) }}
-          </router-link>
-        </span>
         <div class="bulk-source">
           <i18n-t keypath="title.entity.create.bulkSource">
             <template #name>

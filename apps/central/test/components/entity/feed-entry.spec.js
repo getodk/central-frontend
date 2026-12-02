@@ -30,11 +30,8 @@ const mountComponent = (options = undefined) => {
     })
   });
   const entry = testData.extendedAudits.last();
-  const { action } = entry;
   const { entityVersions } = container.requestData.localResources;
-  const entityVersion = action === 'entity.create' || action === 'entity.bulk.upsert'
-    ? entityVersions[0]
-    : (entityVersions.length > 1 ? last(entityVersions) : undefined);
+  const entityVersion = last(entityVersions);
   return mount(EntityFeedEntry, mergeMountOptions(options, {
     global: {
       provide: { projectId: '1', datasetName: 'trees', uuid: entity.uuid }
@@ -248,7 +245,7 @@ describe('EntityFeedEntry', () => {
     });
   });
 
-  describe('entity.bulk.upsert audit event', () => {
+  describe('entity.bulk.upsert audit event: create', () => {
     beforeEach(() => {
       testData.extendedAudits.createPast(1, {
         action: 'entity.bulk.upsert',
@@ -265,7 +262,7 @@ describe('EntityFeedEntry', () => {
     it('shows the correct text in top of event block', () => {
       const component = mountComponent();
       const text = component.get('.feed-entry-title .bulk-event').text();
-      text.should.equal('Created Entity dogwood in trees Entity List');
+      text.should.equal('Created Entity dogwood in trees Entity Listv1');
     });
 
     it('links to the dataset in the top of the event block', () => {
@@ -289,6 +286,56 @@ describe('EntityFeedEntry', () => {
       actorLink.props().actor.displayName.should.equal('Alice');
     });
   });
+
+  describe('entity.bulk.upsert audit event: update', () => {
+    beforeEach(() => {
+      testData.extendedEntityVersions.createPast(1);
+      testData.extendedAudits.createPast(1, {
+        action: 'entity.bulk.upsert',
+        details: { source: { name: 'my_file.csv' } }
+      });
+    });
+
+    it('shows the correct icon', () => {
+      const component = mountComponent();
+      const icon = component.find('.feed-entry-title .icon-cloud-upload');
+      icon.exists().should.be.true;
+    });
+
+    it('shows the correct text in top of event block', () => {
+      const component = mountComponent();
+      const text = component.get('.feed-entry-title .bulk-event').text();
+      text.should.equal('Updated Entity dogwood in trees Entity Listv2');
+    });
+
+    it('links to the dataset in the top of the event block', () => {
+      const title = mountComponent().get('.feed-entry-title .bulk-event');
+      title.getComponent(DatasetLink).props().should.eql({
+        projectId: '1',
+        name: 'trees'
+      });
+    });
+
+    it('shows the correct text in bottom of event block', () => {
+      const component = mountComponent();
+      const text = component.get('.feed-entry-title .bulk-source').text();
+      text.should.equal('File my_file.csv uploaded by Alice');
+    });
+
+    it('links to actor in bottom of event block', () => {
+      const component = mountComponent();
+      const title = component.get('.feed-entry-title .bulk-source');
+      const actorLink = title.getComponent(ActorLink);
+      actorLink.props().actor.displayName.should.equal('Alice');
+    });
+
+    it('shows the version number', () => {
+      const tag = mountComponent().get('.entity-version-tag');
+      tag.text().should.equal('v2');
+      tag.getComponent(RouterLinkStub).props().to.should.equal('#v2');
+    });
+  });
+
 
   describe('entity.update.version audit event', () => {
     const updateViaAPI = () => {
