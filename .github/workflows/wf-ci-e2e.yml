@@ -23,6 +23,8 @@ jobs:
 
     steps:
       - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
 
       - uses: 'actions/setup-node@v6'
         with:
@@ -61,6 +63,8 @@ jobs:
 
     steps:
       - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/node-cache
         with:
@@ -98,6 +102,8 @@ jobs:
 
     steps:
       - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/node-cache
         with:
