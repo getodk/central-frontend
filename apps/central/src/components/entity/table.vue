@@ -11,16 +11,17 @@ except according to the terms contained in the LICENSE file.
 -->
 <template>
   <table-freeze v-if="project.dataExists" id="entity-table" ref="table"
+    :class="{ deleted }"
     :data="odataEntities.value" key-prop="__id"
     :frozen-only="properties == null" divider @action="afterAction">
     <template #head-frozen>
-      <th class="col-actions"></th>
       <th><span class="sr-only">{{ $t('common.rowNumber') }}</span></th>
       <th v-if="!deleted && project.verbs.has('entity.delete')" class="col-select-row">
         <label :aria-label="$t('action.selectRow')">
           <input type="checkbox" :checked="allSelected" @change="changeAllSelection($event.target.checked)">
         </label>
       </th>
+      <th class="col-actions"></th>
       <th>{{ $t('header.createdBy') }}</th>
       <th>{{ $t('header.createdAt') }}</th>
       <th v-if="!deleted">{{ $t('common.lastUpdate') }}</th>
@@ -64,7 +65,7 @@ import { useRequestData } from '../../request-data';
 defineOptions({
   name: 'EntityTable'
 });
-defineProps({
+const props = defineProps({
   properties: Array,
   deleted: {
     type: Boolean,
@@ -98,6 +99,7 @@ const afterAction = ({ target, data }) => {
   else if (classList.contains('restore-button'))
     emit('restore', data);
   else if (target.tagName === 'TR') {
+    if (props.deleted) return;
     // allows selecting cell content for copy/paste
     const selection = window.getSelection();
     if (selection && selection.toString().length > 0) {
@@ -151,6 +153,10 @@ defineExpose({ afterUpdate, afterDelete });
     cursor: pointer;
   }
 
+  &.deleted tbody tr {
+    cursor: auto;
+  }
+
   .table-freeze-scrolling {
     th, td {
       @include text-overflow-ellipsis;
@@ -163,7 +169,7 @@ defineExpose({ afterUpdate, afterDelete });
     padding: 0;
 
     label {
-      padding: 14px 15px;
+      padding: 11px 15px;
       cursor: pointer;
       margin-bottom: 0;
 

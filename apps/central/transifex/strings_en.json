@@ -2248,12 +2248,12 @@
     "DatasetShow": {
       "infoNav": {
         "connectedForms": {
-          "string": "{count, plural, one {Updating Form} other {Updating Forms}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are updated by a Form."
+          "string": "Updated by",
+          "developer_comment": "This dropdown title refers to an Entity List that is updated by one or more Forms."
         },
         "linkedForms": {
-          "string": "{count, plural, one {Referencing Form} other {Referencing Forms}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are linked to a Form."
+          "string": "Linked to",
+          "developer_comment": "This dropdown title refers to an Entity List that is linked to one or more Forms."
         }
       }
     },
@@ -3632,6 +3632,9 @@
       "problem": {
         "409_6": {
           "string": "The version name of this Draft conflicts with a past version of this Form or a deleted Form. Please use the field below to change it to something new or upload a new Form definition."
+        },
+        "409_25": {
+          "string": "The draft is being published by another user."
         }
       },
       "field": {
@@ -4162,10 +4165,6 @@
     "FormTrashList": {
       "title": {
         "string": "Trash"
-      },
-      "trashCount": {
-        "string": "({count})",
-        "developer_comment": "{count} is the number of Forms in the trash."
       },
       "alert": {
         "restore": {

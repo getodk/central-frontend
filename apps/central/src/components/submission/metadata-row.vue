@@ -11,6 +11,14 @@ except according to the terms contained in the LICENSE file.
 -->
 <template>
   <tr class="submission-metadata-row">
+    <td class="row-number">
+      <router-link v-if="!deleted" :to="submissionDetailsPath" target="_blank" @click.stop>
+        {{ $n(rowNumber, 'noGrouping') }}
+      </router-link>
+      <template v-else>
+        {{ $n(rowNumber, 'noGrouping') }}
+      </template>
+    </td>
     <td class="col-actions">
       <submission-actions v-if="!draft && !deleted" :submission="submission"
         :awaiting-response="awaitingResponse"/>
@@ -23,7 +31,6 @@ except according to the terms contained in the LICENSE file.
         </button>
       </div>
     </td>
-    <td class="row-number">{{ $n(rowNumber, 'noGrouping') }}</td>
     <td v-if="!draft" class="submitter-name">
       <span v-tooltip.text>{{ submission.__system.submitterName }}</span>
     </td>
@@ -51,6 +58,8 @@ import DateTime from '../date-time.vue';
 import Spinner from '../spinner.vue';
 import SubmissionActions from './actions.vue';
 import SubmissionReviewState from './review-state.vue';
+import { useRequestData } from '../../request-data';
+import useRoutes from '../../composables/routes';
 
 export default {
   name: 'SubmissionMetadataRow',
@@ -83,11 +92,19 @@ export default {
     },
     awaitingResponse: Boolean
   },
+  setup() {
+    const { form } = useRequestData();
+    const { submissionPath } = useRoutes();
+    return { form, submissionPath };
+  },
   computed: {
     missingAttachment() {
       const { __system } = this.submission;
       return __system.reviewState == null &&
         __system.attachmentsPresent !== __system.attachmentsExpected;
+    },
+    submissionDetailsPath() {
+      return this.submissionPath(this.form.projectId, this.form.xmlFormId, this.submission.__id);
     }
   }
 };

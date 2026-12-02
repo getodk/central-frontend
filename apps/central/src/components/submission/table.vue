@@ -11,11 +11,12 @@ except according to the terms contained in the LICENSE file.
 -->
 <template>
   <table-freeze v-if="project.dataExists && form.dataExists" id="submission-table" ref="table"
+    :class="{ deleted }"
     :data="chunkyOData" key-prop="__id" :frozen-only="fields == null" divider
     @action="handleActions">
     <template #head-frozen>
-      <th class="col-actions"></th>
       <th><span class="sr-only">{{ $t('common.rowNumber') }}</span></th>
+      <th class="col-actions"></th>
       <th v-if="!draft">{{ $t('header.submitterName') }}</th>
       <th>{{ $t('header.submissionDate') }}</th>
       <th v-if="!draft && !deleted">{{ $t('header.state') }}</th>
@@ -94,6 +95,7 @@ const handleActions = ({ target, data }) => {
   else if (target.classList.contains('delete-button')) emit('delete', data);
   else if (target.classList.contains('restore-button')) emit('restore', data);
   else if (target.tagName === 'TR') {
+    if (props.deleted) return;
     // allows selecting cell content for copy/paste
     const selection = window.getSelection();
     if (selection && selection.toString().length > 0) {
@@ -125,6 +127,10 @@ defineExpose({ afterReview, afterDelete });
 
   tbody tr {
     cursor: pointer;
+  }
+
+  &.deleted tbody tr {
+    cursor: auto;
   }
 
   .table-freeze-scrolling {

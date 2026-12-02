@@ -40,6 +40,15 @@ describe('SubmissionMetadataRow', () => {
     td.text().should.equal('1000');
   });
 
+  it('renders a link to submission details on the row number', () => {
+    mockLogin();
+    testData.extendedForms.createPast(1, { xmlFormId: 'a b', submissions: 1 });
+    testData.extendedSubmissions.createPast(1, { instanceId: 'c d' });
+    const link = mountComponent().getComponent('.row-number a');
+    link.attributes('target').should.equal('_blank');
+    link.props().to.should.equal('/projects/1/forms/a%20b/submissions/c%20d');
+  });
+
   describe('submitter name', () => {
     it('shows the submitter name for a form', async () => {
       mockLogin({ displayName: 'Alice Allison' });
@@ -217,6 +226,13 @@ describe('SubmissionMetadataRow', () => {
   });
 
   describe('deleted', () => {
+    it('does not render a link on the row number', () => {
+      testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() });
+      const td = mountComponent({ deleted: true }).get('.row-number');
+      td.find('a').exists().should.be.false;
+      td.text().should.equal('1');
+    });
+
     it('shows the deleted date', () => {
       const { deletedAt } = testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() }).last();
       mountComponent({ deleted: true }).findAll('td')[4].getComponent(DateTime).props().iso.should.equal(deletedAt);

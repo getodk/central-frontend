@@ -87,30 +87,36 @@ events were a challenge. For example, in SubmissionTable:
 const actionsTrigger = ref('hover');
 const setActionsTrigger = (trigger) => { actionsTrigger.value = trigger; };
 
+const frozenBody = ref(null);
+const scrollingBody = ref(null);
+
+const removeHoverClass = () => {
+  const existingHoveredRow = frozenBody.value?.querySelector('tr.hover');
+  if (existingHoveredRow) {
+    existingHoveredRow.classList.remove('hover');
+    const rowIndex = existingHoveredRow.rowIndex - 1;
+    scrollingBody.value?.rows[rowIndex].classList.remove('hover');
+  }
+};
+
 // When hovering over a row of the either table, add a class to the
 // row of the corresponding table. Note that the class may be overwritten
 // if the <tr> element in the data-frozen slot uses v-bind:class.
-const hoverRowIndex = ref(null);
-const frozenBody = ref(null);
-const scrollingBody = ref(null);
 const toggleHoverClass = (event) => {
   const targetRow = event.target.closest('tr');
-  if (hoverRowIndex.value != null) {
-    if (targetRow.rowIndex - 1 === hoverRowIndex.value) return;
-    frozenBody.value.rows[hoverRowIndex.value].classList.remove('hover');
-    scrollingBody.value?.rows[hoverRowIndex.value].classList.remove('hover');
-  }
-  hoverRowIndex.value = targetRow.rowIndex - 1;
-  frozenBody.value.rows[hoverRowIndex.value].classList.add('hover');
-  scrollingBody.value?.rows[hoverRowIndex.value].classList.add('hover');
+
+  // Row pair already have hover class, bail out
+  if (targetRow.classList.contains('hover')) return;
+
+  // Another row pair could have the hover class, lets remove that first
+  removeHoverClass();
+
+  // Add hover class to the target row pair
+  const rowIndex = targetRow.rowIndex - 1;
+  frozenBody.value.rows[rowIndex].classList.add('hover');
+  scrollingBody.value?.rows[rowIndex].classList.add('hover');
 };
-const removeHoverClass = () => {
-  if (hoverRowIndex.value != null) {
-    frozenBody.value.rows[hoverRowIndex.value].classList.remove('hover');
-    scrollingBody.value?.rows[hoverRowIndex.value].classList.remove('hover');
-    hoverRowIndex.value = null;
-  }
-};
+
 /*
 We remove the scrolling-hover class after the table is refreshed, with the
 following cases in mind:
@@ -180,7 +186,7 @@ defineExpose({ getRowPair });
     left: -2000px;
     // Relative to .table-freeze so that buttons are shown to the right side of the component.
     position: absolute;
-    margin-top: 6px;
+    margin-top: 5px;
   }
 
   .actions-trigger-hover .hover .btn-group,

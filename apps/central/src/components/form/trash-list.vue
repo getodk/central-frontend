@@ -15,11 +15,10 @@ except according to the terms contained in the LICENSE file.
       <summary>
         <div id="form-trash-list-header">
           <span id="form-trash-list-title">
-            <span id="form-trash-expander" :class="{ 'icon-chevron-right': isFormTrashCollapsed, 'icon-chevron-down': !isFormTrashCollapsed }"></span>
-            <span class="icon-trash"></span>
             <span>{{ $t('title') }}</span>
           </span>
-          <span id="form-trash-list-count">{{ $t('trashCount', { count: $n(count, 'default') }) }}</span>
+          <span class="badge">{{ $n(count, 'default') }}</span>
+          <span id="form-trash-expander" :class="{ 'icon-chevron-right': isFormTrashCollapsed, 'icon-chevron-down': !isFormTrashCollapsed }"></span>
           <span id="form-trash-list-note">{{ $t('message') }}</span>
         </div>
       </summary>
@@ -107,36 +106,26 @@ export default {
     display: flex;
     align-items: center;
     cursor: pointer;
+    margin-bottom: 20px;
 
     #form-trash-expander {
-      // Fixate the width as icon-chevron-down and icon-chevron-right have unequal width :-(
-      display: inline-block;
-      width: 1em;
-      margin-right: 15px;
-      font-size: 12px;
-    }
-
-    .icon-trash {
-      padding-right: 8px;
-    }
-
-    .trash-count {
-      font-weight: normal;
-      color: black;
+      margin-left: 15px;
+      margin-top: 3px;
     }
 
     #form-trash-list-title {
-      font-size: 26px;
-      font-weight: 700;
+      font-size: 24px;
       color: $color-danger;
       display: flex;
       align-items: center;
     }
 
-    #form-trash-list-count {
-      font-size: 20px;
-      color: $color-text-muted;
-      padding-left: 4px;
+    .badge {
+      background-color: $color-action-light;
+      color: $color-text;
+      margin-left: 4px;
+      font-weight: normal;
+      font-size: 14px;
     }
 
     #form-trash-list-note {
@@ -156,8 +145,6 @@ export default {
 {
   "en": {
     "title": "Trash",
-    // {count} is the number of Forms in the trash.
-    "trashCount": "({count})",
     "alert": {
       "restore": "The Form “{name}” has been successfully restored."
     },

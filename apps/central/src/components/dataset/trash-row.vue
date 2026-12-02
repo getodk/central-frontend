@@ -18,10 +18,10 @@ except according to the terms contained in the LICENSE file.
       <span>{{ $n(dataset.entities, 'default') }}</span>
     </td>
     <td>
-      <span> <date-time :iso="dataset.lastEntity"/> </span>
+      <span> <date-time :iso="dataset.lastEntity" :tooltip="false"/> </span>
     </td>
     <td>
-      <span> <date-time :iso="dataset.deletedAt"/> </span>
+      <span> <date-time :iso="dataset.deletedAt" :tooltip="false"/> </span>
     </td>
     <td>
       <a class="btn btn-primary" :href="href">
@@ -59,10 +59,9 @@ export default {
 .dataset-trash-row {
   .name {
     @include text-overflow-ellipsis;
-    font-size: 18px;
    }
+
   .entities {
-    text-align: right;
     padding-right: 10%;
   }
 }

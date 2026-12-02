@@ -107,9 +107,9 @@ describe('ProjectFormRow', () => {
       columns[0].find('.icon-dot-circle-o').exists().should.be.true;
       columns[1].find('.icon-comments').exists().should.be.true;
       columns[2].find('.icon-pencil').exists().should.be.true;
-      await columns[0].get('span').should.have.tooltip('Received');
-      await columns[1].get('span').should.have.tooltip('Has issues');
-      await columns[2].get('span').should.have.tooltip('Edited');
+      await columns[0].get('a').should.have.tooltip('Received');
+      await columns[1].get('a').should.have.tooltip('Has issues');
+      await columns[2].get('a').should.have.tooltip('Edited');
     });
 
     it('shows blank review state columns when the form is a draft', () => {
@@ -127,11 +127,11 @@ describe('ProjectFormRow', () => {
       setLuxon({ defaultZoneName: 'UTC' });
       const lastSubmission = '2023-01-01T00:00:00Z';
       testData.extendedForms.createPast(1, { lastSubmission });
-      const span = mountComponent().get('.last-submission span');
-      span.text().should.equal('2023/01/01 00:00');
-      const dateTime = span.getComponent(DateTime);
+      const link = mountComponent().get('.last-submission a');
+      link.text().should.equal('2023/01/01 00:00');
+      const dateTime = link.getComponent(DateTime);
       dateTime.props().iso.should.equal(lastSubmission);
-      await span.should.have.tooltip('Latest Submission');
+      await link.should.have.tooltip('Latest Submission');
       await dateTime.should.not.have.tooltip();
     });
 
@@ -141,11 +141,10 @@ describe('ProjectFormRow', () => {
       cell.find('.icon-clock-o').exists().should.be.true;
     });
 
-    it('shows (none) if no submission', async () => {
+    it('shows (none) if no submission', () => {
       testData.extendedForms.createPast(1, { submissions: 0 });
-      const span = mountComponent().get('.last-submission span');
-      span.text().should.equal('(none)');
-      await span.should.have.tooltip('Latest Submission');
+      const cell = mountComponent().get('.last-submission');
+      cell.text().should.equal('(none)');
     });
 
     it('shows "not published yet" when the form is a draft', () => {
@@ -173,7 +172,7 @@ describe('ProjectFormRow', () => {
       testData.extendedForms.createPast(1, { xmlFormId: 'a b', submissions: 4 });
       const cell = mountComponent().find('.total-submissions');
       cell.find('.icon-star').exists().should.be.true;
-      await cell.get('span').should.have.tooltip('Total Submissions');
+      await cell.get('a').should.have.tooltip('Total Submissions');
     });
   });
 

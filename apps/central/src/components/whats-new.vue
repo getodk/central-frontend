@@ -55,7 +55,7 @@ const isVisible = ref(false);
 const initialOptIn = currentUser.preferences.site.mailingListOptIn;
 const mailingListOptIn = ref(currentUser.preferences.site.mailingListOptIn !== false);
 
-const currentVersion = '2026.3';
+const currentVersion = '2026.4';
 // You can use requiredVerb to limit who sees the What's New modal under the
 // current version. Specify project.read to show the modal to everyone.
 const requiredVerb = 'project.read';
