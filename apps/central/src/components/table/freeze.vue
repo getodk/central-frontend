@@ -91,13 +91,17 @@ const frozenBody = ref(null);
 const scrollingBody = ref(null);
 
 const removeHoverClass = () => {
-  const existingHoveredRow = frozenBody.value?.querySelector('.hover');
+  const existingHoveredRow = frozenBody.value?.querySelector('tr.hover');
   if (existingHoveredRow) {
     existingHoveredRow.classList.remove('hover');
-    scrollingBody.value?.querySelector('.hover').classList.remove('hover');
+    const rowIndex = existingHoveredRow.rowIndex - 1;
+    scrollingBody.value?.rows[rowIndex].classList.remove('hover');
   }
 };
 
+// When hovering over a row of the either table, add a class to the
+// row of the corresponding table. Note that the class may be overwritten
+// if the <tr> element in the data-frozen slot uses v-bind:class.
 const toggleHoverClass = (event) => {
   const targetRow = event.target.closest('tr');
 
