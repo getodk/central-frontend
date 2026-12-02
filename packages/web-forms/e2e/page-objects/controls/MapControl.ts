@@ -1,9 +1,10 @@
 import { expect, Locator, Page } from '@playwright/test';
+import type Map from 'ol/Map.js';
 import { expectFullScreenScreenshot, expectScreenshot } from '../../screenshot.ts';
 
-const ANIMATION_TIME = 1000; // Map has a default of 1s rendering and animation time
-const GEOLOCATION_DEBOUNCE_TIME = 500;
-const FLY_TO_CURRENT_LOCATION_TIME = GEOLOCATION_DEBOUNCE_TIME + ANIMATION_TIME * 2;
+const MAP_TIMEOUT = 5000;
+
+type MapElement = HTMLElement & { mapInstance: Map };
 
 export class MapControl {
   private readonly MAP_COMPONENT_SELECTOR = '.map-block-component';
@@ -83,9 +84,8 @@ export class MapControl {
     const button = mapComponent.locator('.ol-zoom').getByText('+', { exact: true });
     await expect(button).toBeVisible();
     for (let i = 0; i < times; i++) {
-      await button.click();
       // Allows reaching the expected zoom level before zooming again for consistent results.
-      await this.page.waitForTimeout(ANIMATION_TIME);
+      await this.moveMapAndWaitToSettle(mapComponent, () => button.click());
     }
   }
 
@@ -93,9 +93,8 @@ export class MapControl {
     const button = mapComponent.locator('.ol-zoom').getByText('–', { exact: true });
     await expect(button).toBeVisible();
     for (let i = 0; i < times; i++) {
-      await button.click();
       // Allows reaching the expected zoom level before zooming again for consistent results.
-      await this.page.waitForTimeout(ANIMATION_TIME);
+      await this.moveMapAndWaitToSettle(mapComponent, () => button.click());
     }
   }
 
@@ -105,11 +104,16 @@ export class MapControl {
     await button.click();
   }
 
-  async centerCurrentLocation(mapComponent: Locator) {
+  async requestCurrentLocation(mapComponent: Locator) {
     const button = mapComponent.locator('button.zoom-current-location');
     await expect(button).toBeVisible();
     await button.click();
-    await this.page.waitForTimeout(FLY_TO_CURRENT_LOCATION_TIME);
+  }
+
+  async centerCurrentLocation(mapComponent: Locator) {
+    await this.moveMapAndWaitToSettle(mapComponent, () =>
+      this.requestCurrentLocation(mapComponent)
+    );
   }
 
   async toggleFullScreen(mapComponent: Locator) {
@@ -123,10 +127,9 @@ export class MapControl {
   }
 
   async exitFullScreen(mapComponent: Locator) {
-    await this.page.keyboard.press('Escape');
-    await expect(mapComponent.locator('.map-full-screen')).not.toBeVisible();
     // Leaving full screen refits the map to its features with an animation.
-    await this.page.waitForTimeout(ANIMATION_TIME);
+    await this.moveMapAndWaitToSettle(mapComponent, () => this.page.keyboard.press('Escape'));
+    await expect(mapComponent.locator('.map-full-screen')).not.toBeVisible();
   }
 
   /**
@@ -167,8 +170,7 @@ export class MapControl {
   async getLocationFromOverlay(mapComponent: Locator) {
     const button = mapComponent.locator('.map-overlay').getByText('Get location');
     await expect(button).toBeVisible();
-    await button.click();
-    await this.page.waitForTimeout(FLY_TO_CURRENT_LOCATION_TIME);
+    await this.moveMapAndWaitToSettle(mapComponent, () => button.click());
   }
 
   async openBaseLayerPicker(mapComponent: Locator) {
@@ -236,15 +238,59 @@ export class MapControl {
     });
   }
 
-  private async waitForMapToSettle() {
-    // It cannot disable map's JS animations. So setting timeout.
-    await this.page.waitForTimeout(ANIMATION_TIME);
+  private async waitForNextPaint(map: Locator) {
+    await map.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    );
+  }
+
+  private async waitForSettledRender(map: Locator) {
+    await map.evaluate((element: MapElement) => {
+      const mapInstance = element.mapInstance;
+      const isViewMoving = () => {
+        const view = mapInstance.getView();
+        return view.getAnimating() || view.getInteracting();
+      };
+
+      return new Promise<void>((resolve) => {
+        const resolveWhenSettled = () => {
+          if (isViewMoving()) {
+            return;
+          }
+          mapInstance.un('rendercomplete', resolveWhenSettled);
+          resolve();
+        };
+        mapInstance.on('rendercomplete', resolveWhenSettled);
+        mapInstance.render();
+      });
+    });
+  }
+
+  private async waitForMapToSettle(mapComponent: Locator) {
+    const map = mapComponent.locator(this.MAP_SELECTOR);
+    await this.waitForNextPaint(map);
+    await expect(() => this.waitForSettledRender(map)).toPass({ timeout: MAP_TIMEOUT });
     await this.page.waitForLoadState('networkidle');
   }
 
-  async expectMapScreenshot(mapComponent: Locator, screenshotName: string, isFullScreen = false) {
-    const map = mapComponent.locator(this.MAP_CONTAINER_SELECTOR);
-    await this.waitForMapToSettle();
+  private async moveMapAndWaitToSettle(mapComponent: Locator, moveMap: () => Promise<void>) {
+    const map = mapComponent.locator(this.MAP_SELECTOR);
+    const move = await map.evaluateHandle((element: MapElement) => {
+      const started = new Promise<void>((resolve) =>
+        element.mapInstance.once('movestart', () => resolve())
+      );
+      return { started };
+    });
+    await moveMap();
+    await expect(() => move.evaluate(({ started }) => started)).toPass({ timeout: MAP_TIMEOUT });
+    await expect(() => this.waitForSettledRender(map)).toPass({ timeout: MAP_TIMEOUT });
+  }
+
+  private async expectRedrawnMapScreenshot(
+    map: Locator,
+    screenshotName: string,
+    isFullScreen: boolean
+  ) {
     await this.redrawMap(map);
 
     if (isFullScreen) {
@@ -258,6 +304,15 @@ export class MapControl {
       screenshotName,
       width: 802,
       height: 507,
+    });
+  }
+
+  async expectMapScreenshot(mapComponent: Locator, screenshotName: string, isFullScreen = false) {
+    const map = mapComponent.locator(this.MAP_CONTAINER_SELECTOR);
+    await this.waitForMapToSettle(mapComponent);
+    // A redraw while tiles still fade in leaves tiles from other zoom levels, so it is retried.
+    await expect(() => this.expectRedrawnMapScreenshot(map, screenshotName, isFullScreen)).toPass({
+      timeout: MAP_TIMEOUT,
     });
   }
 }
