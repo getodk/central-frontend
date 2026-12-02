@@ -109,7 +109,10 @@ export default {
 
 .field-key-qr-panel {
   &.legacy {
-    .panel-heading { background-color: $color-surface-secondary; }
+    .panel-heading {
+      background-color: $color-surface-secondary;
+      color: $color-text-muted;
+    }
     .icon-mobile { color: $color-text-muted; }
   }
 }
