@@ -21,14 +21,14 @@ const DOM_PURIFY_SETTINGS = {
   ALLOWED_ATTR: ['style'],
 };
 
-export const url = (url: string): string | undefined => {
+export const url = (input: string): string | undefined => {
   // validate that the URL isn't a javascript prompt
   DOMPurify.removeAllHooks();
   DOMPurify.setConfig({ ALLOWED_TAGS: ['a'], ALLOWED_ATTR: ['href'] });
-  if (!DOMPurify.isValidAttribute('a', 'href', url)) {
+  if (!DOMPurify.isValidAttribute('a', 'href', input)) {
     return 'about:blank';
   }
-  return url;
+  return input;
 };
 
 export const html = (unsafeHtml: string): string => {
