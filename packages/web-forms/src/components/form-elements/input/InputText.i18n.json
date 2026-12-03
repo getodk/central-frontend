@@ -1,0 +1,6 @@
+{
+  "input_control.url.open.label": {
+    "string": "Open Url",
+    "developer_comment": "The label for the button that opens a URL."
+  }
+}

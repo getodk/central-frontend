@@ -4,8 +4,8 @@ import type {
   ParentMarkdownNode,
   StyledMarkdownNode,
 } from '@getodk/xforms-engine';
-import DOMPurify from 'dompurify';
 import type { StyleValue } from 'vue';
+import { html, url } from './purify';
 
 const DOM_PURIFY_SETTINGS = {
   ALLOWED_TAGS: [
@@ -37,19 +37,10 @@ export const getStylePropertyMap = (node: ParentMarkdownNode): StyleValue | unde
 
 export const getUrl = (node: ParentMarkdownNode): string | undefined => {
   if (node.elementName === 'a') {
-    const url = (node as AnchorMarkdownNode).url;
-    // validate that the URL isn't a javascript prompt
-    DOMPurify.removeAllHooks();
-    DOMPurify.setConfig({ ALLOWED_TAGS: ['a'], ALLOWED_ATTR: ['href'] });
-    if (!DOMPurify.isValidAttribute('a', 'href', url)) {
-      return 'about:blank';
-    }
-    return url;
+    return url((node as AnchorMarkdownNode).url);
   }
 };
 
 export const purify = (node: HtmlMarkdownNode): string => {
-  DOMPurify.removeAllHooks();
-  DOMPurify.setConfig(DOM_PURIFY_SETTINGS);
-  return DOMPurify.sanitize(node.unsafeHtml);
+  return html(node.unsafeHtml);
 };
