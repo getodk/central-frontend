@@ -216,4 +216,113 @@ describe('geo functions', () => {
       testContext.evaluate('geofence("")');
     });
   });
+
+  describe('intersects', () => {
+    const reversePath = (path: string) => path.split(';').reverse().join(';');
+
+    [
+      { name: 'square', path: '0 0;0 4;4 4;4 0;0 0', expected: false },
+      { name: 'bow-tie', path: '0 0;4 4;0 4;4 0;0 0', expected: true },
+      { name: 'corner placed on another edge', path: '0 0;0 4;4 4;0 2;4 0;0 0', expected: true },
+      { name: 'same point twice in a row', path: '0 0;0 4;0 4;4 4;4 0;0 0', expected: false },
+      { name: 'two-point shape', path: '0 0;4 4;0 0', expected: true },
+      {
+        name: 'field boundary with GPS values',
+        path: '7.9377123 -11.5845456;7.9324789 -11.5902123;7.9270456 -11.5857789;7.9250123 -11.5780456;7.9377123 -11.5845456',
+        expected: false,
+      },
+      {
+        name: 'field boundary with corners in a crossing order',
+        path: '7.9377123 -11.5845456;7.9250123 -11.5780456;7.9324789 -11.5902123;7.9270456 -11.5857789;7.9377123 -11.5845456',
+        expected: true,
+      },
+      { name: 'two points', path: '0 0;0 4', expected: false },
+      { name: 'zigzag path', path: '0 0;2 2;0 4;2 6', expected: false },
+      { name: 'path that crosses itself', path: '1 1;1 3;2 3;2 2;0 2', expected: true },
+      { name: 'path that walks back along itself', path: '0 0;0 4;0 2', expected: true },
+      { name: 'path that ends on an earlier segment', path: '0 0;0 4;2 4;2 2;0 2', expected: true },
+      {
+        name: 'straight path with a detour, heading east',
+        path: '0 0;0 2;1 3;0 4;0 6',
+        expected: false,
+      },
+      {
+        name: 'straight path with a detour, heading north',
+        path: '0 0;2 0;3 1;4 0;6 0',
+        expected: false,
+      },
+    ].forEach(({ name, path, expected }) => {
+      it(`is ${expected} for a ${name}`, () => {
+        testContext = createXFormsTestContext(`<root><path>${path}</path></root>`);
+
+        testContext.assertBooleanValue(`intersects("${path}")`, expected);
+        testContext.assertBooleanValue('intersects(/root/path)', expected);
+        testContext.assertBooleanValue(`intersects("${reversePath(path)}")`, expected);
+      });
+    });
+
+    [
+      { name: 'a single point', value: '1 1 0 0', expected: false },
+      {
+        name: 'a space after each semicolon',
+        value: '1 1 0 0; 1 3 0 0; 2 3 0 0; 2 2 0 0; 0 2 0 0',
+        expected: true,
+      },
+      {
+        name: 'altitude and accuracy',
+        value: '1 1 100 5;1 3 200 5;2 3 300 5;2 2 400 5;0 2 500 5',
+        expected: true,
+      },
+      { name: 'a trailing semicolon', value: '1 1;1 3;2 3;2 2;0 2;', expected: true },
+    ].forEach(({ name, value, expected }) => {
+      it(`is ${expected} for a value with ${name}`, () => {
+        testContext.assertBooleanValue(`intersects("${value}")`, expected);
+      });
+    });
+
+    it('fails for a value with coordinates that are not numbers', () => {
+      const evaluate = () => testContext.evaluator.evaluateBoolean('intersects("1 1;foo bar;2 2")');
+
+      expect(evaluate).toThrow(
+        'The function "intersects" received a value that does not represent GPS coordinates'
+      );
+    });
+
+    it('is false for a nearly straight path', () => {
+      testContext.assertBooleanValue('intersects("45 90;43.666666666666664 87.2;46 92.1")', false);
+    });
+
+    it('is false for an empty node', () => {
+      testContext = createXFormsTestContext('<root><path/></root>');
+
+      testContext.assertBooleanValue('intersects(/root/path)', false);
+    });
+
+    it('uses the first node when the reference matches several', () => {
+      testContext = createXFormsTestContext(`
+        <root>
+          <path>0 0;0 4;4 4;4 0;0 0</path>
+          <path>0 0;4 4;0 4;4 0;0 0</path>
+        </root>
+      `);
+
+      testContext.assertBooleanValue('intersects(/root/path)', false);
+    });
+
+    it('fails without arguments', () => {
+      const evaluate = () => testContext.evaluator.evaluateBoolean('intersects()');
+
+      expect(evaluate).toThrow(
+        "Function 'intersects' requires a minimum of 1 parameters but was called with 0"
+      );
+    });
+
+    it('fails with two arguments', () => {
+      const evaluate = () => testContext.evaluator.evaluateBoolean('intersects("1 1", "2 2")');
+
+      expect(evaluate).toThrow(
+        "Function 'intersects' has a maximum of 1 parameters but was called with 2"
+      );
+    });
+  });
 });
