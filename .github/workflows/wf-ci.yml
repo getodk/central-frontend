@@ -1,5 +1,8 @@
 name: ODK Web Forms CI
 
+permissions:
+  contents: read
+
 on:
   workflow_call:
 
