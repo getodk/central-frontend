@@ -17,7 +17,7 @@ jobs:
     - uses: actions/checkout@v6
       with:
         persist-credentials: false
-    - uses: ./.github/actions/relegate-azure-mirrors
+    - uses: $/.github/actions/relegate-azure-mirrors
     - run: sudo apt-get install shellcheck
     - run: ./bin/check-scripts.sh
     - run: ./bin/check-for-large-files.sh
@@ -37,7 +37,7 @@ jobs:
     - run: npm run lint
     - run: ./bin/check-bundle-size.js
 
-    - uses: ./.github/actions/node-cache
+    - uses: $/.github/actions/node-cache
       with:
         mode: save
     - name: Upload Release Artefact
@@ -60,7 +60,7 @@ jobs:
     - uses: actions/checkout@v6
       with:
         persist-credentials: false
-    - uses: ./.github/actions/node-cache
+    - uses: $/.github/actions/node-cache
       with:
         mode: restore
     - run: npm run test -w=@getodk/central-frontend
@@ -75,10 +75,10 @@ jobs:
     - uses: actions/checkout@v6
       with:
         persist-credentials: false
-    - uses: ./.github/actions/node-cache
+    - uses: $/.github/actions/node-cache
       with:
         mode: restore
-    - uses: ./.github/actions/relegate-azure-mirrors
+    - uses: $/.github/actions/relegate-azure-mirrors
     - run: npx playwright install chromium --with-deps
     - run: npm run test -w=@getodk/forms
 
@@ -100,7 +100,7 @@ jobs:
         path: client
         fetch-depth: 0
         persist-credentials: false
-    - uses: ./client/.github/actions/relegate-azure-mirrors
+    - uses: $/.github/actions/relegate-azure-mirrors
     - name: Clone getodk/central repo
       run: |
         git clone -b next https://github.com/getodk/central.git
@@ -152,10 +152,10 @@ jobs:
     name: 'Test web-forms packages'
     needs:
     - check-and-build
-    uses: ./.github/workflows/wf-ci.yml
+    uses: $/.github/workflows/wf-ci.yml
 
   wf-e2e-tests:
     name: 'Test web-forms e2e'
     needs:
     - wf-tests
-    uses: ./.github/workflows/wf-ci-e2e.yml
+    uses: $/.github/workflows/wf-ci-e2e.yml
