@@ -3,7 +3,14 @@ import type { StringInputNode, TemporaryStringValueInputNode } from '@getodk/xfo
 import InputText from 'primevue/inputtext';
 import Password from 'primevue/password';
 import Textarea from 'primevue/textarea';
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
+import Button from 'primevue/button';
+import { url } from '@getodk/web-forms/lib/format/purify';
+import { TRANSLATE } from '@getodk/web-forms/lib/constants/injection-keys.ts';
+import type { Translate } from '@getodk/web-forms/lib/locale/useLocale.ts';
+import IconSVG from '@getodk/web-forms/components/common/IconSVG.vue';
+
+const t: Translate = inject(TRANSLATE)!;
 
 const MULTILINE_APPEARANCE_ROW_SIZE = 4;
 
@@ -60,6 +67,19 @@ const rows = computed(() => {
 			@update:model-value="setValue"
 		/>
 	</template>
+	<template v-else-if="node.appearances.url">
+		<Button
+			as="a"
+			severity="primary"
+			target="_blank"
+			rel="noopener noreferrer"
+			:href="url(node.currentState.value)"
+		>
+			{{ t('input_control.url.open.label') }}
+			<IconSVG name="mdiOpenInNew" size="sm" variant="inverted" />
+		</Button>
+		<p>{{ node.currentState.value }}</p>
+	</template>
 	<template v-else>
 		<InputText
 			:id="node.nodeId"
@@ -79,5 +99,9 @@ const rows = computed(() => {
 .p-textarea {
 	width: 100% !important; /* Overrides forced width when resize is set to vertical */
 	resize: vertical;
+}
+
+a {
+	text-decoration: none;
 }
 </style>
