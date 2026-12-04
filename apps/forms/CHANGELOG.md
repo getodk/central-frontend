@@ -1,5 +1,20 @@
 # @getodk/forms
 
+## 2026.4.0
+
+### Minor Changes
+
+- 6039333: Support autosaving data in web forms so half-filled forms aren't lost when a browser tab closes. (getodk/web-forms#573)
+- 28ca11f: Added support for map layers with Google Maps [web-forms#517](https://github.com/getodk/web-forms/issues/517)
+- 4fc675f: Improved the design of dialogs for ODK Web Forms. (getodk/web-forms#905)
+
+### Patch Changes
+
+- ee04ee8: Fixed a bug where the user didn't get any information when submitting a single submission form in a second tab. (getodk/web-forms#952)
+- c1a9285: Upgraded node to 26.13.1, pinned npm to 11.20.0. (getodk/central#2236)
+- 50f967d: Fixed a bug where closing or closed forms could still be loaded
+- cb3baf9: Fixed performance regression caused by prefetching form attachment names before loading.
+
 ## 2026.3.1
 
 ### Patch Changes

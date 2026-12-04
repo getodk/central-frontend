@@ -1,5 +1,25 @@
 # @getodk/xforms-engine
 
+## 1.2.0
+
+### Minor Changes
+
+- 6039333: Support autosaving data in web forms so half-filled forms aren't lost when a browser tab closes. (getodk/web-forms#573)
+- 4ac9566: Improved error messages for invalid forms.
+- d61ae8a: Implemented guidance hints feature
+- fc0294b: Add range placeholder
+- f0b89bb: Range questions with start larger than end now save their answers.
+- f533cd6: Range questions now show tick labels defined with items or an itemset (tick_labelset).
+- e12caa0: Add tick marks to range sliders (tick-interval, no-ticks)
+
+### Patch Changes
+
+- 586a015: Fixed a bug with time types being incorrectly displayed with timezones and milliseconds.
+- c1a9285: Upgraded node to 26.13.1, pinned npm to 11.20.0. (getodk/central#2236)
+- 5714bd1: Fixed forms failing to load when attachment property names start with a number. (getodk/web-forms#964)
+- ba90f86: Show an error for range questions with invalid parameters.
+- 15a93d1: Improved performance of filtering large amounts of secondary instance data
+
 ## 1.1.1
 
 ### Patch Changes

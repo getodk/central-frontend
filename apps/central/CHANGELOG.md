@@ -1,5 +1,34 @@
 # @getodk/central-frontend
 
+## 2027.0.0
+
+### Major Changes
+
+- d2668ff: Restyling of tables, pagination and page header. (getodk/central#1604 and getodk/central#960)
+- 24f6188: Color scheme changed.
+
+### Minor Changes
+
+- 6039333: Support autosaving data in web forms so half-filled forms aren't lost when a browser tab closes. (getodk/web-forms#573)
+- f1fe381: Include public links in entity list view-as filter (getodk/central#1883)
+- f355794: Disable "New Submission" button unless Form state is Open, even when Form is configured to use Web Forms (getodk/central#2275)
+- 032a252: Update What's New modal (getodk/central#2235)
+- b3fb8fd: Send referrer with analytics
+- ef532e0: Add ability to upload CSV file to bulk-update Entities (getodk/central#2253)
+- 45281cb: Show error inline when API rejects new Entity property as duplicate
+- 214b7ec: Update translations (getodk/central#2239)
+- d27b4da: Fix column widths of Entity upload table
+- 4e8baa5: Fixed a bug where aborted requests could cause an error to be thrown. (getodk/central#2311)
+- 9ce365f: Fix (getodk/central#2343) to check project viewer permissions on entity list page before requesting data for view-as filter
+- f2e23b4: Hide revoked app users and revoked public links in entity list view-as dropdown filter (getodk/central#1883)
+- c4a1798: add check against haveibeenpwned.com when changing a user's password
+
+### Patch Changes
+
+- c1a9285: Upgraded node to 26.13.1, pinned npm to 11.20.0. (getodk/central#2236)
+- 4d8bed0: Fixed `Cannot read properties of undefined (reading 'classList')` error when deleting/restoring rows in Submission and Entities table (getodk/central#2364)
+- 5330a4a: Remove Feedback button
+
 ## 2026.3.1
 
 ### Patch Changes
