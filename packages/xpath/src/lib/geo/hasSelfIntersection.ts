@@ -50,38 +50,34 @@ const neighboursOverlap = (earlier: GeotraceLine, later: GeotraceLine) => {
   return isOnSegment(laterEndDirection, later.end, earlier);
 };
 
-const pairIntersects = (
-  segments: readonly GeotraceLine[],
-  index: number,
-  laterIndex: number,
-  isClosed: boolean
-) => {
-  const segment = segments[index]!;
-  const later = segments[laterIndex]!;
-  if (laterIndex === index + 1) {
-    return neighboursOverlap(segment, later);
-  }
+const isClosedPath = (points: readonly Geopoint[]): boolean => {
+  const first = points[0];
+  const last = points[points.length - 1];
 
-  const isFirstAndLastSegment = index === 0 && laterIndex === segments.length - 1;
-  const meetAtClosingPoint = isClosed && isFirstAndLastSegment;
-  return !meetAtClosingPoint && crossesOrTouches(segment, later);
+  return first != null && last != null && isSamePoint(first, last);
 };
 
 export const hasSelfIntersection = (points: readonly Geopoint[]): boolean => {
-  const first = points[0];
-  const last = points[points.length - 1];
-  if (first == null || last == null) {
+  if (points.length < 2) {
     return false;
   }
 
   const segments = collectLines(points).filter((line) => !isSamePoint(line.start, line.end));
-  const isClosed = isSamePoint(first, last);
+  const isClosed = isClosedPath(points);
 
-  for (let index = 0; index < segments.length; index++) {
-    for (let laterIndex = index + 1; laterIndex < segments.length; laterIndex++) {
-      if (pairIntersects(segments, index, laterIndex, isClosed)) {
-        return true;
-      }
+  for (const [idx, segment] of segments.entries()) {
+    const neighbourIdx = idx + 1;
+    const neighbour = segments[neighbourIdx];
+    if (neighbour != null && neighboursOverlap(segment, neighbour)) {
+      return true;
+    }
+
+    const isFirstSegmentOfClosedPath = isClosed && idx === 0;
+    const endIdx = isFirstSegmentOfClosedPath ? segments.length - 1 : segments.length;
+    const laterSegments = segments.slice(neighbourIdx + 1, endIdx);
+    const intersectsSegment = laterSegments.some((later) => crossesOrTouches(segment, later));
+    if (intersectsSegment) {
+      return true;
     }
   }
 
