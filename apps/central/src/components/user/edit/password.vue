@@ -310,6 +310,7 @@ export default {
     },
     "cannotChange": "只有帳戶所有者可以直接設定自己的密碼。",
     "alert": {
+      "includedInBreach": "此密碼之前曾出現在洩漏事件中。",
       "mismatch": "請檢查您的新密碼是否符合。",
       "success": "成功！您的密碼已更新。"
     }

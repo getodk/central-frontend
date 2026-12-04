@@ -1732,14 +1732,6 @@
         "developer_comment": "Text shown when no Audit log date is selected in the filter"
       }
     },
-    "AuditFiltersAction": {
-      "action": {
-        "all": {
-          "string": "",
-          "developer_comment": "This is shown in a list of actions performed on the server. It refers to all the actions in a certain category."
-        }
-      }
-    },
     "AuditList": {
       "heading": {
         "0": {
@@ -2248,12 +2240,12 @@
     "DatasetShow": {
       "infoNav": {
         "connectedForms": {
-          "string": "{count, plural, other {正在更新表单}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are updated by a Form."
+          "string": "",
+          "developer_comment": "This dropdown title refers to an Entity List that is updated by one or more Forms."
         },
         "linkedForms": {
-          "string": "{count, plural, other {正在引用表单}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are linked to a Form."
+          "string": "",
+          "developer_comment": "This dropdown title refers to an Entity List that is linked to one or more Forms."
         }
       }
     },
@@ -2530,6 +2522,9 @@
             }
           },
           "update_version": {
+            "inDataset": {
+              "string": ""
+            },
             "submission": {
               "notDeleted": {
                 "string": "通过提交{instanceName}更新的数据"
@@ -2898,6 +2893,15 @@
         },
         "description": {
           "string": "请删除文件中的所有空列。"
+        }
+      },
+      "unknownEntities": {
+        "title": {
+          "string": "",
+          "developer_comment": "This text is followed by a list of one or more rows."
+        },
+        "description": {
+          "string": ""
         }
       }
     },
@@ -3623,6 +3627,9 @@
       "problem": {
         "409_6": {
           "string": "此草稿的版本名称与历史表单版本或已删除表单冲突。请使用下方字段修改为新名称，或上传新的表单定义文件。"
+        },
+        "409_25": {
+          "string": ""
         }
       },
       "field": {
@@ -4153,10 +4160,6 @@
     "FormTrashList": {
       "title": {
         "string": "回收站"
-      },
-      "trashCount": {
-        "string": "（{count}）",
-        "developer_comment": "{count} is the number of Forms in the trash."
       },
       "alert": {
         "restore": {

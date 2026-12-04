@@ -384,7 +384,7 @@ const showBranchData = () => {
         "create": {
           "api": "Objekt {label} erstellt von {name}",
           "bulkSource": "Datei {name} hochgeladen von {actor}",
-          "submission": "Objekt {label} in {dataset} Objektliste erzeugt"
+          "inDataset": "Objekt {label} in {dataset} Objektliste erzeugt"
         },
         "update_version": {
           "submission": {
@@ -422,7 +422,7 @@ const showBranchData = () => {
         "create": {
           "api": "Entidad {label} creada por {name}",
           "bulkSource": "Archivo {name} subido por {actor}",
-          "submission": "Entidad creada {label} en {dataset} Lista de entidades"
+          "inDataset": "Entidad creada {label} en {dataset} Lista de entidades"
         },
         "update_version": {
           "submission": {
@@ -460,9 +460,10 @@ const showBranchData = () => {
         "create": {
           "api": "Entité {label} créée par {name}",
           "bulkSource": "Fichier {name} envoyé par {actor}",
-          "submission": "Création de l'entité {label} dans la liste {dataset}"
+          "inDataset": "Création de l'entité {label} dans la liste {dataset}"
         },
         "update_version": {
+          "inDataset": "Entité {label} mise à jour dans la liste d'entités {dataset}",
           "submission": {
             "notDeleted": "Données mises à jour par la Soumission {instanceName}",
             "deleted": {
@@ -516,7 +517,7 @@ const showBranchData = () => {
         "create": {
           "api": "Entità {label} creata da {name}",
           "bulkSource": "File {name} caricato da {actor}",
-          "submission": "Entità creata {label} in {dataset} Lista Entità"
+          "inDataset": "Entità creata {label} in {dataset} Lista Entità"
         },
         "update_version": {
           "submission": {
@@ -564,7 +565,7 @@ const showBranchData = () => {
         "create": {
           "api": "{label} da Entidade criada por {name}",
           "bulkSource": "Arquivo {name} carregado por {actor}",
-          "submission": "Entidade {label} criada na Lista de Entidades {dataset}"
+          "inDataset": "Entidade {label} criada na Lista de Entidades {dataset}"
         },
         "update_version": {
           "submission": {
@@ -601,7 +602,7 @@ const showBranchData = () => {
       "entity": {
         "create": {
           "api": "Huluki {label} iliyoundwa na {name}",
-          "submission": "Imeunda Huluki {label} katika {dataset} Orodha ya Huluki"
+          "inDataset": "Imeunda Huluki {label} katika {dataset} Orodha ya Huluki"
         },
         "update_version": {
           "submission": {
@@ -636,7 +637,7 @@ const showBranchData = () => {
         "create": {
           "api": "由{name}创建实体{label}",
           "bulkSource": "由{actor}上传档案{name}",
-          "submission": "在{dataset}实体清单中建立了实体{label}"
+          "inDataset": "在{dataset}实体清单中建立了实体{label}"
         },
         "update_version": {
           "submission": {
@@ -674,7 +675,7 @@ const showBranchData = () => {
         "create": {
           "api": "由 {name}建立的{label}實體",
           "bulkSource": "由 {actor}上傳的{name}檔案",
-          "submission": "在 {dataset} 實體清單中建立了實體 {label}"
+          "inDataset": "在 {dataset} 實體清單中建立了實體 {label}"
         },
         "update_version": {
           "submission": {

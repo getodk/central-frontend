@@ -1732,14 +1732,6 @@
         "developer_comment": "Text shown when no Audit log date is selected in the filter"
       }
     },
-    "AuditFiltersAction": {
-      "action": {
-        "all": {
-          "string": "",
-          "developer_comment": "This is shown in a list of actions performed on the server. It refers to all the actions in a certain category."
-        }
-      }
-    },
     "AuditList": {
       "heading": {
         "0": {
@@ -2248,12 +2240,12 @@
     "DatasetShow": {
       "infoNav": {
         "connectedForms": {
-          "string": "{count, plural, one {Formular aktualisieren} other {Formulare aktualisieren}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are updated by a Form."
+          "string": "",
+          "developer_comment": "This dropdown title refers to an Entity List that is updated by one or more Forms."
         },
         "linkedForms": {
-          "string": "{count, plural, one {Formular als Referenz} other {Formulare als Referenz}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are linked to a Form."
+          "string": "",
+          "developer_comment": "This dropdown title refers to an Entity List that is linked to one or more Forms."
         }
       }
     },
@@ -2530,6 +2522,9 @@
             }
           },
           "update_version": {
+            "inDataset": {
+              "string": ""
+            },
             "submission": {
               "notDeleted": {
                 "string": "Daten aktualisiert durch Übermittlung {instanceName}"
@@ -2898,6 +2893,15 @@
         },
         "description": {
           "string": "Bitte entfernen Sie leere Spalten aus Ihrer Datei."
+        }
+      },
+      "unknownEntities": {
+        "title": {
+          "string": "",
+          "developer_comment": "This text is followed by a list of one or more rows."
+        },
+        "description": {
+          "string": ""
         }
       }
     },
@@ -3623,6 +3627,9 @@
       "problem": {
         "409_6": {
           "string": "Der Versionsname dieses Entwurfs steht in Konflikt mit einer früheren Version dieses Formulars oder einem gelöschten Formular. Bitte verwenden Sie das Feld unten, um dies zu ändern oder eine neue Formulardefinition hochzuladen"
+        },
+        "409_25": {
+          "string": ""
         }
       },
       "field": {
@@ -4153,10 +4160,6 @@
     "FormTrashList": {
       "title": {
         "string": "Papierkorb"
-      },
-      "trashCount": {
-        "string": "{count}",
-        "developer_comment": "{count} is the number of Forms in the trash."
       },
       "alert": {
         "restore": {

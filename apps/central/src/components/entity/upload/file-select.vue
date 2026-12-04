@@ -170,6 +170,8 @@ const changeInput = (event) => {
   },
   "zh-Hant": {
     "upload": "上傳 .csv 檔案",
+    "replace": "以新檔案取代資料",
+    "errors": "匯入資料前必須先修復{count} 筆錯誤",
     "text": {
       "full": "將 .csv 檔案拖放至此，或{chooseFile}",
       "chooseFile": "選擇檔案"
