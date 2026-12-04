@@ -32,7 +32,6 @@ import { isRepeatRange } from '../client/predicates.ts';
 import { runInSolidScope } from '../client/solid-helpers.ts';
 import { getClosestRepeatRange, getNodeForReference } from '../client/traversal.ts';
 import { ImplementationPendingError } from '../error/ImplementationPendingError.ts';
-import { UnclearApplicabilityError } from '../error/UnclearApplicabilityError.ts';
 import type { ReactiveScenario } from '../reactive/ReactiveScenario.ts';
 import { SharedJRResourceService } from '../resources/SharedJRResourceService.ts';
 import type { BeginningOfFormEvent } from './event/BeginningOfFormEvent.ts';
@@ -52,7 +51,6 @@ import { JRFormDef } from './form/JRFormDef.ts';
 import { JRFormIndex } from './form/JRFormIndex.ts';
 import { SelectChoiceList } from './select/SelectChoiceList.ts';
 import { ValidateOutcome } from './validation/ValidateOutcome.ts';
-import { JREvaluationContext } from './xpath/JREvaluationContext.ts';
 import { JRTreeReference } from './xpath/JRTreeReference.ts';
 import type { ResetFormInstanceConfig } from '../../../src/index.ts';
 
@@ -1126,21 +1124,6 @@ export class Scenario {
    */
   getFormDef(): JRFormDef {
     return new JRFormDef(this);
-  }
-
-  /**
-   * @see {@link JREvaluationContext}
-   * @todo Mark deprecated?
-   */
-  getEvaluationContext(): JREvaluationContext {
-    return new JREvaluationContext();
-  }
-
-  /**
-   * @todo Mark deprecated?
-   */
-  expandSingle(_treeReference: JRTreeReference): JRTreeReference {
-    throw new UnclearApplicabilityError('XPath internals');
   }
 
   /**
