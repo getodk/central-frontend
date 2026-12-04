@@ -20,20 +20,9 @@ declare global {
    * @example 'Europe/London' // UTC+0 (GMT) or UTC+1 (BST) with DST
    */
   var TZ: string | undefined;
-  /**
-   * The locale string defining the language and regional formatting for tests.
-   * This follows the BCP 47 language tag format (e.g., 'en-US'). It ensures consistent formatting
-   * across tests.
-   *
-   * @example 'en-US' // American English
-   */
-  var LOCALE_ID: string | undefined;
-  var IMPLEMENTATION: string | undefined;
 }
 
-globalThis.IMPLEMENTATION = typeof IMPLEMENTATION === 'string' ? IMPLEMENTATION : undefined;
 globalThis.TZ = typeof TZ === 'string' ? TZ : undefined;
-globalThis.LOCALE_ID = typeof LOCALE_ID === 'string' ? LOCALE_ID : undefined;
 
 const namespaces: Record<string, string> = {
   xhtml: 'http://www.w3.org/1999/xhtml',
@@ -355,6 +344,6 @@ export const getNonNamespaceAttributes = (element: Element): readonly Attr[] => 
   return attrs.filter(({ name }) => name !== 'xmlns' && !name.startsWith('xmlns:'));
 };
 
-export const getDefaultDateTimeLocale = (): string => {
-  return new Date().toLocaleString(LOCALE_ID, { timeZone: TZ });
+export const init = () => {
+  // for some reason importing this file is necessary to get the tests to run
 };
