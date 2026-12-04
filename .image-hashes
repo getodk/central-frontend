@@ -85,6 +85,9 @@ packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/se
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/select-map-zoom-to-fit-all-features-chromium.png:4637fc7958c50ed66b163cbbdf53430d72974b377a940867787ffa5ba57053ea
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/select-map-zoom-to-fit-all-features-firefox.png:8c3465440e59105e9c8293c1f8d13b43e10a8283622e1a766f581ab4e13f5469
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/select-map-zoom-to-fit-all-features-webkit.png:c6415b8edeacbb907d038ebbda4679f5fa79f7fc43914eea57f1ec14a3da5173
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-chromium.png:6c2d551c5f6e1793e90dce5d7f524faac8e3c2b1d1699e3de206b291b378cab4
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-firefox.png:bff3fc803380298c5edb2b053167994afb7d93aa1f6b8981cb176c6179813731
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-webkit.png:b7eaf6eaf10a4ff528a4c2d9fef0618c4bf3bac731a193e0b894ee9315438966
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/likert-chromium.png:212793877c6fbba610e30a4ef1888391e82f79fd099f7ec1db1a9be3af456c8d
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/likert-firefox.png:95dcf3a4838518a157b550b0fb2af1761d3bb046ffe67d2fbf9852e24014be06
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/likert-webkit.png:f799bcd22d8bcae89a7acea7c25552d2a1ad1591bfb6e336c948610e9e470f62
