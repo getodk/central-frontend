@@ -1,5 +1,11 @@
 # @getodk/common
 
+## 1.1.1
+
+### Patch Changes
+
+- c1a9285: Upgraded node to 26.13.1, pinned npm to 11.20.0. (getodk/central#2236)
+
 ## 1.1.0
 
 ### Minor Changes
