@@ -80,12 +80,13 @@ defineExpose({
 // Styled similarly to EntityUploadAlert.
 .property-input-error {
   background-color: $color-danger-light;
-  border-radius: 12px;
+  border: 1px solid $color-danger-border;
+  border-radius: 4px;
   margin-block: 10px $margin-bottom-form-group;
   padding: 10px 15px;
 
   > :first-child {
-    color: $color-danger;
+    color: $color-danger-text;
     margin-bottom: 5px;
   }
 
