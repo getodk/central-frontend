@@ -399,7 +399,8 @@ defineEmits(['rows']);
     },
     "invalidProperties": "這些欄位名稱不是有效的屬性名稱",
     "missingProperties": {
-      "title": "檔案中找不到這些屬性"
+      "title": "檔案中找不到這些屬性",
+      "description": "新增 實體 時，這些 屬性 將保持空白；更新現有 實體 時，則維持原有值不變。"
     },
     "extraProperties": {
       "title": {

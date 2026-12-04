@@ -59,6 +59,16 @@ defineProps({
       "full": "{rows} sera mise à jour. | {rows} seront mises à jour. | {rows} seront mises à jour.",
       "rows": "{count} rangée | {count} rangées | {count} rangées"
     }
+  },
+  "zh-Hant": {
+    "created": {
+      "full": "{rows} 列資料將會被建立",
+      "rows": "{count} 列"
+    },
+    "updated": {
+      "full": "{rows} 列資料將會被更新。",
+      "rows": "{count} 列"
+    }
   }
 }
 </i18n>

@@ -80,6 +80,14 @@ const setAutosaveEnabled = () => {
       "disabled": "L’enregistrement automatique est maintenant désactivé pour votre formulaire « {formName} ».",
       "unselectable": "La configuration de l’enregistrement automatique n’est pas possible avec Enketo."
     }
+  },
+  "zh-Hant": {
+    "autosaveSetting": {
+      "description": "當瀏覽器關閉或重新整理時，自動儲存已填寫的回覆。請注意：儲存的回覆中可能包含敏感資料。",
+      "enabled": "您的 「{formName} 」表單現已啟用自動儲存功能。",
+      "disabled": "您的 「{formName}」表單現已關閉自動儲存功能。",
+      "unselectable": "使用 Enketo 無法設定自動儲存。"
+    }
   }
 }
 </i18n>

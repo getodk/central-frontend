@@ -1732,14 +1732,6 @@
         "developer_comment": "Text shown when no Audit log date is selected in the filter"
       }
     },
-    "AuditFiltersAction": {
-      "action": {
-        "all": {
-          "string": "Toutes",
-          "developer_comment": "This is shown in a list of actions performed on the server. It refers to all the actions in a certain category."
-        }
-      }
-    },
     "AuditList": {
       "heading": {
         "0": {
@@ -2248,12 +2240,12 @@
     "DatasetShow": {
       "infoNav": {
         "connectedForms": {
-          "string": "{count, plural, one {Formulaire mis à jour} many {Formulaires mis à jour} other {Formulaires mis à jour}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are updated by a Form."
+          "string": "Modifiée par",
+          "developer_comment": "This dropdown title refers to an Entity List that is updated by one or more Forms."
         },
         "linkedForms": {
-          "string": "{count, plural, one {Formulaire utilisateur} many {Formulaires utilisateurs} other {Formulaires utilisateurs}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are linked to a Form."
+          "string": "Liée à",
+          "developer_comment": "This dropdown title refers to an Entity List that is linked to one or more Forms."
         }
       }
     },
@@ -2530,6 +2522,9 @@
             }
           },
           "update_version": {
+            "inDataset": {
+              "string": "Entité {label} mise à jour dans la liste d'entités {dataset}"
+            },
             "submission": {
               "notDeleted": {
                 "string": "Données mises à jour par la Soumission {instanceName}"
@@ -2898,6 +2893,15 @@
         },
         "description": {
           "string": "Veuillez supprimer toutes les colonnes vides de votre fichier."
+        }
+      },
+      "unknownEntities": {
+        "title": {
+          "string": "Certaines lignes contiennent des identifiants d’entités introuvables dans la liste d’entités :",
+          "developer_comment": "This text is followed by a list of one or more rows."
+        },
+        "description": {
+          "string": "Ces entités ne peuvent pas être mises à jour. Pour continuer, retirez-les du fichier ou assurez-vous qu’elles existent dans la liste d’entités."
         }
       }
     },
@@ -3623,6 +3627,9 @@
       "problem": {
         "409_6": {
           "string": "Le nom de version de cette ébauche est en conflit avec une version antérieure de ce formulaire ou d’un formulaire supprimé.\nMerci d'utiliser le champ ci-dessous pour le changer ou téléverser une nouvelle définition de formulaire."
+        },
+        "409_25": {
+          "string": "Le brouillon est en cours de publication par un autre utilisateur."
         }
       },
       "field": {
@@ -4153,10 +4160,6 @@
     "FormTrashList": {
       "title": {
         "string": "Corbeille"
-      },
-      "trashCount": {
-        "string": "({count})",
-        "developer_comment": "{count} is the number of Forms in the trash."
       },
       "alert": {
         "restore": {

@@ -637,7 +637,10 @@ watch(() => props.state, (state) => {
     }
   },
   "zh-Hant": {
+    "title": "由檔案匯入",
     "alert": {
+      "invalidUUID": "無效的 UUID “{value}”.",
+      "duplicateUUID": "此實體ID {uuid}在檔案中重複出現。每一筆更新資料都必須使用唯一的 ID。",
       "blankLabel": "標籤遺失。",
       "noData": "您的文件不包含任何資料。"
     }

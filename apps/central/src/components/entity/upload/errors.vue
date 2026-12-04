@@ -217,6 +217,10 @@ const unknownRanges = computed(() => [...props.unknownEntities.values()]
       "title": "Cellule vide dans la ligne d'en-tête",
       "description": "Veuillez supprimer toutes les colonnes vides de votre fichier."
     },
+    "unknownEntities": {
+      "title": "Certaines lignes contiennent des identifiants d’entités introuvables dans la liste d’entités :",
+      "description": "Ces entités ne peuvent pas être mises à jour. Pour continuer, retirez-les du fichier ou assurez-vous qu’elles existent dans la liste d’entités."
+    },
     "dataError": "Erreur de données"
   },
   "it": {
@@ -275,6 +279,7 @@ const unknownRanges = computed(() => [...props.unknownEntities.values()]
       "description": "請檢查檔案的標題列中是否有任何異常值。"
     },
     "missingLabel": {
+      "title": "新增實體時，必須提供 {label} 屬性",
       "description": "標籤用於指定每個實體在 Central 及其他地方顯示的名稱。"
     },
     "duplicateColumn": {
@@ -285,6 +290,10 @@ const unknownRanges = computed(() => [...props.unknownEntities.values()]
     "emptyColumn": {
       "title": "標題列中有空白儲存格",
       "description": "請移除檔案中的所有空白欄。"
+    },
+    "unknownEntities": {
+      "title": "部分資料列包含的 實體ID，在實體清單中找不到：",
+      "description": "這些實體無法更新。若要繼續操作，請從檔案中刪除這些實體，或確保它們存在於實體清單中。"
     },
     "dataError": "資料錯誤"
   }

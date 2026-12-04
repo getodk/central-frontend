@@ -149,6 +149,13 @@ function hideModal() {
       "L’apparence d’ODK Central a été rafraîchie avec une navigation améliorée, des tableaux plus lisibles et une nouvelle teinte de bleu plus accessible.",
       "Vous pouvez maintenant aussi mettre à jour plusieurs entités à la fois à l’aide d’un fichier CSV, prévisualiser l’accès aux entités à partir d’un lien public et copier ou ouvrir rapidement les URL des liens publics dans une nouvelle fenêtre."
     ]
+  },
+  "zh-Hant": {
+    "title": "煥然一新的 ODK Central",
+    "body": [
+      "ODK Central 已煥然一新，導航更新、表格樣式更清晰，並採用了全新的易用主色調藍色。",
+      "現在還可以使用 CSV 批次更新功能，一次更新多個 實體；預覽 實體 的公開連結存取畫面，並快速複製及在新視窗中開啟公開連結網址。"
+    ]
   }
 }
 </i18n>

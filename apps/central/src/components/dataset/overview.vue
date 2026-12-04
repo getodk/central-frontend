@@ -106,7 +106,8 @@ const afterCreateProperty = () => {
     "entityProperties": "实体属性"
   },
   "zh-Hant": {
-    "entityProperties": "實體屬性"
+    "entityProperties": "實體屬性",
+    "new": "新屬性"
   }
 }
 </i18n>
