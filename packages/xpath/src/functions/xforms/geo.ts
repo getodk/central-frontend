@@ -3,9 +3,10 @@ import { EvaluationContext } from '../../context/EvaluationContext.ts';
 import { BooleanFunction } from '../../evaluator/functions/BooleanFunction.ts';
 import type { EvaluableArgument } from '../../evaluator/functions/FunctionImplementation.ts';
 import { NumberFunction } from '../../evaluator/functions/NumberFunction.ts';
-import { Geopoint } from '../../lib/geo/Geopoint.ts';
+import { Geopoint, isSamePoint } from '../../lib/geo/Geopoint.ts';
 import { collectLines, validate } from '../../lib/geo/Geotrace.ts';
 import type { GeotraceLine } from '../../lib/geo/GeotraceLine.ts';
+import { hasSelfIntersection } from '../../lib/geo/hasSelfIntersection.ts';
 
 const EARTH_EQUATORIAL_RADIUS_METERS = 6_378_100;
 
@@ -22,7 +23,7 @@ const closeShape = (lines: readonly GeotraceLine[]): readonly GeotraceLine[] => 
   const { start } = firstLine;
   const { end } = lastLine;
 
-  if (start.latitude === end.latitude && start.longitude === end.longitude) {
+  if (isSamePoint(start, end)) {
     // already closed
     return lines;
   }
@@ -162,7 +163,7 @@ const validateGeoshape = (points: readonly Geopoint[]) => {
   }
   const first = points[0]!;
   const last = points[points.length - 1]!;
-  return first.latitude === last.latitude && first.longitude === last.longitude;
+  return isSamePoint(first, last);
 };
 
 export const geofence = new BooleanFunction(
@@ -181,5 +182,31 @@ export const geofence = new BooleanFunction(
       return false;
     }
     return calculateIsPointInGPSPolygon(geopoint, points);
+  }
+);
+
+const hasOnlyFiniteCoordinates = (points: readonly Geopoint[]): boolean => {
+  return points.every((point) => {
+    return Number.isFinite(point.latitude) && Number.isFinite(point.longitude);
+  });
+};
+
+export const intersects = new BooleanFunction(
+  'intersects',
+  [{ arityType: 'required', typeHint: 'string' }],
+  (context, [expression]) => {
+    const value = expression!.evaluate(context).toString();
+    if (value.trim() === '') {
+      return false;
+    }
+
+    const { valid, points } = validate([value]);
+    if (!valid || !points || !hasOnlyFiniteCoordinates(points)) {
+      throw new Error(
+        'The function "intersects" received a value that does not represent GPS coordinates'
+      );
+    }
+
+    return hasSelfIntersection(points);
   }
 );
