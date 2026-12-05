@@ -23,7 +23,7 @@ runs:
   - name: Set npm version
     shell: bash
     env:
-      NODE_VERSION_FILE: ${{ inputs.cache-dependency-path }}
+      NODE_VERSION_FILE: ${{ inputs.node-version-file }}
     run: |
       NPM_VERSION="$(node -p 'require(`./${process.env.NODE_VERSION_FILE}`).volta.npm')"
       if [ "$(npm --version)" != "$NPM_VERSION" ]; then
