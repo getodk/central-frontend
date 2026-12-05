@@ -21,6 +21,7 @@ runs:
       node-version-file: ${{ inputs.node-version-file }}
       registry-url: ${{ inputs.registry-url }}
   - name: Set npm version
+    shell: bash
     env:
       NODE_VERSION_FILE: ${{ inputs.cache-dependency-path }}
     run: |
