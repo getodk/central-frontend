@@ -15,16 +15,6 @@ import { Scenario } from '../scenario/jr/Scenario.ts';
 describe('`<label>` and/or `<hint>` text', () => {
   describe('XFormParserTest.java', () => {
     /**
-     * **PORTING NOTES**
-     *
-     * - JavaRosa produces "placeholders" where outputs are expected in a
-     *   label/hint's "inner" text; the output values are substituted after the
-     *   fact. The direct port of this test fails, because we include output
-     *   results in our label/text serialization. (While it isn't presently
-     *   addressed besides type stubs, we anticipate retaining a structural
-     *   distinction between outputs and surrounding text when we address
-     *   limited Markdown/HTML feature support.)
-     *
      *   The `assertOutputNameValues` parameter demonstrates this difference in
      *   behavior, where the option:
      *
@@ -38,59 +28,57 @@ describe('`<label>` and/or `<hint>` text', () => {
      *         - assertion expects `first_name` + `nbsp` + `last_name`
      *         - assertion passes
      */
-    describe.each([{ assertOutputNameValues: 'BLANK' }, { assertOutputNameValues: 'POPULATED' }])(
-      'replace JR output placeholders with expected text: $assertOutputNameValues',
-      ({ assertOutputNameValues }) => {
-        it('preserves spaces between `<output>` tags', async () => {
-          let firstNameValue: string;
-          let lastNameValue: string;
+    it.each([{ assertOutputNameValues: 'BLANK' }, { assertOutputNameValues: 'POPULATED' }])(
+      'preserves spaces between `<output>` tags with text: $assertOutputNameValues',
+      async ({ assertOutputNameValues }) => {
+        let firstNameValue: string;
+        let lastNameValue: string;
 
-          if (assertOutputNameValues === 'POPULATED') {
-            firstNameValue = 'Bobby';
-            lastNameValue = 'Tables';
-          } else {
-            firstNameValue = '';
-            lastNameValue = '';
-          }
+        if (assertOutputNameValues === 'POPULATED') {
+          firstNameValue = 'Bobby';
+          lastNameValue = 'Tables';
+        } else {
+          firstNameValue = '';
+          lastNameValue = '';
+        }
 
-          const scenario = await Scenario.init(
-            'spaces-outputs',
-            html(
-              head(
-                title('spaces-outputs'),
-                model(
-                  mainInstance(
-                    t(
-                      'data id="spaces-outputs"',
-                      t('first_name', firstNameValue),
-                      t('last_name', lastNameValue),
-                      t('question')
-                    )
-                  ),
-                  bind('/data/question').type('string')
-                )
-              ),
-              body(
-                input(
-                  '/data/question',
+        const scenario = await Scenario.init(
+          'spaces-outputs',
+          html(
+            head(
+              title('spaces-outputs'),
+              model(
+                mainInstance(
                   t(
-                    'label',
-                    'Full name: <output value=" ../first_name "/>\u00A0<output value=" ../last_name "/>'
+                    'data id="spaces-outputs"',
+                    t('first_name', firstNameValue),
+                    t('last_name', lastNameValue),
+                    t('question')
                   )
+                ),
+                bind('/data/question').type('string')
+              )
+            ),
+            body(
+              input(
+                '/data/question',
+                t(
+                  'label',
+                  'Full name: <output value=" ../first_name "/>\u00A0<output value=" ../last_name "/>'
                 )
               )
             )
-          );
+          )
+        );
 
-          scenario.next('/data/question');
+        scenario.next('/data/question');
 
-          const text = scenario.getQuestionLabelText({
-            assertCurrentReference: '/data/question',
-          });
-          const nbsp = '\u00a0';
-
-          expect(text).toEqual(`Full name: ${firstNameValue}${nbsp}${lastNameValue}`);
+        const text = scenario.getQuestionLabelText({
+          assertCurrentReference: '/data/question',
         });
+        const nbsp = '\u00a0';
+
+        expect(text).toEqual(`Full name: ${firstNameValue}${nbsp}${lastNameValue}`);
       }
     );
   });

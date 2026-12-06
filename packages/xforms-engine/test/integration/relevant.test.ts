@@ -468,7 +468,7 @@ describe('Relevance - TriggerableDagTest.java', () => {
         testFn = it.fails;
       }
 
-      testFn('[has no clear BDD-ish description equivalent]', async () => {
+      testFn('calculates values inside a group only when the group is relevant', async () => {
         const scenario = await Scenario.init(
           'Some form',
           html(
