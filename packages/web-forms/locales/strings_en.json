@@ -440,7 +440,7 @@
     "developer_comment": "The label for the 'Okay' button."
   },
   "input_control.url.open.label": {
-    "string": "Open Url",
+    "string": "Open URL",
     "developer_comment": "The label for the button that opens a URL."
   },
   "input_geopoint.get_location.label": {

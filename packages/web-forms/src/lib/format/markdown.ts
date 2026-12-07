@@ -16,7 +16,7 @@ export const getStylePropertyMap = (node: ParentMarkdownNode): StyleValue | unde
 
 export const getUrl = (node: ParentMarkdownNode): string | undefined => {
   if (node.elementName === 'a') {
-    return url((node as AnchorMarkdownNode).url);
+    return url((node as AnchorMarkdownNode).url) ?? 'about:blank';
   }
 };
 

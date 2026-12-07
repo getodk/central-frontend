@@ -25,10 +25,9 @@ export const url = (input: string): string | undefined => {
   // validate that the URL isn't a javascript prompt
   DOMPurify.removeAllHooks();
   DOMPurify.setConfig({ ALLOWED_TAGS: ['a'], ALLOWED_ATTR: ['href'] });
-  if (!DOMPurify.isValidAttribute('a', 'href', input)) {
-    return 'about:blank';
+  if (DOMPurify.isValidAttribute('a', 'href', input)) {
+    return input;
   }
-  return input;
 };
 
 export const html = (unsafeHtml: string): string => {

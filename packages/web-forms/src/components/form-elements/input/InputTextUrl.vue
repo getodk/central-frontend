@@ -33,6 +33,7 @@ const disabled = computed(() => !val.value || val.value.length === 0);
 		:href="val"
 		:disabled="disabled"
 		:aria-disabled="disabled"
+		@click="disabled && $event.preventDefault()"
 	>
 		{{ t('input_control.url.open.label') }}
 		<IconSVG name="mdiOpenInNew" size="sm" variant="inverted" />

@@ -84,8 +84,4 @@ const rows = computed(() => {
 	width: 100% !important; /* Overrides forced width when resize is set to vertical */
 	resize: vertical;
 }
-
-a {
-	text-decoration: none;
-}
 </style>
