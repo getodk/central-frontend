@@ -179,8 +179,7 @@ export default {
 
 #project-list-archived {
   .project-title {
-    font-size: 24px;
-    font-weight: 500;
+    font-size: 18px;
   }
 }
 
@@ -305,6 +304,9 @@ export default {
   },
   "zh-Hant": {
     "archived": "已歸檔專案",
+    "action": {
+      "create": "新專案"
+    },
     "emptyTable": {
       "canCreate": "首先，創建一個專案。專案可透過對相關表單和使用者分組來幫助您組織資料。",
       "cannotCreate": "沒有可顯示的專案。如果您希望在此處看到專案，請與向您提供此帳戶的人員聯絡。他們可能需要為您應該看到的專案分配專案角色。"

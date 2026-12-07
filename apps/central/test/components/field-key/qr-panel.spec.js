@@ -62,8 +62,8 @@ describe('FieldKeyQrPanel', () => {
       title.should.equal('Legacy Client Configuration Code');
       const body = panel.get('p').text();
       body.should.startWith('This is a Legacy QR Code.');
-      body.should.include('Users will have to manually Get Blank Forms');
-      body.should.include('For a more controlled and foolproof process,');
+      body.should.include('Collect users will need to manually download blank forms');
+      body.should.include('For an automated experience,');
     });
   });
 

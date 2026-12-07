@@ -33,6 +33,3 @@ jobs:
 
       - name: Publish packages
         run: npm run changeset publish
-
-      - name: Push package version tags
-        run: git push origin --tags

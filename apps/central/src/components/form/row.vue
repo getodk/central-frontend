@@ -42,8 +42,7 @@ except according to the terms contained in the LICENSE file.
         </span>
       </td>
       <td class="total-submissions">
-        <link-if-can :to="formPath(form.projectId, form.xmlFormId, 'submissions')"
-          v-tooltip.no-aria="$t('common.totalSubmissions')">
+        <link-if-can :to="formPath(form.projectId, form.xmlFormId, 'submissions')">
           <span class="icon-star"></span>
           <span>{{ $n(form.submissions, 'default') }}</span>
         </link-if-can>
@@ -188,17 +187,16 @@ export default {
   }
 
   .review-state a {
+    display: inline-block;
     border-radius: 9999px;
     margin: -4px;
     &:hover { background: $color-surface; }
   }
 
-  .total-submissions a {
-    display: block;
-    border-radius: 9999px;
-    padding: 4px 8px;
-    margin: -4px;
-    &:hover { background: $color-surface-secondary; }
+  .last-submission, .total-submissions {
+    a:hover {
+      text-decoration: underline;
+    }
   }
 
   .actions {

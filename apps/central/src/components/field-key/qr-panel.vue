@@ -109,7 +109,10 @@ export default {
 
 .field-key-qr-panel {
   &.legacy {
-    .panel-heading { background-color: $color-surface-secondary; }
+    .panel-heading {
+      background-color: $color-surface-secondary;
+      color: $color-text-muted;
+    }
     .icon-mobile { color: $color-text-muted; }
   }
 }
@@ -139,7 +142,7 @@ export default {
         // "Get Blank Form" is the text of a button in ODK Collect.
         "managed": "Collect will exactly match the Forms available to “{displayName}” including automatically applying updates. Users will not need to manually Get Blank Forms. Additionally, finalized Forms will be sent automatically as soon as a connection is found.",
         // "Get Blank Form" and "Send Finalized Form" are the text of buttons in ODK Collect.
-        "legacy": "Users will have to manually Get Blank Forms on the device and determine which Forms to update. They will also need to manually Send Finalized Forms."
+        "legacy": "Collect users will need to manually download blank forms and submit forms that are ready to send."
       },
       {
         "managed": {
@@ -148,7 +151,7 @@ export default {
           "legacyCode": "Legacy QR Code"
         },
         "legacy": {
-          "full": "For a more controlled and foolproof process, {switchToManaged}.",
+          "full": "For an automated experience, {switchToManaged}.",
           "switchToManaged": "switch to a {managedCode}",
           "managedCode": "Managed QR Code"
         }

@@ -1732,14 +1732,6 @@
         "developer_comment": "Text shown when no Audit log date is selected in the filter"
       }
     },
-    "AuditFiltersAction": {
-      "action": {
-        "all": {
-          "string": "",
-          "developer_comment": "This is shown in a list of actions performed on the server. It refers to all the actions in a certain category."
-        }
-      }
-    },
     "AuditList": {
       "heading": {
         "0": {
@@ -2248,12 +2240,12 @@
     "DatasetShow": {
       "infoNav": {
         "connectedForms": {
-          "string": "{count, plural, one {Aggiornamento del formularo} many {Aggiornamento dei formulari} other {Aggiornamento dei formulari}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are updated by a Form."
+          "string": "",
+          "developer_comment": "This dropdown title refers to an Entity List that is updated by one or more Forms."
         },
         "linkedForms": {
-          "string": "{count, plural, one {Formulario referenziato} many {Formulari referenziati} other {Formulari referenziati}}",
-          "developer_comment": "This dropdown title refers to Entity Lists that are linked to a Form."
+          "string": "",
+          "developer_comment": "This dropdown title refers to an Entity List that is linked to one or more Forms."
         }
       }
     },
@@ -2530,6 +2522,9 @@
             }
           },
           "update_version": {
+            "inDataset": {
+              "string": ""
+            },
             "submission": {
               "notDeleted": {
                 "string": "Dati aggiornati tramite invio {instanceName}"
@@ -2898,6 +2893,15 @@
         },
         "description": {
           "string": "Rimuovi le eventuali colonne vuote dal file."
+        }
+      },
+      "unknownEntities": {
+        "title": {
+          "string": "",
+          "developer_comment": "This text is followed by a list of one or more rows."
+        },
+        "description": {
+          "string": ""
         }
       }
     },
@@ -3623,6 +3627,9 @@
       "problem": {
         "409_6": {
           "string": "Il nome della versione di questa bozza è in conflitto con una versione precedente di questo formulario o con un formulario eliminato. Utilizza il campo sottostante per cambiarlo in qualcosa di nuovo o caricare una nuova definizione del formulario."
+        },
+        "409_25": {
+          "string": ""
         }
       },
       "field": {
@@ -4153,10 +4160,6 @@
     "FormTrashList": {
       "title": {
         "string": "Cestino"
-      },
-      "trashCount": {
-        "string": "({count})",
-        "developer_comment": "{count} is the number of Forms in the trash."
       },
       "alert": {
         "restore": {

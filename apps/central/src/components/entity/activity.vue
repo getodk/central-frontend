@@ -60,12 +60,13 @@ const feed = computed(() => {
   let versionIndex = entityVersions.length - 1;
   for (const audit of audits) {
     const { action } = audit;
-    if (action === 'entity.update.version') {
-      const { submission } = audit.details.source;
+    if (action === 'entity.update.version' || action === 'entity.bulk.upsert') {
       const entityVersion = entityVersions[versionIndex];
       versionIndex -= 1;
+      // submission is undefined for API and bulk upsert
+      const { submission } = audit.details.source;
       groups.push([{ entry: audit, submission, entityVersion }]);
-    } else if (action === 'entity.create' || action === 'entity.bulk.upsert') {
+    } else if (action === 'entity.create') {
       const group = [{ entry: audit, entityVersion: entityVersions[0] }];
       const { details } = audit;
       // this will insert a feed entry for the submission approval event

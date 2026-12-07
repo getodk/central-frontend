@@ -1,5 +1,36 @@
 # @getodk/web-forms
 
+## 1.2.0
+
+### Minor Changes
+
+- 6039333: Support autosaving data in web forms so half-filled forms aren't lost when a browser tab closes. (getodk/web-forms#573)
+- 28ca11f: Added support for map layers with Google Maps [web-forms#517](https://github.com/getodk/web-forms/issues/517)
+- 4ac9566: Improved error messages for invalid forms.
+- d61ae8a: Implemented guidance hints feature
+- 35489ad: Added support to map search with Google Maps [web-forms#923](https://github.com/getodk/web-forms/issues/923)
+- fc0294b: Add range placeholder
+- 82c334a: Add support for range picker
+- f533cd6: Range questions now show tick labels defined with items or an itemset (tick_labelset).
+- e12caa0: Add tick marks to range sliders (tick-interval, no-ticks)
+
+### Patch Changes
+
+- 001099b: Fixed a bug with entering numbers with Polish thousands separators. (getodk/web-forms#947)
+- 6d4ce94: Made question labels bold so it's more obvious where one question ends and the next starts. (getodk/web-forms#927)
+- d13c9df: Fixed word wrapping for forms with long titles
+- c1a9285: Upgraded node to 26.13.1, pinned npm to 11.20.0. (getodk/central#2236)
+- da081e3: Fixed various bugs in the decimal input widget
+- 90c33cf: Improved accessibility with additional titles and labels. (getodk/web-forms#939)
+- 6817489: Fixed a bug where a select would throw an error if the options changed.
+- f8254e1: Fixed a bug with decimal inputs showing the wrong on screen keyboard on iOS
+- adbbba7: Update the color palette for improved contrast and accessibility (getodk/web-forms#466)
+- 3ea3e78: Replace range slider component and make the minimum value easy to select
+- 5884a88: Fixed the map properties popup showing behind the search bar. (getodk/web-forms#968)
+- 4d797fa: Fixed language detection to use the base language when given a regional dialect. (getodk/web-forms#937)
+- ba90f86: Show an error for range questions with invalid parameters.
+- a25fdbf: Fixed markdown links to provide better privacy and security. (getodk/web-forms#963)
+
 ## 1.1.1
 
 ### Patch Changes

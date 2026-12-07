@@ -1,5 +1,19 @@
 # @getodk/xpath
 
+## 1.1.0
+
+### Minor Changes
+
+- 4ac9566: Improved error messages for invalid forms.
+
+### Patch Changes
+
+- c1a9285: Upgraded node to 26.13.1, pinned npm to 11.20.0. (getodk/central#2236)
+- 15a93d1: Improved performance of filtering large amounts of secondary instance data
+- 6232f4d: Fix substring-after() with multi-character search strings.
+- Updated dependencies [c1a9285]
+  - @getodk/common@1.1.1
+
 ## 1.0.3
 
 ### Patch Changes

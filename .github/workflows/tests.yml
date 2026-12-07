@@ -1,5 +1,8 @@
 name: Tests
 
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -11,11 +14,15 @@ on:
 jobs:
   check-and-build:
     name: 'Static check and build'
+    permissions:
+      contents: write
     timeout-minutes: 5
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/checkout@v6
-    - uses: ./.github/actions/relegate-azure-mirrors
+      with:
+        persist-credentials: false
+    - uses: $/.github/actions/relegate-azure-mirrors
     - run: sudo apt-get install shellcheck
     - run: ./bin/check-scripts.sh
     - run: ./bin/check-for-large-files.sh
@@ -35,7 +42,7 @@ jobs:
     - run: npm run lint
     - run: ./bin/check-bundle-size.js
 
-    - uses: ./.github/actions/node-cache
+    - uses: $/.github/actions/node-cache
       with:
         mode: save
     - name: Upload Release Artefact
@@ -56,7 +63,9 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/checkout@v6
-    - uses: ./.github/actions/node-cache
+      with:
+        persist-credentials: false
+    - uses: $/.github/actions/node-cache
       with:
         mode: restore
     - run: npm run test -w=@getodk/central-frontend
@@ -69,10 +78,12 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/checkout@v6
-    - uses: ./.github/actions/node-cache
+      with:
+        persist-credentials: false
+    - uses: $/.github/actions/node-cache
       with:
         mode: restore
-    - uses: ./.github/actions/relegate-azure-mirrors
+    - uses: $/.github/actions/relegate-azure-mirrors
     - run: npx playwright install chromium --with-deps
     - run: npm run test -w=@getodk/forms
 
@@ -93,7 +104,8 @@ jobs:
       with:
         path: client
         fetch-depth: 0
-    - uses: ./client/.github/actions/relegate-azure-mirrors
+        persist-credentials: false
+    - uses: $/.github/actions/relegate-azure-mirrors
     - name: Clone getodk/central repo
       run: |
         git clone -b next https://github.com/getodk/central.git
@@ -145,10 +157,10 @@ jobs:
     name: 'Test web-forms packages'
     needs:
     - check-and-build
-    uses: ./.github/workflows/wf-ci.yml
+    uses: $/.github/workflows/wf-ci.yml
 
   wf-e2e-tests:
     name: 'Test web-forms e2e'
     needs:
     - wf-tests
-    uses: ./.github/workflows/wf-ci-e2e.yml
+    uses: $/.github/workflows/wf-ci-e2e.yml

@@ -121,7 +121,9 @@ const placeholder = ({ selectedText }) => selectedText ?? t('noUserSelected');
     "viewAs": "使用以下身份查看"
   },
   "zh-Hant": {
-    "viewAs": "檢視身分"
+    "noUserSelected": "全部",
+    "viewAs": "檢視身分",
+    "resetToMe": "重設為 全部"
   }
 }
 </i18n>

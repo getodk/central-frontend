@@ -16,33 +16,27 @@ except according to the terms contained in the LICENSE file.
         v-tooltip.text/>
     </td>
     <td class="conflicts-count">
-      <span v-if="dataset.conflicts > 0" v-tooltip.no-aria="$t('common.conflicts')">
-        <router-link :to="datasetPath(project.id, dataset.name, 'entities?conflict=true')">
-          <span class="tag tag-danger">
-            <span class="icon-warning"></span>
-            {{ $n(dataset.conflicts) }}
-          </span>
-        </router-link>
-      </span>
+      <router-link v-if="dataset.conflicts > 0" :to="datasetPath(project.id, dataset.name, 'entities?conflict=true')" v-tooltip.no-aria="$t('common.conflicts')">
+        <span class="tag tag-danger">
+          <span class="icon-warning"></span>
+          {{ $n(dataset.conflicts) }}
+        </span>
+      </router-link>
     </td>
     <td class="last-entity">
-      <span v-tooltip.no-aria="$t('header.lastEntity')">
-        <template v-if="dataset.lastEntity != null">
-          <router-link :to="datasetPath(project.id, dataset.name, 'entities')">
-            <span class="icon-clock-o"></span>
-            <date-time-component :iso="dataset.lastEntity" :tooltip="false"/>
-          </router-link>
-        </template>
-        <template v-else>{{ $t('entity.noEntity') }}</template>
-      </span>
+      <template v-if="dataset.lastEntity != null">
+        <router-link :to="datasetPath(project.id, dataset.name, 'entities')" v-tooltip.no-aria="$t('header.lastEntity')">
+          <span class="icon-clock-o"></span>
+          <date-time-component :iso="dataset.lastEntity" :tooltip="false"/>
+        </router-link>
+      </template>
+      <span v-else v-tooltip.no-aria="$t('header.lastEntity')">{{ $t('entity.noEntity') }}</span>
     </td>
     <td class="total-entities">
-      <span v-tooltip.no-aria="$t('common.totalEntities')">
-        <router-link :to="datasetPath(project.id, dataset.name, 'entities')">
-          <span class="icon-star"></span>
-          <span>{{ $n(dataset.entities, 'default') }}</span>
-        </router-link>
-      </span>
+      <router-link :to="datasetPath(project.id, dataset.name, 'entities')" v-tooltip.no-aria="$t('common.totalEntities')">
+        <span class="icon-star"></span>
+        <span>{{ $n(dataset.entities, 'default') }}</span>
+      </router-link>
     </td>
   </tr>
 </template>

@@ -86,7 +86,7 @@ describe('DatasetShow', () => {
       const app = await load('/projects/1/entity-lists/trees/properties');
       const buttons = app.findAllComponents(Infonav);
       buttons.length.should.equal(1);
-      textWithout(buttons[0].get('button'), '.badge').should.equal('Referencing Forms');
+      textWithout(buttons[0].get('button'), '.badge').should.equal('Linked to');
       buttons[0].findAll('.dropdown-menu > li').map(li => li.text()).should.eql(['Diagnosis', 'National Parks Survey']);
     });
 
@@ -101,7 +101,7 @@ describe('DatasetShow', () => {
       const app = await load('/projects/1/entity-lists/trees/properties');
       const buttons = app.findAllComponents(Infonav);
       buttons.length.should.equal(1);
-      textWithout(buttons[0].get('button'), '.badge').should.equal('Updating Forms');
+      textWithout(buttons[0].get('button'), '.badge').should.equal('Updated by');
       buttons[0].findAll('.dropdown-menu > li').map(li => li.text()).should.eql(['Tree Registration', 'Tree Monitoring']);
     });
 
@@ -118,8 +118,8 @@ describe('DatasetShow', () => {
       const app = await load('/projects/1/entity-lists/trees/properties');
       const buttons = app.findAllComponents(Infonav);
       buttons.length.should.equal(2);
-      textWithout(buttons[0].get('button'), '.badge').should.equal('Updating Form');
-      textWithout(buttons[1].get('button'), '.badge').should.equal('Referencing Form');
+      textWithout(buttons[0].get('button'), '.badge').should.equal('Updated by');
+      textWithout(buttons[1].get('button'), '.badge').should.equal('Linked to');
     });
   });
 

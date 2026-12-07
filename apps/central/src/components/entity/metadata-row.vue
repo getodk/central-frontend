@@ -12,9 +12,12 @@ except according to the terms contained in the LICENSE file.
 <template>
   <tr class="entity-metadata-row" :class="{ 'entity-row-selected': entity.__system.selected }">
     <td class="row-number">
-      <router-link :to="entityDetailsPath" target="_blank" @click.stop>
+      <router-link v-if="!deleted" :to="entityDetailsPath" target="_blank" @click.stop>
         {{ $n(rowNumber, 'noGrouping') }}
       </router-link>
+      <template v-else>
+        {{ $n(rowNumber, 'noGrouping') }}
+      </template>
     </td>
     <td v-if="!deleted && verbs.has('entity.delete')" class="col-select-row">
       <label :aria-label="$t('action.selectRow')" @click.stop>

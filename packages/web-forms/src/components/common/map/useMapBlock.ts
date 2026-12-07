@@ -78,6 +78,21 @@ const DEFAULT_VIEW_PROJECTION = 'EPSG:3857';
 
 export const ODK_VALUE_PROPERTY = 'odk_value';
 
+interface MapContainer extends HTMLElement {
+  mapInstance?: Map;
+}
+
+const exposeMapOnContainer = (map: Map, mapContainer: MapContainer) => {
+  mapContainer.mapInstance = map;
+};
+
+const removeMapFromContainer = (map: Map) => {
+  const mapContainer: MapContainer | undefined = map.getTargetElement();
+  if (mapContainer) {
+    delete mapContainer.mapInstance;
+  }
+};
+
 interface MapErrorMessage {
   title: string;
   message: string;
@@ -168,6 +183,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
       interactions: defaultInteractions({ doubleClickZoom: false }),
       moveTolerance: 8, // Prevents micro-panning from suppressing click events
     });
+    exposeMapOnContainer(mapInstance, mapContainer);
 
     baseLayer = useBaseLayer(mapInstance, config.provider, () => showProviderError());
     mapViewControls = useMapViewControls(mapInstance);
@@ -492,6 +508,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
       }
       mapInstance.getInteractions().clear();
       mapInstance.getOverlays().clear();
+      removeMapFromContainer(mapInstance);
       mapInstance.dispose();
       mapInstance.setTarget();
       mapInstance = undefined;

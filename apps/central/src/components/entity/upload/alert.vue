@@ -57,7 +57,8 @@ const { formatRange } = useI18nUtils();
 @import '../../../assets/scss/mixins';
 
 .entity-upload-alert {
-  border-radius: 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
   padding: 10px 15px;
 
   p {
@@ -78,11 +79,15 @@ const { formatRange } = useI18nUtils();
 
   &.warning {
     background-color: $color-warning-light;
-    > :first-child { color: $color-warning-dark; }
+    border-color: $color-warning-border;
+
+    > :first-child { color: $color-warning-text; }
   }
   &.danger {
     background-color: $color-danger-light;
-    > :first-child { color: $color-danger; }
+    border-color: $color-danger-border;
+
+    > :first-child { color: $color-danger-text; }
   }
 }
 

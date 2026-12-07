@@ -118,7 +118,7 @@ describe('SubmissionMetadataRow', () => {
 
   it('shows the restore button', async () => {
     testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() });
-    mountComponent({ deleted: true }).find('.restore-button').attributes('aria-label').should.be.equal('Restore');
+    mountComponent({ deleted: true }).find('.restore-button').text().should.equal('Restore');
   });
 
   it('does not show the restore button if user does not have submission restore permission', async () => {
@@ -226,6 +226,13 @@ describe('SubmissionMetadataRow', () => {
   });
 
   describe('deleted', () => {
+    it('does not render a link on the row number', () => {
+      testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() });
+      const td = mountComponent({ deleted: true }).get('.row-number');
+      td.find('a').exists().should.be.false;
+      td.text().should.equal('1');
+    });
+
     it('shows the deleted date', () => {
       const { deletedAt } = testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() }).last();
       mountComponent({ deleted: true }).findAll('td')[4].getComponent(DateTime).props().iso.should.equal(deletedAt);
@@ -234,11 +241,6 @@ describe('SubmissionMetadataRow', () => {
     it('does not have delete button', () => {
       testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() }).last();
       mountComponent({ deleted: true }).find('.delete-button').exists().should.be.false;
-    });
-
-    it('shows restore button', () => {
-      testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() }).last();
-      mountComponent({ deleted: true }).find('.restore-button').attributes('aria-label').should.be.equal('Restore');
     });
   });
 });

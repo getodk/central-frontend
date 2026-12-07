@@ -158,12 +158,10 @@ export default {
 {
   "cs": {
     "title": "Koš",
-    "trashCount": "({count})",
     "message": "Formuláře a data související s formuláři jsou po 30 dnech odstraněny do koše."
   },
   "de": {
     "title": "Papierkorb",
-    "trashCount": "{count}",
     "alert": {
       "restore": "Das Formular \"{name}\" wurde erfolgreich wiederhergestellt."
     },
@@ -171,7 +169,6 @@ export default {
   },
   "es": {
     "title": "Papelera",
-    "trashCount": "({count})",
     "alert": {
       "restore": "El formulario {name} fue restablecido correctamente."
     },
@@ -179,7 +176,6 @@ export default {
   },
   "fr": {
     "title": "Corbeille",
-    "trashCount": "({count})",
     "alert": {
       "restore": "Le Formulaire \"{name}\" a été restauré."
     },
@@ -190,7 +186,6 @@ export default {
   },
   "it": {
     "title": "Cestino",
-    "trashCount": "({count})",
     "alert": {
       "restore": "Il formulario “{name}” è stato ripristinato con successo."
     },
@@ -198,12 +193,10 @@ export default {
   },
   "ja": {
     "title": "ゴミ箱",
-    "trashCount": "({count})",
     "message": "フォームとフォームに関連したデータは30日後に削除されます。"
   },
   "pt": {
     "title": "Lixeira",
-    "trashCount": "({count})",
     "alert": {
       "restore": "O Formulário \"{name}\" foi recuperado com sucesso."
     },
@@ -211,12 +204,10 @@ export default {
   },
   "sw": {
     "title": "Takataka",
-    "trashCount": "({count})",
     "message": "Fomu na data inayohusiana na Fomu hufutwa baada ya siku 30 kwenye Tupio"
   },
   "zh": {
     "title": "回收站",
-    "trashCount": "（{count}）",
     "alert": {
       "restore": "表单“{name}”已成功恢复。"
     },
@@ -224,7 +215,6 @@ export default {
   },
   "zh-Hant": {
     "title": "垃圾桶",
-    "trashCount": "({count})",
     "alert": {
       "restore": "表單「{name}」已成功還原。"
     },

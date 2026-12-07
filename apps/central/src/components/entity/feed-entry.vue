@@ -45,7 +45,7 @@ except according to the terms contained in the LICENSE file.
       <template v-else-if="entry.action === 'entity.create'">
         <span class="icon-magic"></span>
         <i18n-t v-if="entry.details.source?.submission != null"
-          keypath="title.entity.create.submission">
+          keypath="title.entity.create.inDataset">
           <template #label>
             <span class="entity-label">{{ entity.currentVersion.label }}</span>
           </template>
@@ -73,7 +73,7 @@ except according to the terms contained in the LICENSE file.
       <template v-else-if="entry.action === 'entity.bulk.upsert'">
         <span class="icon-cloud-upload"></span>
         <div class="bulk-event">
-          <i18n-t keypath="title.entity.create.submission">
+          <i18n-t v-if="entityVersion.version == 1" keypath="title.entity.create.inDataset">
             <template #label>
               <span class="entity-label">{{ entity.currentVersion.label }}</span>
             </template>
@@ -81,6 +81,19 @@ except according to the terms contained in the LICENSE file.
               <dataset-link :project-id="projectId" :name="datasetName"/>
             </template>
           </i18n-t>
+          <i18n-t v-else keypath="title.entity.update_version.inDataset">
+            <template #label>
+              <span class="entity-label">{{ entity.currentVersion.label }}</span>
+            </template>
+            <template #dataset>
+              <dataset-link :project-id="projectId" :name="datasetName"/>
+            </template>
+          </i18n-t>
+          <span class="entity-version-tag">
+            <router-link :to="versionAnchor(entityVersion.version)">
+              {{ $t('common.versionShort', entityVersion) }}
+            </router-link>
+          </span>
         </div>
         <div class="bulk-source">
           <i18n-t keypath="title.entity.create.bulkSource">
@@ -277,7 +290,7 @@ const showBranchData = () => {
       "entity": {
         "create": {
           // @transifexKey component.SubmissionFeedEntry.title.entity.create
-          "submission": "Created Entity {label} in {dataset} Entity List",
+          "inDataset": "Created Entity {label} in {dataset} Entity List",
           // This text is shown in a list of events. {name} is the name of a Web
           // User.
           "api": "Entity {label} created by {name}",
@@ -286,6 +299,7 @@ const showBranchData = () => {
           "bulkSource": "File {name} uploaded by {actor}"
         },
         "update_version": {
+          "inDataset": "Updated Entity {label} in {dataset} Entity List",
           "submission": {
             "notDeleted": "Data updated by Submission {instanceName}",
             "deleted": {
@@ -370,7 +384,7 @@ const showBranchData = () => {
         "create": {
           "api": "Objekt {label} erstellt von {name}",
           "bulkSource": "Datei {name} hochgeladen von {actor}",
-          "submission": "Objekt {label} in {dataset} Objektliste erzeugt"
+          "inDataset": "Objekt {label} in {dataset} Objektliste erzeugt"
         },
         "update_version": {
           "submission": {
@@ -408,7 +422,7 @@ const showBranchData = () => {
         "create": {
           "api": "Entidad {label} creada por {name}",
           "bulkSource": "Archivo {name} subido por {actor}",
-          "submission": "Entidad creada {label} en {dataset} Lista de entidades"
+          "inDataset": "Entidad creada {label} en {dataset} Lista de entidades"
         },
         "update_version": {
           "submission": {
@@ -446,9 +460,10 @@ const showBranchData = () => {
         "create": {
           "api": "Entité {label} créée par {name}",
           "bulkSource": "Fichier {name} envoyé par {actor}",
-          "submission": "Création de l'entité {label} dans la liste {dataset}"
+          "inDataset": "Création de l'entité {label} dans la liste {dataset}"
         },
         "update_version": {
+          "inDataset": "Entité {label} mise à jour dans la liste d'entités {dataset}",
           "submission": {
             "notDeleted": "Données mises à jour par la Soumission {instanceName}",
             "deleted": {
@@ -502,7 +517,7 @@ const showBranchData = () => {
         "create": {
           "api": "Entità {label} creata da {name}",
           "bulkSource": "File {name} caricato da {actor}",
-          "submission": "Entità creata {label} in {dataset} Lista Entità"
+          "inDataset": "Entità creata {label} in {dataset} Lista Entità"
         },
         "update_version": {
           "submission": {
@@ -550,7 +565,7 @@ const showBranchData = () => {
         "create": {
           "api": "{label} da Entidade criada por {name}",
           "bulkSource": "Arquivo {name} carregado por {actor}",
-          "submission": "Entidade {label} criada na Lista de Entidades {dataset}"
+          "inDataset": "Entidade {label} criada na Lista de Entidades {dataset}"
         },
         "update_version": {
           "submission": {
@@ -587,7 +602,7 @@ const showBranchData = () => {
       "entity": {
         "create": {
           "api": "Huluki {label} iliyoundwa na {name}",
-          "submission": "Imeunda Huluki {label} katika {dataset} Orodha ya Huluki"
+          "inDataset": "Imeunda Huluki {label} katika {dataset} Orodha ya Huluki"
         },
         "update_version": {
           "submission": {
@@ -622,7 +637,7 @@ const showBranchData = () => {
         "create": {
           "api": "由{name}创建实体{label}",
           "bulkSource": "由{actor}上传档案{name}",
-          "submission": "在{dataset}实体清单中建立了实体{label}"
+          "inDataset": "在{dataset}实体清单中建立了实体{label}"
         },
         "update_version": {
           "submission": {
@@ -660,7 +675,7 @@ const showBranchData = () => {
         "create": {
           "api": "由 {name}建立的{label}實體",
           "bulkSource": "由 {actor}上傳的{name}檔案",
-          "submission": "在 {dataset} 實體清單中建立了實體 {label}"
+          "inDataset": "在 {dataset} 實體清單中建立了實體 {label}"
         },
         "update_version": {
           "submission": {
