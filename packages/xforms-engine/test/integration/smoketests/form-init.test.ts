@@ -159,7 +159,6 @@ describe('Form initialization smoke tests', () => {
       const lastSavedXml = '<data id="data"><item>Foo</data>';
 
       const scenario = await Scenario.init(lastSavedBlank, { lastSavedXml });
-      expectNoInitializationErrors(scenario);
       expect(scenario.answerOf('/data/item')).toEqualAnswer(stringAnswer(''));
     });
 

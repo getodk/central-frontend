@@ -19,7 +19,6 @@ import { booleanAnswer } from '../scenario/answer/ExpectedBooleanAnswer.ts';
 import { intAnswer } from '../scenario/answer/ExpectedIntAnswer.ts';
 import { stringAnswer } from '../scenario/answer/ExpectedStringAnswer.ts';
 import { Scenario } from '../scenario/jr/Scenario.ts';
-import type { JRFormDef } from '../scenario/jr/form/JRFormDef.ts';
 
 import countNonEmpty from '../scenario/fixtures/test-javarosa/resources/countNonEmptyForm.xml?raw';
 import countNonEmptyAlt from '../scenario/fixtures/test-javarosa/resources/countNonEmptyForm-alt.xml?raw';
@@ -2002,77 +2001,7 @@ describe('Tests ported from JavaRosa - repeats', () => {
 
   describe('FormDefTest.java', () => {
     describe('`canCreateRepeat`', () => {
-      /**
-       * **PORTING NOTES**
-       *
-       * - Fails on call to {@link JRFormDef.deleteRepeat}, as we don't
-       *   anticipate support for an equivalent interface. An alternate approach
-       *   to this test follows (which will also fail initially, as we neither
-       *   support `jr:count` nor provide an API for determining whether
-       *   creating an instance of a particular repeat range, as invoked by a
-       *   client, is permitted).
-       *
-       * - Not specific to this test, in fact probably applicable to a majority
-       *   of tests: we should really consider doing a pass to better align form
-       *   fixtures' titles/primary instance ids with some aspect of the test
-       *   itself. In most cases, the fixtures' title/id are just not very
-       *   useful (I see 120 hits for "Some form" as I write this). In a few,
-       *   like this one, the title/id is clearly a product of copypasta from a
-       *   test of very different functionality. The latter is worth correcting
-       *   in its own right; the former would be worth correcting if/as we
-       *   consider how we might automate making the `scenario` package's test
-       *   fixtures available in a UI client (or other interactive, inspectable,
-       *   and/or debuggable scenarios).
-       */
-      it.fails(
-        'returns false when repeat count [is defined] set, but the group it belongs to does not exist',
-        async () => {
-          const scenario = await Scenario.init(
-            'Nested repeat relevance',
-            html(
-              head(
-                title('Nested repeat relevance'),
-                model(
-                  mainInstance(
-                    t(
-                      'data id="nested-repeat-relevance"',
-                      t('outer', t('inner_count'), t('inner', t('question')))
-                    )
-                  ),
-                  bind('/data/outer/inner_count').type('string').calculate('5')
-                )
-              ),
-              body(
-                repeat(
-                  '/data/outer',
-                  repeat(
-                    '/data/outer/inner',
-                    '/data/outer/inner_count',
-                    input('/data/outer/inner/question')
-                  )
-                )
-              )
-            )
-          );
-
-          scenario.next('/data/outer[1]');
-
-          const outerGroupIndex = scenario.getCurrentIndex();
-
-          scenario.next('/data/outer[1]/inner[1]');
-
-          const innerGroupRef = scenario.refAtIndex();
-          const index = scenario.getCurrentIndex();
-
-          const formDef = scenario.getFormDef();
-
-          formDef.deleteRepeat(outerGroupIndex);
-
-          expect(formDef.canCreateRepeat(innerGroupRef, index)).toBe(false);
-        }
-      );
-
-      it('does not permit creating a repeat instance of a repeat range which does not exist (alternate)', async () => {
+      it('does not permit creating a repeat instance of a repeat range which does not exist', async () => {
         const scenario = await Scenario.init(
           'Nested repeat relevance',
           html(
@@ -2104,7 +2033,7 @@ describe('Tests ported from JavaRosa - repeats', () => {
         scenario.next('/data/outer[1]');
         scenario.removeRepeat('/data/outer[1]');
 
-        expect(scenario.proposed_canCreateOrRemoveRepeat('/data/outer[1]/inner')).toBe(false);
+        expect(scenario.canCreateOrRemoveRepeat('/data/outer[1]/inner')).toBe(false);
       });
     });
   });
@@ -3045,7 +2974,7 @@ describe('jr:count', () => {
     });
 
     it('does not allow a client (user) to add or remove instances of a count-controlled repeat', () => {
-      expect(scenario.proposed_canCreateOrRemoveRepeat('/data/rep')).toBe(false);
+      expect(scenario.canCreateOrRemoveRepeat('/data/rep')).toBe(false);
     });
   });
 });
@@ -3114,9 +3043,9 @@ describe('jr:noAddRemove', () => {
   });
 
   it('does not allow a client (user) to add or remove instances of a fixed repeat', () => {
-    expect(scenario.proposed_canCreateOrRemoveRepeat('/data/rep1')).toBe(false);
-    expect(scenario.proposed_canCreateOrRemoveRepeat('/data/rep2')).toBe(false);
-    expect(scenario.proposed_canCreateOrRemoveRepeat('/data/rep3')).toBe(false);
+    expect(scenario.canCreateOrRemoveRepeat('/data/rep1')).toBe(false);
+    expect(scenario.canCreateOrRemoveRepeat('/data/rep2')).toBe(false);
+    expect(scenario.canCreateOrRemoveRepeat('/data/rep3')).toBe(false);
   });
 });
 
@@ -3145,6 +3074,6 @@ describe('jr:count and jr:noAddRemove="false()"', () => {
 			)
     );
 
-    expect(scenario.proposed_canCreateOrRemoveRepeat('/data/rep')).toBe(false);
+    expect(scenario.canCreateOrRemoveRepeat('/data/rep')).toBe(false);
   });
 });
