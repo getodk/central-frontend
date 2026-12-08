@@ -23,10 +23,12 @@ const login = async (page) => {
 };
 
 const test = testBase.extend({
-  allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+  // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
 
-  backendClient: async ({ playwright }, use, testInfo) => {
-    const client = new BackendClient(playwright, basename(testInfo.file, '.spec.js'), process.env.PROJECT_ID);
+  projectId: [ undefined, { option: true } ],
+
+  backendClient: async ({ playwright, projectId }, use, testInfo) => {
+    const client = new BackendClient(playwright, basename(testInfo.file, '.spec.js'), projectId);
     await client.alwaysHideModal();
 
     await use(client);
@@ -34,7 +36,7 @@ const test = testBase.extend({
     await client.dispose();
   },
 
-  // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
+  allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   browserConsoleToTestStdout: [
     async ({ allowedLogs, browserName, page }, use) => {
       const fatals = [];
