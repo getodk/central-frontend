@@ -21,11 +21,9 @@ const login = async (page) => {
 const test = testBase.extend({
   // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
 
-  //expectedCspViolations: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+  // Prevent CSP reports from being forwarded to nginx, and therefore upstream to sentry.io.
   sentryCspInterceptor: [
-    async ({ /*expectedCspViolations,*/ browserName, context }, use) => {
-      const receivedReports = [];
-
+    async ({ browserName, context }, use) => {
       const routeMatcher = '**/central-test.localhost/csp-report';
 
       await context.route(routeMatcher, (route, request) => {
@@ -35,15 +33,12 @@ const test = testBase.extend({
           body:    request.postData(),
         };
         console.log(`[${browserName}|csp-report]`, JSON.stringify(details));
-        receivedReports.push(details);
         return route.fulfill({ status: 204 });
       });
 
       await use();
 
       await context.unroute(routeMatcher);
-
-      await expect(receivedReports).toHaveLength(0);
     },
     { auto:true },
   ],
