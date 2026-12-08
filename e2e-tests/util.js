@@ -26,7 +26,7 @@ const test = testBase.extend({
     async ({ /*expectedCspViolations,*/ browserName, context }, use) => {
       const receivedReports = [];
 
-      const routeMatcher = '**/*.ingest.sentry.io/**';
+      const routeMatcher = '**/central-test.localhost/csp-report';
 
       await context.route(routeMatcher, (route, request) => {
         const details = {
