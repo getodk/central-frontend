@@ -78,3 +78,7 @@ setup('create new project', async ({ request }) => {
   process.env.PROJECT_ID = await createProject(request, false);
   process.env.PROJECT_ID_ENCRYPTED = await createProject(request, true);
 });
+
+setup(`hide What's New modal`, async({ backendClient }) => {
+  await backendClient.alwaysHideModal();
+});

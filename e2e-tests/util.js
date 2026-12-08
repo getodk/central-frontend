@@ -29,7 +29,6 @@ const test = testBase.extend({
 
   backendClient: async ({ playwright, projectId }, use, testInfo) => {
     const client = new BackendClient(playwright, basename(testInfo.file, '.spec.js'), projectId);
-    await client.alwaysHideModal();
 
     await use(client);
 
