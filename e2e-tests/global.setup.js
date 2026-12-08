@@ -79,6 +79,8 @@ setup('create new project', async ({ request }) => {
   process.env.PROJECT_ID_ENCRYPTED = await createProject(request, true);
 });
 
-setup(`hide What's New modal`, async({ backendClient }) => {
+setup(`hide What's New modal`, async({ playwright }) => {
+  const client = new BackendClient(playwright, 'setup');
   await backendClient.alwaysHideModal();
+  await backendClient.dispose();
 });
