@@ -3,11 +3,12 @@ import { login, test, ENCRYPTION_SECRET } from '../util';
 import Zip from 'adm-zip';
 
 const appUrl = process.env.ODK_URL;
+const projectId = process.env.PROJECT_ID_ENCRYPTED;
 
 let simpleForm;
 let formWithAttachment;
 
-test.use({ projectId: process.env.PROJECT_ID });
+test.use({ projectId });
 test.beforeAll(async ({ backendClient }) => {
   simpleForm = await backendClient.createForm();
   formWithAttachment = await backendClient.createAttachmentForm();
