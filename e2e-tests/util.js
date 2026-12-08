@@ -24,7 +24,7 @@ const test = testBase.extend({
   allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
 
   backendClient: async ({ playwright }, use, testInfo) => {
-    const client = new BackendClient(playwright, testInfo.file.replace(/\.spec\.js$/), process.env.PROJECT_ID);
+    const client = new BackendClient(playwright, basename(testInfo.file, '.spec.js'), process.env.PROJECT_ID);
     await client.alwaysHideModal();
 
     await use(client);
