@@ -85,11 +85,11 @@ packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/se
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/select-map-zoom-to-fit-all-features-chromium.png:4637fc7958c50ed66b163cbbdf53430d72974b377a940867787ffa5ba57053ea
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/select-map-zoom-to-fit-all-features-firefox.png:8c3465440e59105e9c8293c1f8d13b43e10a8283622e1a766f581ab4e13f5469
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/select-map-zoom-to-fit-all-features-webkit.png:c6415b8edeacbb907d038ebbda4679f5fa79f7fc43914eea57f1ec14a3da5173
-packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-chromium.png:ddcc18d2dd1e375abcad70d96748c27c277108b0fadac321eeee8413e54a7bea
-packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-firefox.png:c168cb8cc24f2cf4570004c394e49dcfebf902929372afd5836e03bce573058f
-packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-webkit.png:a71bdf17a93ecc68b41dd023bee0c74bbbbb50d7cc59a9e196b19ad5efd3fc49
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-chromium.png:e9953e09fa6267d212c3caa3e9e8c2dcc2e8d75840f6d51de8f166ef18575559
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-firefox.png:45985271bbdd44087a43fecf04ec530575264835885f4092e459b2dffe25a346
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/url-appearance-webkit.png:8749fcb0d2ebc3d2f973f59cb00e72f9efd0c67929f04a16fd6c90eb404443e7
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/likert-chromium.png:212793877c6fbba610e30a4ef1888391e82f79fd099f7ec1db1a9be3af456c8d
-packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/likert-firefox.png:95dcf3a4838518a157b550b0fb2af1761d3bb046ffe67d2fbf9852e24014be06
+packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/likert-firefox.png:85e8156c3e1a7e2e0c840d3f5f971930845f88f4b2b0cdda70931e1864133aef
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/likert-webkit.png:f799bcd22d8bcae89a7acea7c25552d2a1ad1591bfb6e336c948610e9e470f62
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/select-one-with-fixed-column-count-chromium.png:0bbe4747c093bfec37255e48bae5d8c4b6cea50e4611a7b05767a40579a0eda1
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/select-one-with-fixed-column-count-firefox.png:0069c2d74df812d92a7681fbf86ed515a64d2359f38b9f1cbf6d882f88bf0ac7

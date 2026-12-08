@@ -50,4 +50,8 @@ a {
 		opacity: 60%;
 	}
 }
+p {
+	margin-bottom: 0;
+	margin-top: var(--odk-spacing-m);
+}
 </style>
