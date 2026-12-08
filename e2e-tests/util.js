@@ -27,6 +27,7 @@ const test = testBase.extend({
       const receivedReports = [];
 
       const routeMatcher = '**/*.ingest.sentry.io/**';
+
       await context.route(routeMatcher, (route, request) => {
         const details = {
           url:     request.url(),
@@ -40,7 +41,7 @@ const test = testBase.extend({
 
       await use();
 
-      await.unroute(routeMatcher);
+      await context.unroute(routeMatcher);
 
       await expect(receivedReports).toHaveLength(0);
     },
