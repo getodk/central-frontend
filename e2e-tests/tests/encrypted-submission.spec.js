@@ -1,5 +1,4 @@
 import { expect } from '@playwright/test';
-import BackendClient from '../backend-client';
 import { login, test, ENCRYPTION_SECRET } from '../util';
 import Zip from 'adm-zip';
 
@@ -8,17 +7,10 @@ const projectId = process.env.PROJECT_ID_ENCRYPTED;
 
 let simpleForm;
 let formWithAttachment;
-let backendClient;
 
-test.beforeAll(async ({ playwright }, testInfo) => {
-  backendClient = new BackendClient(playwright, `${testInfo.project.name}_wf`, projectId);
-  await backendClient.alwaysHideModal();
+test.beforeAll(async ({ backendClient }) => {
   simpleForm = await backendClient.createForm();
   formWithAttachment = await backendClient.createAttachmentForm();
-});
-
-test.afterAll(async () => {
-  await backendClient.dispose();
 });
 
 const assertCsv = (text, column, expected) => {
@@ -56,7 +48,7 @@ const assertZipResponse = async (response, csvColumn, csvExpected, attachmentExp
 
 test.describe('ODK Web Forms Encrypted', () => {
 
-  test('requires passphrase to download content', async ({ page }) => {
+  test('requires passphrase to download content', async ({ backendClient, page }) => {
 
     const firstNameColumnIndex = 2;
     const statusColumnIndex = 8;
@@ -88,7 +80,7 @@ test.describe('ODK Web Forms Encrypted', () => {
     await assertCsvResponse(rightPassphraseResponse, firstNameColumnIndex, ['Jane Doe', 'John Doe']); // csv is reverse date order
   });
 
-  test('supports downloading attachments', async ({ page }) => {
+  test('supports downloading attachments', async ({ backendClient, page }) => {
 
     const firstNameColumnIndex = 2;
     const statusColumnIndex = 9;

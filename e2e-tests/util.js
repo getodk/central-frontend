@@ -1,5 +1,7 @@
 import { expect, test as testBase } from '@playwright/test';
 
+import BackendClient from './backend-client';
+
 const appUrl = process.env.ODK_URL;
 const user = process.env.ODK_USER;
 const password = process.env.ODK_PASSWORD;
@@ -20,6 +22,15 @@ const login = async (page) => {
 
 const test = testBase.extend({
   allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+
+  backendClient: async ({ playwright }, use, testInfo) => {
+    const client = new BackendClient(playwright, testInfo.file.replace(/\.spec\.js$/), process.env.PROJECT_ID);
+    await client.alwaysHideModal();
+
+    await use(client);
+
+    await client.dispose();
+  },
 
   // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
   browserConsoleToTestStdout: [
