@@ -23,7 +23,7 @@ const login = async (page) => {
 };
 
 const test = testBase.extend({
-  // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
+  // See: https://playwright.dev/docs/test-fixtures
 
   projectId: [ undefined, { option: true } ],
 
