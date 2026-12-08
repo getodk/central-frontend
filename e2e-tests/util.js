@@ -1,3 +1,5 @@
+import { basename } from 'node:path';
+
 import { expect, test as testBase } from '@playwright/test';
 
 import BackendClient from './backend-client';
