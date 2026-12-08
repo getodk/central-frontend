@@ -1,4 +1,6 @@
 import { test as setup, expect } from '@playwright/test';
+
+import BackendClient from './backend-client';
 import { ENCRYPTION_SECRET } from './util';
 
 const appUrl = process.env.ODK_URL;
@@ -81,6 +83,6 @@ setup('create new project', async ({ request }) => {
 
 setup(`hide What's New modal`, async({ playwright }) => {
   const client = new BackendClient(playwright, 'setup');
-  await backendClient.alwaysHideModal();
-  await backendClient.dispose();
+  await client.alwaysHideModal();
+  await client.dispose();
 });
