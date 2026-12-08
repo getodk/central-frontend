@@ -21,9 +21,8 @@ const login = async (page) => {
 const test = testBase.extend({
   // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
 
-  //expectedCspViolations: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   sentryCspInterceptor: [
-    async ({ /*expectedCspViolations,*/ browserName, context }, use) => {
+    async ({ browserName, context }, use) => {
       const receivedReports = [];
 
       const routeMatcher = '**/*.ingest.sentry.io/**';
