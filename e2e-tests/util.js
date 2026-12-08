@@ -19,9 +19,35 @@ const login = async (page) => {
 };
 
 const test = testBase.extend({
-  allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
-
   // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
+
+  expectedCspViolations: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+  sentryCspInterceptor: [
+    async ({ expectedCspViolations, browserName, context }, use) => {
+      const receivedReports = [];
+
+      const routeMatcher = '**/*.ingest.sentry.io/**';
+      await context.route(routeMatcher, (route, request) => {
+        const details = {
+          url:     request.url(),
+          headers: request.headers(),
+          body:    request.postData(),
+        };
+        console.log(`[${browserName}|csp-report]`, JSON.stringify(details));
+        receivedReports.push(details);
+        return route.fulfill({ status: 204 });
+      });
+
+      await use();
+
+      await.unroute(routeMatcher);
+
+      await expect(receivedReports).toHaveLength(0);
+    },
+    { auto:true },
+  ],
+
+  allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   browserConsoleToTestStdout: [
     async ({ allowedLogs, browserName, page }, use) => {
       const fatals = [];
