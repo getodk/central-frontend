@@ -24,6 +24,7 @@ import type { SharedNodeState } from '../lib/reactivity/node-state/createSharedN
 import { createSharedNodeState } from '../lib/reactivity/node-state/createSharedNodeState.ts';
 import { createFieldHint } from '../lib/reactivity/text/createFieldHint.ts';
 import { createNodeLabel } from '../lib/reactivity/text/createNodeLabel.ts';
+import { createReferenceGeometry } from '../lib/reactivity/createReferenceGeometry.ts';
 import type { InputControlDefinition } from '../parse/body/control/InputControlDefinition.ts';
 import { ValueNode, type ValueNodeStateSpec } from './abstract/ValueNode.ts';
 import { buildAttributes } from './buildAttributes.ts';
@@ -76,6 +77,7 @@ interface InputControlStateSpec<V extends ValueType> extends ValueNodeStateSpec<
   readonly hint: Accessor<TextRange<'hint'> | null>;
   readonly attributes: Accessor<readonly Attribute[]>;
   readonly valueOptions: null;
+  readonly referenceGeometry: Accessor<readonly string[] | null>;
   readonly pageBoundary: PageBoundary;
 }
 
@@ -141,6 +143,7 @@ export class InputControl<V extends ValueType = ValueType>
         children: null,
         attributes: this.attributeState.getAttributes,
         valueOptions: null,
+        referenceGeometry: createReferenceGeometry(this),
         value: this.valueState,
         instanceValue: this.getInstanceValue,
         pageBoundary: this.root.pagination.attachLeaf(this),
