@@ -22,7 +22,7 @@ import Feature from 'ol/Feature';
 import { LineString, Point, Polygon } from 'ol/geom';
 import { Modify, Translate } from 'ol/interaction';
 import VectorLayer from 'ol/layer/Vector';
-import WebGLVectorLayer from 'ol/layer/WebGLVector';
+import type WebGLVectorLayer from 'ol/layer/WebGLVector';
 import type { Pixel } from 'ol/pixel';
 import type VectorSource from 'ol/source/Vector';
 import { shallowRef } from 'vue';
@@ -49,7 +49,8 @@ const SELECT_HIT_TOLERANCE = 15;
 export function useMapInteractions(
   mapInstance: Map,
   capabilities: ModeCapabilities,
-  singleFeatureType: SingleFeatureType | undefined
+  singleFeatureType: SingleFeatureType | undefined,
+  selectableLayer: WebGLVectorLayer
 ): UseMapInteractions {
   const currentLocationObserver = shallowRef<IntersectionObserver | undefined>();
   const tapListener = shallowRef<((event: MapBrowserEvent) => void) | undefined>();
@@ -93,7 +94,7 @@ export function useMapInteractions(
     }
 
     const hit = mapInstance.hasFeatureAtPixel(event.pixel, {
-      layerFilter: (layer) => layer instanceof WebGLVectorLayer,
+      layerFilter: (layer) => layer === selectableLayer,
     });
     setCursor(hit ? 'pointer' : 'default');
   };
@@ -103,7 +104,7 @@ export function useMapInteractions(
     onSelect: (feature: Feature | undefined) => void
   ): void => {
     const hitFeatures = mapInstance.getFeaturesAtPixel(event.pixel, {
-      layerFilter: (layer) => layer instanceof WebGLVectorLayer,
+      layerFilter: (layer) => layer === selectableLayer,
     });
 
     const featureToSelect = hitFeatures?.length ? (hitFeatures[0] as Feature) : undefined;
