@@ -11,7 +11,7 @@ export interface UseReferenceLayer {
   teardown: () => void;
 }
 
-const REFERENCE_LAYER_INDEX = 1;
+export const REFERENCE_LAYER_INDEX = 1;
 
 export function useReferenceLayer(mapInstance: Map): UseReferenceLayer {
   const referenceSource = new VectorSource();

@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
+        xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms">
+  <h:head>
+    <h:title>Reference geometry</h:title>
+    <model>
+      <instance>
+        <data id="reference_geometry">
+          <plot>1.0 32.0 0 0;1.0 32.01 0 0;1.01 32.01 0 0;1.01 32.0 0 0;1.0 32.0 0 0</plot>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <instance id="neighbours">
+        <root>
+          <item>
+            <name>well</name>
+            <label>Well</label>
+            <geometry>1.0015 32.007 0 0</geometry>
+          </item>
+          <item>
+            <name>path</name>
+            <label>Path</label>
+            <geometry>1.002 31.998 0 0;1.002 32.004 0 0;1.005 32.012 0 0</geometry>
+          </item>
+          <item>
+            <name>field</name>
+            <label>Field</label>
+            <geometry>1.006 32.006 0 0;1.006 32.012 0 0;1.012 32.012 0 0;1.012 32.006 0 0;1.006 32.006 0 0</geometry>
+          </item>
+        </root>
+      </instance>
+      <bind nodeset="/data/plot" type="geoshape"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/plot">
+      <label>Geoshape with reference geometry</label>
+      <itemset nodeset="instance('neighbours')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </input>
+  </h:body>
+</h:html>
