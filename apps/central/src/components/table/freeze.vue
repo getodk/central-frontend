@@ -25,7 +25,7 @@ except according to the terms contained in the LICENSE file.
         @click="rowClick">
         <transition-group name="table-freeze-row">
           <slot v-for="(element, index) in data" :key="element[keyProp]"
-            name="data-frozen" :data="element" :index="index">
+            name="data-frozen" :data="element" :index="index" :data-key="element[keyProp]">
           </slot>
         </transition-group>
       </tbody>
@@ -43,7 +43,7 @@ except according to the terms contained in the LICENSE file.
           @mouseleave="removeHoverClass" @click="rowClick">
           <transition-group name="table-freeze-row">
             <slot v-for="(element, index) in data" :key="element[keyProp]"
-              name="data-scrolling" :data="element" :index="index">
+              name="data-scrolling" :data="element" :index="index" :data-key="element[keyProp]">
             </slot>
           </transition-group>
         </tbody>
@@ -127,12 +127,18 @@ following cases in mind:
 watch(() => props.data, removeHoverClass);
 
 const rowClick = (event) => {
-  const action = event.target.closest('.btn-group .btn');
   const row = event.target.closest('tr');
   if (row == null) return;
-  const index = row.rowIndex - 1;
-  const target = action ?? row;
-  emit('action', { target, data: props.data[index], index });
+
+  // Skip rows that are being deleted (transitioning out)
+  if (row.dataset.markRowsDeleted === 'true') return;
+
+  const { key } = row.dataset;
+  const data = props.data.find(d => String(d[props.keyProp]) === key);
+  if (data == null) return; // Should never be true, but just for safety.
+
+  const target = event.target.closest('.btn-group .btn') ?? row;
+  emit('action', { target, data });
 };
 const getRowPair = (index) =>
   [frozenBody.value.rows[index], scrollingBody.value.rows[index]];

@@ -53,16 +53,17 @@ except according to the terms contained in the LICENSE file.
           <span v-tooltip.text>{{ property.name }}</span>
         </th>
       </template>
-      <template #data-frozen="{ data: fieldKey }">
+      <template #data-frozen="{ data: fieldKey, dataKey }">
         <field-key-row :field-key="fieldKey" :highlighted="highlighted"
           :show-edit="actorProperties.length > 0"
+          :data-key="dataKey"
           @toggle-qr="togglePopover"
           @revoke="revokeModal.show({ fieldKey: $event })"
           @edit="editModal.show({ fieldKey: $event })"/>
       </template>
-      <template #data-scrolling="{ data: fieldKey }">
+      <template #data-scrolling="{ data: fieldKey, dataKey }">
         <custom-props-data-row :actor="fieldKey" :highlighted="highlighted"
-          :properties="actorProperties"/>
+          :properties="actorProperties" :data-key="dataKey"/>
       </template>
     </table-freeze>
     <loading :state="initiallyLoading"/>

@@ -30,15 +30,16 @@ except according to the terms contained in the LICENSE file.
         <span v-tooltip.text>{{ property.name }}</span>
       </th>
     </template>
-    <template #data-frozen="{ data: publicLink }">
+    <template #data-frozen="{ data: publicLink, dataKey }">
       <public-link-row :public-link="publicLink" :highlighted="highlighted"
         :show-edit="actorProperties.length > 0"
+        :data-key="dataKey"
         @revoke="$emit('revoke', $event)"
         @edit="$emit('edit', $event)"/>
     </template>
-    <template #data-scrolling="{ data: publicLink }">
+    <template #data-scrolling="{ data: publicLink, dataKey }">
       <custom-props-data-row :actor="publicLink" :highlighted="highlighted"
-        :properties="actorProperties"/>
+        :properties="actorProperties" :data-key="dataKey"/>
     </template>
   </table-freeze>
   <p v-if="filter != null && filteredPublicLinks.length === 0"

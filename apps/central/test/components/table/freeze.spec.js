@@ -11,8 +11,8 @@ const mountComponent = (options) =>
     slots: {
       'head-frozen': '<th>id</th>',
       'head-scrolling': '<th>name</th>',
-      'data-frozen': '<tr><td>{{ params.id }}</td></tr>',
-      'data-scrolling': '<tr><td>{{ params.name }}</td></tr>'
+      'data-frozen': '<tr :data-key="params.data.id"><td>{{ params.data.id }}</td></tr>',
+      'data-scrolling': '<tr :data-key="params.data.id"><td>{{ params.data.name }}</td></tr>'
     }
   }));
 

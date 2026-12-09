@@ -31,14 +31,16 @@ except according to the terms contained in the LICENSE file.
       <th></th>
     </template>
 
-    <template #data-frozen="{ data: form }">
+    <template #data-frozen="{ data: form, dataKey }">
       <project-form-access-row :form="form"
         :changes="changesByForm[form.xmlFormId]" frozen
+        :data-key="dataKey"
         @update:state="updateState"/>
     </template>
-    <template #data-scrolling="{ data: form }">
+    <template #data-scrolling="{ data: form, dataKey }">
       <project-form-access-row :form="form"
         :changes="changesByForm[form.xmlFormId]"
+        :data-key="dataKey"
         @update:field-key-access="updateFieldKeyAccess"/>
     </template>
   </table-freeze>

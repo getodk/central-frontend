@@ -31,14 +31,14 @@ except according to the terms contained in the LICENSE file.
       <th>{{ $t('header.instanceId') }}</th>
     </template>
 
-    <template #data-frozen="{ data }">
+    <template #data-frozen="{ data, dataKey }">
       <submission-metadata-row :project-id="projectId" :xml-form-id="xmlFormId"
         :draft="draft" :submission="data" :deleted="deleted" :awaiting-response="awaitingDeletedResponses.has(data.__id)"
-        :row-number="data.__system.rowNumber" :verbs="project.verbs"/>
+        :row-number="data.__system.rowNumber" :verbs="project.verbs" :data-key="dataKey"/>
     </template>
-    <template #data-scrolling="{ data }">
+    <template #data-scrolling="{ data, dataKey }">
       <submission-data-row :project-id="projectId" :xml-form-id="xmlFormId"
-        :draft="draft" :submission="data" :fields="fields" :deleted="deleted"/>
+        :draft="draft" :submission="data" :fields="fields" :deleted="deleted" :data-key="dataKey"/>
     </template>
   </table-freeze>
 </template>
