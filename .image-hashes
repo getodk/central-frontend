@@ -112,6 +112,9 @@ packages/web-forms/e2e/test-cases/visual/range.test.ts-snapshots/range-placehold
 packages/web-forms/e2e/test-cases/visual/range.test.ts-snapshots/range-vertical-labels-chromium.png:143ef4a2fa3a6471ed843bd979c75b3c52b2f1a54d28586ccddf0ed5ed9be8a5
 packages/web-forms/e2e/test-cases/visual/range.test.ts-snapshots/range-vertical-labels-firefox.png:a272fcabcff642c73d3a224fd41740aa44d7a991416d5c49a367e552da3792bb
 packages/web-forms/e2e/test-cases/visual/range.test.ts-snapshots/range-vertical-labels-webkit.png:e8e7d55fe19ee500617f18889a5103288c9be1303298e1b642ecbaf007e276f8
+packages/web-forms/e2e/test-cases/visual/reference-geometry.test.ts-snapshots/reference-geometry-under-answer-chromium.png:e04a243641d473cc9e3988c8ced293ac263616aa9c5e3ab0bbedd31450b4e4dd
+packages/web-forms/e2e/test-cases/visual/reference-geometry.test.ts-snapshots/reference-geometry-under-answer-firefox.png:9dc7daee22eefbf470f4f7f174b66ad6276739211d5d3100b0b6e752f3d1b639
+packages/web-forms/e2e/test-cases/visual/reference-geometry.test.ts-snapshots/reference-geometry-under-answer-webkit.png:daa31ff49c3a69eab2559184688422ad9c5035c55cfba809c4294b5b7cf7d760
 packages/web-forms/tests/fixtures/attachments/neutral.png:032eb2e5db7b1a750b658fd459c311cbcd6aa5fb8b2aa0233fccd42122f87fb5
 packages/web-forms/tests/fixtures/attachments/sad.png:a7a1723cbc7f95a2166333260525b92d7948e9ef8f1820ba5013933306d856be
 public/android-chrome-192x192.png:63d50e786c5b6090c7b16e5dbcd34828f23a7dab4e58f5c7733ba34e45501197
