@@ -10,7 +10,7 @@ including this file, may be copied, modified, propagated, or distributed
 except according to the terms contained in the LICENSE file.
 -->
 <template>
-  <tr class="submission-metadata-row">
+  <tr class="submission-metadata-row" :class="{ 'submission-row-selected': submission.__system.selected }">
     <td class="row-number">
       <router-link v-if="!deleted" :to="submissionDetailsPath" target="_blank" @click.stop>
         {{ $n(rowNumber, 'noGrouping') }}
@@ -18,6 +18,11 @@ except according to the terms contained in the LICENSE file.
       <template v-else>
         {{ $n(rowNumber, 'noGrouping') }}
       </template>
+    </td>
+    <td v-if="!draft && !deleted && verbs.has('submission.delete')" class="col-select-row">
+      <label :aria-label="$t('action.selectRow')" @click.stop>
+        <input type="checkbox" :checked="submission.__system.selected" @change="$emit('selectionChanged', $event.target.checked)">
+      </label>
     </td>
     <td class="col-actions">
       <submission-actions v-if="!draft && !deleted" :submission="submission"
@@ -91,6 +96,7 @@ export default {
     },
     awaitingResponse: Boolean
   },
+  emits: ['selectionChanged'],
   setup() {
     const { form } = useRequestData();
     const { submissionPath } = useRoutes();
@@ -132,5 +138,9 @@ export default {
     .icon-pencil { color: $color-text-placeholder; }
   }
   .col-deleted-at { color: $color-danger; }
+
+  .submission-row-selected {
+    background-color: $color-selected-row;
+  }
 }
 </style>

@@ -202,6 +202,10 @@
         "property_set": {
           "string": "Set Property",
           "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action."
+        },
+        "purge": {
+          "string": "Purge",
+          "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action."
         }
       },
       "analytics": {
@@ -300,10 +304,6 @@
         "restore": {
           "string": "Restore",
           "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action that can be taken on a Form."
-        },
-        "purge": {
-          "string": "Purge",
-          "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action that can be taken on a Form."
         }
       },
       "public_link": {
@@ -319,6 +319,14 @@
       "submission": {
         "purge": {
           "string": "Purge Submissions",
+          "developer_comment": "This is shown in the log of actions performed on the server."
+        },
+        "bulk_delete": {
+          "string": "Bulk Delete",
+          "developer_comment": "This is shown in the log of actions performed on the server."
+        },
+        "bulk_restore": {
+          "string": "Bulk Restore",
           "developer_comment": "This is shown in the log of actions performed on the server."
         }
       },
@@ -2415,12 +2423,6 @@
         "0": {
           "string": "Are you sure you want to delete “{label}”?",
           "developer_comment": "{label} is the label of an Entity."
-        }
-      },
-      "field": {
-        "noConfirm": {
-          "string": "Delete immediately without confirmation until I leave the page",
-          "developer_comment": "This is the text of a form field."
         }
       }
     },
@@ -5564,6 +5566,19 @@
       },
       "noMapDeleted": {
         "string": "Map is unavailable for deleted Submissions"
+      },
+      "actionBar": {
+        "message": {
+          "string": "{count, plural, one {{count} Submission selected} other {{count} Submissions selected}}"
+        }
+      },
+      "alert": {
+        "bulkDelete": {
+          "string": "{count, plural, one {{count} Submission successfully deleted.} other {{count} Submissions successfully deleted.}}"
+        },
+        "restored": {
+          "string": "{count, plural, one {{count} Submission successfully restored.} other {{count} Submissions successfully restored.}}"
+        }
       },
       "loading": {
         "withoutCount": {

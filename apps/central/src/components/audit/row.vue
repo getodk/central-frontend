@@ -68,6 +68,7 @@ const typeByFirstPart = {
   user: 'resource.user',
   project: 'resource.project',
   form: 'resource.form',
+  submission: 'resource.form',
   field_key: 'resource.appUser',
   public_link: 'resource.publicLink',
   dataset: 'resource.entityList',
@@ -77,13 +78,18 @@ const typeByFirstPart = {
   // System Operation
   analytics: 'audit.category.task',
   blobs: 'audit.category.task',
-  submission: 'audit.category.task',
 
   // Server Upgrade
   upgrade: 'audit.category.upgrade',
 
   // We show actor_property related events under project
   actor_property: 'resource.project'
+};
+
+// For some actions we don't use their first segment to get their type
+const typeByAction = {
+  'submission.purge': 'audit.category.task',
+  'entity.purge': 'audit.category.task'
 };
 
 const getDisplayName = (actee) => actee.displayName;
@@ -121,6 +127,8 @@ acteeSpeciesByCategory.upgrade = acteeSpeciesByCategory.form;
 // Actee of Entity Bulk Delete and Restore is dataset
 acteeSpeciesByCategory.entity = acteeSpeciesByCategory.dataset;
 
+acteeSpeciesByCategory.submission = acteeSpeciesByCategory.form;
+
 // Actee is project for actor_property
 acteeSpeciesByCategory.actor_property = acteeSpeciesByCategory.project;
 
@@ -152,10 +160,14 @@ export default {
       if (actionMessage == null) return [action];
       const result = [actionMessage];
 
-      // The first part/segment of `action`.
-      const firstPart = this.category ?? action;
-      const typeOfFirstPart = typeByFirstPart[firstPart];
-      if (typeOfFirstPart != null) result.unshift(this.$t(typeOfFirstPart));
+      if (typeByAction[action]) {
+        result.unshift(this.$t(typeByAction[action]));
+      } else {
+        // The first part/segment of `action`.
+        const firstPart = this.category ?? action;
+        const typeOfFirstPart = typeByFirstPart[firstPart];
+        if (typeOfFirstPart != null) result.unshift(this.$t(typeOfFirstPart));
+      }
 
       return result;
     },

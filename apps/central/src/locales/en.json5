@@ -88,7 +88,8 @@
         "update": "Update Details",
         "session_end": "Revoke",
         "delete": "Delete",
-        "property_set": "Set Property"
+        "property_set": "Set Property",
+        "purge": "Purge"
       },
       // This is shown in the log of actions performed on the server.
       "analytics": "Report Usage",
@@ -109,7 +110,8 @@
         "update": "Update",
         "update_publish": "Publish",
         "delete": "@:audit.action.default.delete",
-        "update_property_delete": "Delete Property"
+        "update_property_delete": "Delete Property",
+        "purge": "@:audit.action.default.purge"
       },
       // This is shown in the log of actions performed on the server. It is a
       // type of action that can be taken on an Entity List.
@@ -147,7 +149,7 @@
         "submission_export": "Download Submissions",
         "delete": "@:audit.action.default.delete",
         "restore": "Restore",
-        "purge": "Purge"
+        "purge": "@:audit.action.default.purge"
       },
       // This is shown in the log of actions performed on the server. It is a
       // type of action that can be taken on a Project.
@@ -168,7 +170,9 @@
       },
       // This is shown in the log of actions performed on the server.
       "submission": {
-        "purge": "Purge Submissions"
+        "purge": "Purge Submissions",
+        "bulk_delete": "Bulk Delete",
+        "bulk_restore": "Bulk Restore"
       },
       // This is shown in the log of actions performed on the server. It is a
       // type of action that the server performs when it is upgraded.

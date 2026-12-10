@@ -20,13 +20,13 @@ except according to the terms contained in the LICENSE file.
           <template #name><actor-link :actor="entry.actor"/></template>
         </i18n-t>
       </template>
-      <template v-else-if="entry.action === 'submission.delete'">
+      <template v-else-if="entry.action === 'submission.delete' || entry.action === 'submission.bulk.delete'">
         <span class="icon-trash"></span>
         <i18n-t keypath="title.delete">
           <template #name><actor-link :actor="entry.actor"/></template>
         </i18n-t>
       </template>
-      <template v-else-if="entry.action === 'submission.restore'">
+      <template v-else-if="entry.action === 'submission.restore' || entry.action === 'submission.bulk.restore'">
         <span class="icon-recycle"></span>
         <i18n-t keypath="title.undelete">
           <template #name><actor-link :actor="entry.actor"/></template>

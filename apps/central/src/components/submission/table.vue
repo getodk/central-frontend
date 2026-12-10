@@ -16,6 +16,11 @@ except according to the terms contained in the LICENSE file.
     @action="handleActions">
     <template #head-frozen>
       <th><span class="sr-only">{{ $t('common.rowNumber') }}</span></th>
+      <th v-if="!draft && !deleted && project.verbs.has('submission.delete')" class="col-select-row">
+        <label :aria-label="$t('action.selectRow')">
+          <input type="checkbox" :checked="allSelected" @change="changeAllSelection($event.target.checked)">
+        </label>
+      </th>
       <th class="col-actions"></th>
       <th v-if="!draft">{{ $t('header.submitterName') }}</th>
       <th>{{ $t('header.submissionDate') }}</th>
@@ -31,10 +36,11 @@ except according to the terms contained in the LICENSE file.
       <th>{{ $t('header.instanceId') }}</th>
     </template>
 
-    <template #data-frozen="{ data }">
+    <template #data-frozen="{ data, index }">
       <submission-metadata-row :project-id="projectId" :xml-form-id="xmlFormId"
         :draft="draft" :submission="data" :deleted="deleted" :awaiting-response="awaitingDeletedResponses.has(data.__id)"
-        :row-number="data.__system.rowNumber" :verbs="project.verbs"/>
+        :row-number="data.__system.rowNumber" :verbs="project.verbs"
+        @selection-changed="handleSelectionChanged($event, index)"/>
     </template>
     <template #data-scrolling="{ data }">
       <submission-data-row :project-id="projectId" :xml-form-id="xmlFormId"
@@ -77,9 +83,10 @@ const props = defineProps({
   awaitingDeletedResponses: {
     type: Set,
     required: true
-  }
+  },
+  allSelected: Boolean
 });
-const emit = defineEmits(['review', 'delete', 'restore']);
+const emit = defineEmits(['review', 'delete', 'restore', 'selectionChanged', 'update:allSelected']);
 
 // The component does not assume that this data will exist when the component is
 // created.
@@ -116,6 +123,26 @@ const afterDelete = (instanceId) => {
   markRowsDeleted(table.value.getRowPair(index));
   odata.value.splice(index, 1);
 };
+
+const handleSelectionChanged = (checked, index) => {
+  const data = odata.value[index];
+  data.__system.selected = checked;
+
+  // If unchecking any item, uncheck the header
+  if (!checked) {
+    emit('update:allSelected', false);
+  }
+  emit('selectionChanged', data, checked);
+};
+
+const changeAllSelection = (checked) => {
+  emit('update:allSelected', checked);
+  odata.value.forEach(e => {
+    e.__system.selected = checked;
+  });
+  emit('selectionChanged', 'all', checked);
+};
+
 defineExpose({ afterReview, afterDelete });
 </script>
 
@@ -139,6 +166,28 @@ defineExpose({ afterReview, afterDelete });
       max-width: 250px;
       &:last-child { max-width: 325px; }
     }
+  }
+
+  .col-select-row {
+    padding: 0;
+
+    label {
+      padding: 11px 15px;
+      cursor: pointer;
+      margin-bottom: 0;
+
+      input {
+        cursor: pointer;
+      }
+
+      &:hover input {
+        outline-style: auto;
+      }
+    }
+  }
+
+  th.col-select-row label {
+    padding: 7px 15px;
   }
 
   th.col-deleted-at { color: $color-danger; }
