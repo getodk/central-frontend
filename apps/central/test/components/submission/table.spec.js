@@ -56,6 +56,7 @@ describe('SubmissionTable', () => {
       headers(table).should.eql([
         'Row',
         '',
+        '',
         'Submitted by',
         'Submitted at',
         'State'

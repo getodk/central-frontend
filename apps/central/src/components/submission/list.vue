@@ -10,79 +10,85 @@ including this file, may be copied, modified, propagated, or distributed
 except according to the terms contained in the LICENSE file.
 -->
 <template>
-  <div id="submission-list">
+  <div id="submission-list" :class="{ 'bulk-operation-in-progress': bulkOperationInProgress }">
     <loading :state="fields.initiallyLoading"/>
     <div v-show="selectedFields != null">
-      <div id="submission-list-actions" class="table-actions-bar">
-        <template v-if="draft">
-          <button id="submission-list-test-on-device" type="button"
-            class="btn btn-outlined" @click="$emit('toggle-qr', $event.target)">
-            <span class="icon-qrcode"></span>{{ $t('action.testOnDevice') }}
+      <disable-container :disabled="bulkOperationInProgress"
+        :disabled-message="$t('bulkOpInProgress')">
+        <div id="submission-list-actions" class="table-actions-bar">
+          <template v-if="draft">
+            <button id="submission-list-test-on-device" type="button"
+              class="btn btn-outlined" @click="$emit('toggle-qr', $event.target)">
+              <span class="icon-qrcode"></span>{{ $t('action.testOnDevice') }}
+            </button>
+            <enketo-fill v-if="formVersion.dataExists"
+              id="submission-list-test-in-browser" :form-version="formVersion">
+              <span class="icon-desktop"></span>{{ $t('action.testInBrowser') }}
+            </enketo-fill>
+          </template>
+          <form v-if="!draft" class="form-inline" @submit.prevent>
+            <submission-filters v-model:submitterId="submitterIds"
+              v-model:submissionDate="submissionDateRange"
+              v-model:reviewState="reviewStates"
+              :disabled="deleted" :disabled-message="deleted ? $t('filterDisabledMessage') : null"/>
+          </form>
+          <!-- TODO: merge these two forms -->
+          <form v-if="!draft" class="form-inline field-dropdown-form" @submit.prevent>
+            <submission-field-dropdown
+              v-if="selectedFields != null && fields.selectable.length > 11"
+              v-model="selectedFields" :disabled="deleted"
+              :disabled-message="deleted ? $t('filterDisabledMessage') : null"/>
+          </form>
+          <button v-if="!draft" type="button" class="btn btn-link btn-reset"
+            :aria-disabled="deleted" v-tooltip.aria-describedby="deleted ? $t('filterDisabledMessage') : null"
+            @click="resetFilters">
+            {{ $t('action.reset') }}
           </button>
-          <enketo-fill v-if="formVersion.dataExists"
-            id="submission-list-test-in-browser" :form-version="formVersion">
-            <span class="icon-desktop"></span>{{ $t('action.testInBrowser') }}
-          </enketo-fill>
-        </template>
-        <form v-if="!draft" class="form-inline" @submit.prevent>
-          <submission-filters v-model:submitterId="submitterIds"
-            v-model:submissionDate="submissionDateRange"
-            v-model:reviewState="reviewStates"
-            :disabled="deleted" :disabled-message="deleted ? $t('filterDisabledMessage') : null"/>
-        </form>
-        <!-- TODO: merge these two forms -->
-        <form v-if="!draft" class="form-inline field-dropdown-form" @submit.prevent>
-          <submission-field-dropdown
-            v-if="selectedFields != null && fields.selectable.length > 11"
-            v-model="selectedFields" :disabled="deleted"
-            :disabled-message="deleted ? $t('filterDisabledMessage') : null"/>
-        </form>
-        <button v-if="!draft" type="button" class="btn btn-link btn-reset"
-          :aria-disabled="deleted" v-tooltip.aria-describedby="deleted ? $t('filterDisabledMessage') : null"
-          @click="resetFilters">
-          {{ $t('action.reset') }}
-        </button>
 
-        <radio-field v-if="!draft && fields.dataExists && fields.hasMappable"
-          v-model="dataView" :options="viewOptions" :disabled="encrypted || deleted" name="viewToggle"
-          :button-appearance="true" :disabled-message="deleted ? $t('noMapDeleted') : $t('noMapEncryption')"/>
-      </div>
+          <radio-field v-if="!draft && fields.dataExists && fields.hasMappable"
+            v-model="dataView" :options="viewOptions" :disabled="encrypted || deleted" name="viewToggle"
+            :button-appearance="true" :disabled-message="deleted ? $t('noMapDeleted') : $t('noMapEncryption')"/>
+        </div>
 
-      <p v-show="emptyMessage" class="empty-table-message">
-        {{ emptyMessage }}
-        <template v-if="emptyMessage === emptyMapMessage">
-          <br>
-          <doc-link to="central-submissions/#accessing-submissions">{{ $t('learnMoreMap') }}</doc-link>
-        </template>
-      </p>
+        <p v-show="emptyMessage" class="empty-table-message">
+          {{ emptyMessage }}
+          <template v-if="emptyMessage === emptyMapMessage">
+            <br>
+            <doc-link to="central-submissions/#accessing-submissions">{{ $t('learnMoreMap') }}</doc-link>
+          </template>
+        </p>
 
-      <div class="data-views">
-        <submission-table-view v-if="dataView === 'table'" ref="view"
-          :project-id="projectId" :xml-form-id="xmlFormId" :draft="draft" :deleted="deleted"
-          :filter="odataFilter" :fields="selectedFields"
-          :total-count="formVersion.submissions"
-          :awaiting-responses="awaitingResponses"
-          @review="showReview" @delete="showDelete" @restore="showRestore"/>
-        <submission-map-view v-else ref="view"
-          :project-id="projectId" :xml-form-id="xmlFormId"
-          :filter="odataFilter"
-          :awaiting-responses="awaitingResponses"
-          @review="showReview" @delete="showDelete"/>
-      </div>
+        <div class="data-views">
+          <submission-table-view v-if="dataView === 'table'" ref="view"
+            v-model:all-selected="allSelected"
+            :project-id="projectId" :xml-form-id="xmlFormId" :draft="draft" :deleted="deleted"
+            :filter="odataFilter" :fields="selectedFields"
+            :total-count="formVersion.submissions"
+            :awaiting-responses="awaitingResponses"
+            @selection-changed="handleSelectionChange"
+            @clear-selection="clearSelectedSubmissions"
+            @review="showReview" @delete="showDelete" @restore="showRestore"/>
+          <submission-map-view v-else ref="view"
+            :project-id="projectId" :xml-form-id="xmlFormId"
+            :filter="odataFilter"
+            :awaiting-responses="awaitingResponses"
+            @review="showReview" @delete="showDelete"/>
+        </div>
 
-      <table-pagination-footer v-show="odata.dataExists" :fixed="!draft">
-        <data-refresh-info :refreshing="refreshing" :odata="odata" @refresh-click="refresh"/>
-        <odata-data-access v-if="!draft" :analyze-disabled="encrypted || deleted"
-          :analyze-disabled-message="analyzeDisabledMessage"
-          @analyze="analyzeModal.show()"/>
-        <submission-download-button v-if="formVersion.dataExists"
-          :form-version="formVersion"
-          :aria-disabled="deleted"
-          :filtered="odataFilter != null && !deleted"
-          v-tooltip.aria-describedby="deleted ? $t('downloadDisabled') : null"
-          @download="showDownloadModal()"
-          @download-filtered="showDownloadModal(true)"/>
-      </table-pagination-footer>
+        <table-pagination-footer v-show="odata.dataExists" :fixed="!draft">
+          <data-refresh-info :refreshing="refreshing" :odata="odata" @refresh-click="refresh"/>
+          <odata-data-access v-if="!draft" :analyze-disabled="encrypted || deleted"
+            :analyze-disabled-message="analyzeDisabledMessage"
+            @analyze="analyzeModal.show()"/>
+          <submission-download-button v-if="formVersion.dataExists"
+            :form-version="formVersion"
+            :aria-disabled="deleted"
+            :filtered="odataFilter != null && !deleted"
+            v-tooltip.aria-describedby="deleted ? $t('downloadDisabled') : null"
+            @download="showDownloadModal()"
+            @download-filtered="showDownloadModal(true)"/>
+        </table-pagination-footer>
+      </disable-container>
     </div>
 
     <submission-download v-bind="downloadModal" :form-version="formVersion"
@@ -98,6 +104,16 @@ except according to the terms contained in the LICENSE file.
       @hide="restoreModal.hide()" @restore="requestRestore"/>
     <odata-analyze v-if="!draft" v-bind="analyzeModal" :odata-url="odataUrl"
       @hide="analyzeModal.hide()"/>
+    <action-bar :state="actionBarState"
+      :message="$tcn('actionBar.message', selectedSubmissions.size)"
+      :disable-close="bulkOperationInProgress"
+      @hide="clearSelectedSubmissions()">
+        <button class="btn btn-primary" type="button" :aria-disabled="bulkOperationInProgress" @click="requestBulkDelete">
+          <span class="icon-trash"></span>
+          {{ $t('action.delete') }}
+          <spinner :state="bulkOperationInProgress"/>
+        </button>
+    </action-bar>
   </div>
 </template>
 
@@ -106,7 +122,9 @@ import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { equals } from 'ramda';
+import ActionBar from '../action-bar.vue';
 import DataRefreshInfo from '../data-refresh-info.vue';
+import DisableContainer from '../disable-container.vue';
 import DocLink from '../doc-link.vue';
 import EnketoFill from '../enketo/fill.vue';
 import Loading from '../loading.vue';
@@ -114,6 +132,7 @@ import OdataAnalyze from '../odata/analyze.vue';
 import OdataDataAccess from '../odata/data-access.vue';
 import TablePaginationFooter from '../table/pagination-footer.vue';
 import RadioField from '../radio-field.vue';
+import Spinner from '../spinner.vue';
 import SubmissionDelete from './delete.vue';
 import SubmissionDownload from './download.vue';
 import SubmissionDownloadButton from './download-button.vue';
@@ -130,7 +149,7 @@ import useQueryRef from '../../composables/query-ref';
 import useDateRangeQueryRef from '../../composables/date-range-query-ref';
 import useReviewState from '../../composables/review-state';
 import useRequest from '../../composables/request';
-import { apiPaths } from '../../util/request';
+import { apiPaths, requestAlertMessage } from '../../util/request';
 import { arrayQuery } from '../../util/router';
 import { joinSentences } from '../../util/i18n';
 import { modalData } from '../../util/reactivity';
@@ -141,13 +160,16 @@ import { useRequestData } from '../../request-data';
 export default {
   name: 'SubmissionList',
   components: {
+    ActionBar,
     DataRefreshInfo,
+    DisableContainer,
     DocLink,
     EnketoFill,
     Loading,
     OdataAnalyze,
     OdataDataAccess,
     RadioField,
+    Spinner,
     SubmissionDelete,
     SubmissionDownload,
     SubmissionDownloadButton,
@@ -159,7 +181,7 @@ export default {
     SubmissionUpdateReviewState,
     TablePaginationFooter,
   },
-  inject: ['alert'],
+  inject: ['alert', 'container'],
   props: {
     projectId: {
       type: String,
@@ -247,10 +269,15 @@ export default {
       deleteModal: modalData(),
       restoreModal: modalData(),
 
-      // state that indicates whether we need to show delete confirmation dialog
-      confirmDelete: true,
       // state that indicates whether we need to show restore confirmation dialog
       confirmRestore: true,
+
+      // used for restoring them back when undo button is pressed
+      bulkDeletedSubmissions: [],
+      selectedSubmissions: new Set(),
+      bulkOperationInProgress: false,
+
+      allSelected: false,
 
       awaitingResponses: new Set()
     };
@@ -309,7 +336,10 @@ export default {
       if (!this.form.dataExists) return '';
       const path = apiPaths.odataSvc(this.projectId, this.xmlFormId);
       return `${window.location.origin}${path}`;
-    }
+    },
+    actionBarState() {
+      return this.selectedSubmissions.size > 0 && !this.alert.state && !this.container.openModal.state;
+    },
   },
   watch: {
     'odata.count': {
@@ -327,6 +357,34 @@ export default {
     },
     deleted() {
       this.setDefaultSelectedFields();
+    },
+    'odata.value': {
+      handler() {
+        this.clearSelectedSubmissions();
+      }
+    },
+    'selectedSubmissions.size': {
+      handler(size) {
+        if (size > 0) {
+          this.alert.last.hide();
+        }
+      }
+    },
+    // Hide the action bar if any alert is raised.
+    'alert.state': {
+      handler(state) {
+        if (!state) {
+          // since alert is hidden, we no longer need to keep bulkDeletedSubmissions list as there is
+          // no longer a way to undo bulk delete
+          this.bulkDeletedSubmissions.length = 0;
+        }
+      }
+    },
+    actionBarState(state) {
+      // only if all rows are unselected, this doesn't happen when a modal is shown
+      if (!state && this.selectedSubmissions.size === 0) {
+        this.allSelected = false;
+      }
     }
   },
   created() {
@@ -395,11 +453,7 @@ export default {
     },
     showDelete(submission) {
       this.cancelBackgroundRefresh();
-      if (this.confirmDelete) {
-        this.deleteModal.show({ submission });
-      } else {
-        this.requestDelete([submission, this.confirmDelete]);
-      }
+      this.deleteModal.show({ submission });
     },
     showRestore(submission) {
       this.cancelBackgroundRefresh();
@@ -410,7 +464,7 @@ export default {
       }
     },
     requestDelete(event) {
-      const [{ __id: instanceId }, confirm] = event;
+      const { __id: instanceId } = event;
 
       this.awaitingResponses.add(instanceId);
 
@@ -422,12 +476,12 @@ export default {
         .then(() => {
           this.deleteModal.hide();
           this.alert.success(this.$t('alert.submissionDeleted'));
-          if (confirm != null) this.confirmDelete = confirm;
 
           this.odata.removedSubmissions += 1;
           this.formVersion.submissions -= 1;
           if (this.deletedSubmissionCount.dataExists) this.deletedSubmissionCount.value += 1;
 
+          this.removeSelectedSubmission(instanceId);
           this.$refs.view.afterDelete(instanceId);
         })
         .catch(noop)
@@ -465,6 +519,104 @@ export default {
     showDownloadModal(filtered = false) {
       this.downloadModal.odataFilter = filtered ? this.odataFilter : null;
       this.downloadModal.show();
+    },
+    clearSelectedSubmissions() {
+      this.selectedSubmissions.clear();
+      this.odata.value?.forEach(e => { e.__system.selected = false; });
+      this.allSelected = false;
+    },
+    removeSelectedSubmission(instanceId) {
+      for (const submission of this.selectedSubmissions) {
+        if (submission.__id === instanceId) {
+          this.selectedSubmissions.delete(submission);
+          return;
+        }
+      }
+    },
+    requestBulkDelete() {
+      const instanceIds = Array.from(this.selectedSubmissions).map(e => e.__id);
+
+      const bulkDelete = () => {
+        this.bulkOperationInProgress = true;
+        this.cancelBackgroundRefresh();
+        return this.request({
+          method: 'POST',
+          url: apiPaths.submissions(this.projectId, this.xmlFormId, false, '/bulk-delete'),
+          alert: false,
+          data: {
+            instanceIds
+          }
+        }).finally(() => {
+          this.bulkOperationInProgress = false;
+        });
+      };
+
+      const onSuccess = () => {
+        this.bulkDeletedSubmissions = instanceIds;
+        this.alert.success(this.$tcn('alert.bulkDelete', this.selectedSubmissions.size))
+          .cta(this.$t('action.undo'), () => this.requestBulkRestore());
+        this.selectedSubmissions.clear();
+        this.refresh();
+      };
+
+      bulkDelete()
+        .then(onSuccess)
+        .catch((error) => {
+          const { cta } = this.alert.danger(requestAlertMessage(this.$i18n, error));
+          cta(this.$t('action.tryAgain'), () => bulkDelete()
+            .then(() => {
+              onSuccess();
+              return true;
+            })
+            .catch(noop));
+        });
+    },
+    requestBulkRestore() {
+      const instanceIds = this.bulkDeletedSubmissions;
+      const bulkRestore = () => {
+        this.bulkOperationInProgress = true;
+        this.cancelBackgroundRefresh();
+
+        return this.request({
+          method: 'POST',
+          url: apiPaths.submissions(this.projectId, this.xmlFormId, false, '/bulk-restore'),
+          alert: false,
+          data: {
+            instanceIds
+          }
+        }).finally(() => {
+          this.bulkOperationInProgress = false;
+        });
+      };
+
+      const onSuccess = () => {
+        this.alert.success(this.$tcn('alert.restored', instanceIds.length));
+        this.refresh();
+      };
+
+      bulkRestore()
+        .then(onSuccess)
+        .catch((error) => {
+          const { cta } = this.alert.danger(requestAlertMessage(this.$i18n, error));
+          cta(this.$t('action.tryAgain'), () => bulkRestore()
+            .then(() => {
+              onSuccess();
+              return true;
+            })
+            .catch(noop));
+        });
+    },
+    handleSelectionChange(submission, selected) {
+      if (submission === 'all') {
+        this.selectedSubmissions.clear();
+        if (selected) {
+          this.odata.value.forEach(e => this.selectedSubmissions.add(e));
+        }
+      } else if (selected) {
+        this.selectedSubmissions.add(submission);
+      } else {
+        this.selectedSubmissions.delete(submission);
+      }
     }
   }
 };
@@ -499,6 +651,12 @@ export default {
 #submission-table:has(tbody tr) + .empty-table-message {
   display: none;
 }
+
+// Hiding "Deleted Submissions" button when bulk operation is in progress
+// Doing this CSS trick to avoid more communication between FormSubmissions and SubmissionList
+#form-submissions:has(.bulk-operation-in-progress) .toggle-deleted-submissions {
+  display: none;
+}
 </style>
 
 <i18n lang="json5">
@@ -523,7 +681,16 @@ export default {
     // @transifexKey component.FormSubmissions.analyzeDisabled
     "analyzeDisabled": "OData access is unavailable due to Form encryption",
     // @transifexKey component.FormSubmissions.analyzeDisabledDeletedData
-    "analyzeDisabledDeletedData": "OData access is unavailable for deleted Submissions"
+    "analyzeDisabledDeletedData": "OData access is unavailable for deleted Submissions",
+    "actionBar": {
+      "message": "{count} Submission selected | {count} Submissions selected"
+    },
+    "alert": {
+      "bulkDelete": "{count} Submission successfully deleted. | {count} Submissions successfully deleted.",
+      "restored": "{count} Submission successfully restored. | {count} Submissions successfully restored.",
+    },
+    // @transifexKey component.EntityList.bulkOpInProgress
+    "bulkOpInProgress": "Bulk operation in progress",
   }
 }
 </i18n>

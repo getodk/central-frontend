@@ -98,7 +98,10 @@ const props = defineProps({
 });
 
 const htmlClass = computed(() =>
-  ({ 'encrypted-submission': props.submission.__system.status != null }));
+  ({
+    'encrypted-submission': props.submission.__system.status != null,
+    'submission-row-selected': props.submission.__system.selected
+  }));
 </script>
 
 <style lang="scss">
@@ -144,6 +147,9 @@ const htmlClass = computed(() =>
           12px - #{$icon-lock-margin-right + $padding-right-table-data});
       }
     }
+  }
+  .submission-row-selected {
+    background-color: $color-selected-row;
   }
 }
 </style>
