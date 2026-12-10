@@ -108,11 +108,11 @@ except according to the terms contained in the LICENSE file.
       :message="$tcn('actionBar.message', selectedSubmissions.size)"
       :disable-close="bulkOperationInProgress"
       @hide="clearSelectedSubmissions()">
-        <button class="btn btn-primary" type="button" :aria-disabled="bulkOperationInProgress" @click="requestBulkDelete">
-          <span class="icon-trash"></span>
-          {{ $t('action.delete') }}
-          <spinner :state="bulkOperationInProgress"/>
-        </button>
+      <button class="btn btn-primary" type="button" :aria-disabled="bulkOperationInProgress" @click="requestBulkDelete">
+        <span class="icon-trash"></span>
+        {{ $t('action.delete') }}
+        <spinner :state="bulkOperationInProgress"/>
+      </button>
     </action-bar>
   </div>
 </template>

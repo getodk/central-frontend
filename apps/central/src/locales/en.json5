@@ -89,7 +89,9 @@
         "session_end": "Revoke",
         "delete": "Delete",
         "property_set": "Set Property",
-        "purge": "Purge"
+        "purge": "Purge",
+        "bulk_delete": "Bulk Delete",
+        "bulk_restore": "Bulk Restore"
       },
       // This is shown in the log of actions performed on the server.
       "analytics": "Report Usage",
@@ -117,8 +119,9 @@
       // type of action that can be taken on an Entity List.
       "entity": {
         "bulk_upsert": "Import Data",
-        "bulk_delete": "Bulk Delete",
-        "bulk_restore": "Bulk Restore"
+        "purge": "Purge Entities",
+        "bulk_delete": "@:audit.action.default.bulk_delete",
+        "bulk_restore": "@:audit.action.default.bulk_restore"
       },
       // This is shown in the log of actions performed on the server. It is a
       // type of action that can be taken on an Actor Property.
@@ -171,8 +174,8 @@
       // This is shown in the log of actions performed on the server.
       "submission": {
         "purge": "Purge Submissions",
-        "bulk_delete": "Bulk Delete",
-        "bulk_restore": "Bulk Restore"
+        "bulk_delete": "@:audit.action.default.bulk_delete",
+        "bulk_restore": "@:audit.action.default.bulk_restore"
       },
       // This is shown in the log of actions performed on the server. It is a
       // type of action that the server performs when it is upgraded.

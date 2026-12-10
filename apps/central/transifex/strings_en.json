@@ -206,6 +206,14 @@
         "purge": {
           "string": "Purge",
           "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action."
+        },
+        "bulk_delete": {
+          "string": "Bulk Delete",
+          "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action."
+        },
+        "bulk_restore": {
+          "string": "Bulk Restore",
+          "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action."
         }
       },
       "analytics": {
@@ -247,12 +255,8 @@
           "string": "Import Data",
           "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action that can be taken on an Entity List."
         },
-        "bulk_delete": {
-          "string": "Bulk Delete",
-          "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action that can be taken on an Entity List."
-        },
-        "bulk_restore": {
-          "string": "Bulk Restore",
+        "purge": {
+          "string": "Purge Entities",
           "developer_comment": "This is shown in the log of actions performed on the server. It is a type of action that can be taken on an Entity List."
         }
       },
@@ -319,14 +323,6 @@
       "submission": {
         "purge": {
           "string": "Purge Submissions",
-          "developer_comment": "This is shown in the log of actions performed on the server."
-        },
-        "bulk_delete": {
-          "string": "Bulk Delete",
-          "developer_comment": "This is shown in the log of actions performed on the server."
-        },
-        "bulk_restore": {
-          "string": "Bulk Restore",
           "developer_comment": "This is shown in the log of actions performed on the server."
         }
       },
