@@ -4,6 +4,7 @@ import InputText from 'primevue/inputtext';
 import Password from 'primevue/password';
 import Textarea from 'primevue/textarea';
 import { computed } from 'vue';
+import InputTextUrl from './InputTextUrl.vue';
 
 const MULTILINE_APPEARANCE_ROW_SIZE = 4;
 
@@ -59,6 +60,9 @@ const rows = computed(() => {
 			:rows="rows"
 			@update:model-value="setValue"
 		/>
+	</template>
+	<template v-else-if="node.appearances.url">
+		<InputTextUrl :node="node" />
 	</template>
 	<template v-else>
 		<InputText

@@ -98,7 +98,6 @@ dialog {
   }
   :deep(pre) {
     white-space: pre-wrap;
-    overflow-wrap: break-word;
   }
   footer {
     margin-top: 2rem;
