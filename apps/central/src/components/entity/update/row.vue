@@ -10,14 +10,15 @@ including this file, may be copied, modified, propagated, or distributed
 except according to the terms contained in the LICENSE file.
 -->
 <template>
-  <tr class="entity-update-row">
+  <tr class="entity-update-row"
+    :class="{ 'row-changed': label != null && markValueChanged && modelValue != null }">
     <td v-if="label != null" class="label-cell">
       <label :for="textareaId" v-tooltip.text>
         {{ requiredLabel(label, required) }}
       </label>
     </td>
     <td class="new-value">
-      <div class="form-group" :class="{ 'value-changed': markValueChanged && modelValue != null }">
+      <div class="form-group">
         <textarea-autosize :id="textareaId" ref="textarea"
           :model-value="modelValue ?? oldValue ?? ''"
           :required="required" :disabled="disabled"
@@ -83,9 +84,9 @@ defineExpose({ textarea });
     padding-right: 0px;
   }
 
-    .value-changed {
-      box-shadow: 0 0 0 3px $blue-50;
-    }
+  &.row-changed {
+    color: $blue-700;
+  }
 
   .label-cell { @include text-overflow-ellipsis; }
   label {
@@ -98,6 +99,12 @@ defineExpose({ textarea });
   .form-group {
     margin-bottom: 0;
     padding-bottom: 0;
+  }
+}
+
+.table > tbody > tr.entity-update-row.row-changed {
+  &, &:hover, &:focus-within {
+    background-color: $blue-100;
   }
 }
 </style>
