@@ -41,7 +41,7 @@ except according to the terms contained in the LICENSE file.
                 <button id="project-settings-enable-encryption-button"
                   type="button" class="btn btn-primary"
                   @click="enableEncryption.show()">
-                  {{ $t('encryption.action.enableEncryption') }}&hellip;
+                  {{ $t('encryption.action.enableEncryption') }}
                 </button>
               </p>
             </template>
