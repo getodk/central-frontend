@@ -19,6 +19,7 @@ interface AsyncMapProps {
 	singleFeatureType?: SingleFeatureType;
 	mode: Mode;
 	savedFeatureValue: SelectItem | string | undefined;
+	referenceGeometry?: readonly string[] | null;
 }
 
 const props = defineProps<AsyncMapProps>();
@@ -34,6 +35,13 @@ const savedFeatureValue = computed(() => {
 	}
 	const { featureCollection } = createFeatureCollectionAndProps([props.savedFeatureValue]);
 	return featureCollection.features?.[0];
+});
+
+const referenceFeatures = computed(() => {
+	if (props.referenceGeometry == null) {
+		return;
+	}
+	return createFeatureCollectionAndProps(props.referenceGeometry).featureCollection;
 });
 
 const loadMap = async () => {
@@ -52,6 +60,7 @@ const save = (value: string | undefined) => emit('save', value);
 			:mode="mode"
 			:ordered-extra-props="featureCollectionAndProps.orderedExtraPropsMap"
 			:saved-feature-value="savedFeatureValue"
+			:reference-features="referenceFeatures"
 			:disabled="disabled"
 			@save="save"
 		/>
