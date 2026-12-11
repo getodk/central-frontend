@@ -12,7 +12,7 @@ except according to the terms contained in the LICENSE file.
 <template>
   <tr class="submission-metadata-row">
     <td class="row-number">
-      <router-link v-if="!deleted" :to="submissionDetailsPath" target="_blank" @click.stop>
+      <router-link v-if="!draft && !deleted" :to="submissionDetailsPath" target="_blank" @click.stop>
         {{ $n(rowNumber, 'noGrouping') }}
       </router-link>
       <template v-else>
