@@ -154,5 +154,16 @@ describe('SubmissionTable', () => {
       url.should.equal(`/projects/1/forms/f/submissions/${submissions[1].instanceId}`);
       target.should.equal('_blank');
     });
+
+    it('does not open a draft submission', async () => {
+      testData.extendedForms.createPast(1, { draft: true, submissions: 1 });
+      testData.extendedSubmissions.createPast(1);
+      const component = mountComponent({
+        props: { draft: true }
+      });
+      sinon.stub(window, 'open');
+      await component.get('.table-freeze-frozen tbody tr').trigger('click');
+      window.open.called.should.be.false;
+    });
   });
 });
