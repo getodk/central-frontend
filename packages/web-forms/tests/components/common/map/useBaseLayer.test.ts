@@ -15,8 +15,9 @@ const getBaseSource = (mapInstance: OlMap) => getBaseLayer(mapInstance).getSourc
 
 const sessionResponse = () => {
   // OpenLayers refreshes the session at expiry. Without one it would refresh in a loop.
-  const FAR_FUTURE_EXPIRY = '9999999999';
-  const body = { session: 'test-session', expiry: FAR_FUTURE_EXPIRY };
+  const ONE_DAY_IN_SECONDS = 24 * 60 * 60;
+  const expiry = String(Math.floor(Date.now() / 1000) + ONE_DAY_IN_SECONDS);
+  const body = { session: 'test-session', expiry };
   return new Response(JSON.stringify(body), { status: 200 });
 };
 

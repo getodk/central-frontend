@@ -103,3 +103,7 @@ export class Geopoint implements GeopointCoordinates {
     this.longitude = coordinates.longitude;
   }
 }
+
+export const isSamePoint = (first: Geopoint, second: Geopoint): boolean => {
+  return first.latitude === second.latitude && first.longitude === second.longitude;
+};

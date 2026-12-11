@@ -60,7 +60,7 @@ This section is auto generated. Please update `feature-matrix.json` and then run
   <summary>
 
 <!-- prettier-ignore -->
-##### Appearances<br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 63\%
+##### Appearances<br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 65\%
 
   </summary>
   <br/>
@@ -69,7 +69,7 @@ This section is auto generated. Please update `feature-matrix.json` and then run
 | --------------------------------------------------------------- | :------: |
 | numbers                                                         |    ✅    |
 | multiline                                                       |    ✅    |
-| url                                                             |          |
+| [url](https://github.com/getodk/web-forms/issues/954)           |    ✅    |
 | ex:                                                             |          |
 | thousands-sep                                                   |    ✅    |
 | bearing                                                         |          |
@@ -225,7 +225,7 @@ This section is auto generated. Please update `feature-matrix.json` and then run
   <summary>
 
 <!-- prettier-ignore -->
-##### XPath<br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 98\%
+##### XPath<br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100\%
 
   </summary>
   <br/>
@@ -306,7 +306,7 @@ This section is auto generated. Please update `feature-matrix.json` and then run
 | distance(node-set ns\|geoshape<br/>gs\|geotrace gt\|(geopoint\|string)<br/>arg\*)                             |    ✅    |
 | geofence(geopoint p, geoshape gs)                                                                             |    ✅    |
 | base64-decode(base64Binary input)                                                                             |    ✅    |
-| [intersects(geoshape gs\|geotrace gt)](https://github.com/getodk/web-forms/issues/572)                        |          |
+| [intersects(geoshape gs\|geotrace gt)](https://github.com/getodk/web-forms/issues/572)                        |    ✅    |
 
 </details>
 
