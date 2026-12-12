@@ -28,6 +28,8 @@ const props = defineProps<{
 	readonly alt: string;
 	readonly brokenFileImage: string;
 	readonly variant?: 'fit-content' | 'full-width' | 'small-fixed';
+	// Shows this error in place of the media.
+	readonly error?: string;
 }>();
 
 const t: Translate = inject(TRANSLATE)!;
@@ -98,6 +100,11 @@ const handleError = (error: string) => {
 watchEffect(() => {
 	loading.value = true;
 	errorMessage.value = '';
+
+	if (props.error != null) {
+		handleError(props.error);
+		return;
+	}
 
 	if (props.blobUrl != null) {
 		setMedia(props.blobUrl);

@@ -3,12 +3,12 @@ import type { AnyControlNode as QuestionNode } from '@getodk/xforms-engine';
 import ControlHint from './ControlHint.vue';
 import ControlLabel from './ControlLabel.vue';
 
-defineProps<{ question: QuestionNode }>();
+defineProps<{ question: QuestionNode; hideImage?: boolean }>();
 </script>
 
 <template>
 	<div class="control-text">
-		<ControlLabel :question="question" />
+		<ControlLabel :question="question" :hide-image="hideImage" />
 		<ControlHint :question="question" />
 	</div>
 </template>

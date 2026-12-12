@@ -60,7 +60,7 @@ This section is auto generated. Please update `feature-matrix.json` and then run
   <summary>
 
 <!-- prettier-ignore -->
-##### Appearances<br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 65\%
+##### Appearances<br/>🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜ 67\%
 
   </summary>
   <br/>
@@ -101,7 +101,7 @@ This section is auto generated. Please update `feature-matrix.json` and then run
 | columns                                                         |    ✅    |
 | columns-n                                                       |    ✅    |
 | no-buttons                                                      |    ✅    |
-| image-map                                                       |          |
+| image-map                                                       |    ✅    |
 | likert                                                          |    ✅    |
 | map                                                             |    ✅    |
 | field-list                                                      |    ✅    |

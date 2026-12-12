@@ -135,6 +135,18 @@
     "string": "Start drawing here",
     "developer_comment": "Instruction message shown in draw mode before the user has made any strokes."
   },
+  "image_map.selected.label": {
+    "string": "Selected: {labels}",
+    "developer_comment": "Shown under an image with selectable regions. {labels} is a comma-separated list of the labels of the selected choices."
+  },
+  "image_map.missing_regions.error": {
+    "string": "These choices are missing from the image and cannot be selected: {labels}",
+    "developer_comment": "Error shown under an image with selectable regions when some choices have no matching region in the image. {labels} is a comma-separated list of the labels of those choices."
+  },
+  "image_map.unavailable.error": {
+    "string": "The image for this question cannot be used to select an answer. Choose from the list instead.",
+    "developer_comment": "Error shown when a question should show an image with selectable regions, but its image is missing or is not a valid SVG. The choices are shown as a regular list below this message."
+  },
   "map_async.load_error.message": {
     "string": "Unable to load map",
     "developer_comment": "Error message shown when the map component fails to load."

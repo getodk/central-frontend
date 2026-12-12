@@ -22,6 +22,7 @@ export const selectAppearanceParser = new TokenListParser(
     // types/defaults up to 5.
     'columns-pack',
     'autocomplete',
+    'image-map',
 
     // This parser is shared with <select>, but these tokens only make sense for <select1>.
     'likert',
