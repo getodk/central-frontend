@@ -14,15 +14,14 @@ import { computed, inject, onWatcherCleanup, reactive, ref, shallowRef, watch } 
 // The sanitized images of a form, by file, while or after they are loaded
 type ImageMapCache = Map<JRResourceURLString, Promise<SVGSVGElement | null>>;
 
-interface ImageMap {
+export interface SvgFile {
   // The sanitized image, or `null` while it is loading.
   readonly svg: SVGSVGElement | null;
-  // The image can't be used, so the question shows an error and a regular select.
   readonly isUnavailable: boolean;
 }
 
 // When several questions use the same SVG file, it is downloaded once, and each question gets its own copy.
-export const useImageMap = (question: SelectNode): ImageMap => {
+export const useSvgFile = (question: SelectNode): SvgFile => {
   const formOptions = inject<FormOptions>(FORM_OPTIONS);
   const cache = inject<ImageMapCache>(FORM_IMAGE_MAP_CACHE, new Map());
   const svg = shallowRef<SVGSVGElement | null>(null);
@@ -96,7 +95,7 @@ export const useImageMap = (question: SelectNode): ImageMap => {
     void loadSvg(controller.signal);
   };
 
-  watch(imageHref, reloadSvg, { immediate: true });
+  watch(imageHref, () => reloadSvg(), { immediate: true });
 
   return reactive({ svg, isUnavailable });
 };
