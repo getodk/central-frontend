@@ -125,8 +125,14 @@ export default {
         width: $state-width;
 
         > span:first-child { margin-right: 5px; }
-        .btn-link { padding: 0; }
-        .icon-question-circle { margin-right: 0; }
+        .btn-link {
+          padding: 0;
+          vertical-align: 1px;
+        }
+        .icon-question-circle {
+          margin-right: 0;
+          margin-left: 0
+        }
       }
     }
   }

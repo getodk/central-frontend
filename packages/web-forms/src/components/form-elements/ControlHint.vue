@@ -41,7 +41,6 @@ const guidanceHint = computed(() => props.question.currentState.hint?.guidance);
 	color: var(--odk-muted-text-color);
 	margin-top: var(--odk-spacing-s);
 	line-height: calc(var(--odk-hint-font-size) * 1.45);
-	word-wrap: break-word;
 	white-space: pre-wrap;
 }
 details {

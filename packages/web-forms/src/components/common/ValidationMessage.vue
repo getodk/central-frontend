@@ -57,7 +57,7 @@ const defaultMessage = computed(() => {
 }
 .validation-message {
 	color: var(--odk-error-text-color);
-	margin-top: 0.6rem;
+	margin-top: var(--odk-spacing-m);
 	display: block;
 }
 </style>

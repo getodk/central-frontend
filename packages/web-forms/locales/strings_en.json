@@ -439,6 +439,10 @@
     "string": "Okay",
     "developer_comment": "The label for the 'Okay' button."
   },
+  "input_control.url.open.label": {
+    "string": "Open URL",
+    "developer_comment": "The label for the button that opens a URL."
+  },
   "input_geopoint.get_location.label": {
     "string": "Get location",
     "developer_comment": "Label for the button to start capturing the device's current GPS location."
