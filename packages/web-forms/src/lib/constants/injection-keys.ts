@@ -5,5 +5,6 @@ export const TOUCHED_QUESTIONS = Symbol('formTouchedQuestions');
 export const IS_FORM_EDIT_MODE = Symbol('isFormEditMode');
 export const FORM_OPTIONS = Symbol('formOptions');
 export const FORM_MEDIA_CACHE = Symbol('formMediaAttachmentCache');
+export const FORM_IMAGE_MAP_CACHE = Symbol('formImageMapCache');
 export const TRANSLATE = Symbol('translate');
 export const CLIENT_OPTIONS = Symbol('clientOptions');

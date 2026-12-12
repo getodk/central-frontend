@@ -8,6 +8,7 @@ import { waitAllTasksToFinish } from '@getodk/web-forms/lib/async/event-loop.ts'
 import {
 	CLIENT_OPTIONS,
 	TRANSLATE,
+	FORM_IMAGE_MAP_CACHE,
 	FORM_MEDIA_CACHE,
 	FORM_OPTIONS,
 	IS_FORM_EDIT_MODE,
@@ -237,6 +238,7 @@ provide(
 );
 const mediaCache = new Map<JRResourceURLString, ObjectURL>();
 provide(FORM_MEDIA_CACHE, mediaCache);
+provide(FORM_IMAGE_MAP_CACHE, new Map());
 
 const state = initializeFormState();
 const runtimeError = ref<FormInitializationError | null>(null);

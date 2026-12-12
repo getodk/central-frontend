@@ -5,17 +5,25 @@ import { containerId } from '@getodk/web-forms/lib/format/ids.ts';
 const isDatepickerInput = (el: HTMLElement | null) => !!el?.matches('.p-datepicker-input');
 const hasErrorHighlight = (el: HTMLElement | null) => el?.closest('.highlight') != null;
 
+const FOCUSABLE = ':is(button, input, textarea, [tabindex]:not([tabindex="-1"])):not(:disabled)';
+
+// The regions of an image map are in a shadow root, which `querySelector` doesn't search.
+const findImageMapRegion = (question: HTMLElement | null): HTMLElement | null => {
+  const imageMap = question?.querySelector('.image-map-svg')?.shadowRoot;
+  return imageMap?.querySelector<HTMLElement>(FOCUSABLE) ?? null;
+};
+
 const findControl = (
   node: HTMLElement | null,
   container: HTMLElement | null
 ): HTMLElement | null => {
-  const FOCUSABLE = ':is(button, input, textarea, [tabindex]:not([tabindex="-1"])):not(:disabled)';
   if (node?.matches(FOCUSABLE)) {
     return node;
   }
 
   // Some controls (radios, upload) don't carry the question id on their focusable element, so search for it.
-  return (container ?? node)?.querySelector<HTMLElement>(FOCUSABLE) ?? null;
+  const question = container ?? node;
+  return question?.querySelector<HTMLElement>(FOCUSABLE) ?? findImageMapRegion(question);
 };
 
 // Exported for tests
