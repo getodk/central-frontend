@@ -39,6 +39,10 @@ const test = testBase.extend({
       await use();
 
       await context.unroute(routeMatcher);
+
+      // There's no need to fail a test here, as CSP violations will
+      // also be caught by the `browserConsoleToTestStdout` fixture as
+      // unexpected log output.
     },
     { auto:true },
   ],
