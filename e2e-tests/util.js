@@ -1,4 +1,8 @@
+import { basename } from 'node:path';
+
 import { expect, test as testBase } from '@playwright/test';
+
+import BackendClient from './backend-client';
 
 const appUrl = process.env.ODK_URL;
 const user = process.env.ODK_USER;
@@ -19,33 +23,17 @@ const login = async (page) => {
 };
 
 const test = testBase.extend({
-  // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
+  // See: https://playwright.dev/docs/test-fixtures
 
-  // Prevent CSP reports from being forwarded to nginx, and therefore upstream to sentry.io.
-  sentryCspInterceptor: [
-    async ({ browserName, context }, use) => {
-      const routeMatcher = '**/central-test.localhost/csp-report';
+  projectId: [ undefined, { option: true } ],
 
-      await context.route(routeMatcher, (route, request) => {
-        const details = {
-          url:     request.url(),
-          headers: request.headers(),
-          body:    request.postData(),
-        };
-        console.log(`[${browserName}|csp-report]`, JSON.stringify(details));
-        return route.fulfill({ status: 204 });
-      });
+  backendClient: async ({ playwright, projectId }, use, testInfo) => {
+    const client = new BackendClient(playwright, basename(testInfo.file, '.spec.js'), projectId);
 
-      await use();
+    await use(client);
 
-      await context.unroute(routeMatcher);
-
-      // There's no need to fail a test here, as CSP violations will
-      // also be caught by the `browserConsoleToTestStdout` fixture as
-      // unexpected log output.
-    },
-    { auto:true },
-  ],
+    await client.dispose();
+  },
 
   allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   browserConsoleToTestStdout: [
@@ -106,6 +94,32 @@ const test = testBase.extend({
         fatals,
         `Unexpected fatal error(s) logged: ${fatals.map((logged, idx) => `\n    ${idx}. ${logged}`).join('')}`,
       ).toHaveLength(0);
+    },
+    { auto:true },
+  ],
+
+  // Prevent CSP reports from being forwarded to nginx, and therefore upstream to sentry.io.
+  sentryCspInterceptor: [
+    async ({ browserName, context }, use) => {
+      const routeMatcher = '**/central-test.localhost/csp-report';
+
+      await context.route(routeMatcher, (route, request) => {
+        const details = {
+          url:     request.url(),
+          headers: request.headers(),
+          body:    request.postData(),
+        };
+        console.log(`[${browserName}|csp-report]`, JSON.stringify(details));
+        return route.fulfill({ status: 204 });
+      });
+
+      await use();
+
+      await context.unroute(routeMatcher);
+
+      // There's no need to fail a test here, as CSP violations will
+      // also be caught by the `browserConsoleToTestStdout` fixture as
+      // unexpected log output.
     },
     { auto:true },
   ],
