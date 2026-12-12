@@ -85,10 +85,6 @@ const filteredPublicLinks = computed(() => {
 <style lang="scss">
 @import '../../assets/scss/mixins';
 
-#public-link-filter-bar {
-  margin-left: 10px;
-}
-
 #public-link-table {
   .table-freeze-scrolling {
     th, td {

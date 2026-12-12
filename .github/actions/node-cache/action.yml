@@ -18,19 +18,7 @@ runs:
         exit 1
       fi
 
-  # Resolves the Node version (from the volta pin in package.json) used in the install cache key
-  - uses: actions/setup-node@v6
-    id: setup-node
-    with:
-      node-version-file: package.json
-
-  - name: Set npm version
-    shell: bash
-    run: |
-      NPM_VERSION=$(node -p "require('./package.json').volta.npm")
-      if [ "$(npm --version)" != "$NPM_VERSION" ]; then
-        npm install -g "npm@$NPM_VERSION"
-      fi
+  - uses: $/.github/actions/setup-node
 
   # Computing the key in one place keeps the save and restore steps below in sync
   - id: keys

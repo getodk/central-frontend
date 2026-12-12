@@ -34,7 +34,6 @@ label {
 	font-weight: var(--odk-font-weight-semibold);
 	font-size: var(--odk-question-font-size);
 	line-height: 1.5rem;
-	word-wrap: break-word;
 	display: inline-block;
 	width: 100%;
 

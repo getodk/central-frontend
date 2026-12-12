@@ -127,6 +127,9 @@ export default {
     display: inline-block;
     vertical-align: middle;
   }
+  .access-link .btn {
+    padding: 2px 10px;
+  }
 
 }
 </style>

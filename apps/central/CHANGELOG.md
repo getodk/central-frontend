@@ -1,5 +1,15 @@
 # @getodk/central-frontend
 
+## 2026.4.1
+
+### Patch Changes
+
+- f393799: Fixes: click action performed on wrong row if there is a mismatch between DOM rows and in memory data rows, happens if a row is transitioning out (getodk/central#2364)
+- e68db9e: Fixes: question mark icon on form access page (getodk/central#2394)
+- 59f613f: Don't open details page for draft Submissions (getodk/central#2402)
+- 785f62c: Make border on changed values more visible for entity updates
+- 9af25fc: Fixed the alignment on public link table and filter (getodk/central#2396)
+
 ## 2026.4.0
 
 ### Minor Changes

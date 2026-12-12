@@ -33,20 +33,29 @@ const mountComponent = (props = undefined) => {
 };
 
 describe('SubmissionMetadataRow', () => {
-  it('shows the row number', () => {
-    testData.extendedForms.createPast(1, { submissions: 1000 });
-    testData.extendedSubmissions.createPast(1);
-    const td = mountComponent({ rowNumber: 1000 }).get('.row-number');
-    td.text().should.equal('1000');
-  });
+  describe('row number', () => {
+    it('shows the row number', () => {
+      testData.extendedForms.createPast(1, { submissions: 1000 });
+      testData.extendedSubmissions.createPast(1);
+      const td = mountComponent({ rowNumber: 1000 }).get('.row-number');
+      td.text().should.equal('1000');
+    });
 
-  it('renders a link to submission details on the row number', () => {
-    mockLogin();
-    testData.extendedForms.createPast(1, { xmlFormId: 'a b', submissions: 1 });
-    testData.extendedSubmissions.createPast(1, { instanceId: 'c d' });
-    const link = mountComponent().getComponent('.row-number a');
-    link.attributes('target').should.equal('_blank');
-    link.props().to.should.equal('/projects/1/forms/a%20b/submissions/c%20d');
+    it('renders a link to submission details', () => {
+      mockLogin();
+      testData.extendedForms.createPast(1, { xmlFormId: 'a b', submissions: 1 });
+      testData.extendedSubmissions.createPast(1, { instanceId: 'c d' });
+      const link = mountComponent().getComponent('.row-number a');
+      link.attributes('target').should.equal('_blank');
+      link.props().to.should.equal('/projects/1/forms/a%20b/submissions/c%20d');
+    });
+
+    it('does not render a link for a draft submission', () => {
+      testData.extendedForms.createPast(1, { draft: true, submissions: 1 });
+      testData.extendedSubmissions.createPast(1);
+      const row = mountComponent({ draft: true });
+      row.findComponent('.row-number a').exists().should.be.false;
+    });
   });
 
   describe('submitter name', () => {
