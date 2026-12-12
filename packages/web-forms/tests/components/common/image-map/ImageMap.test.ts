@@ -8,43 +8,43 @@ import { globalMountOptions } from '../../../helpers.ts';
 
 describe('Select with the image-map appearance', () => {
   const SVG = `
-	<svg xmlns="http://www.w3.org/2000/svg">
-		<style>.outline { fill: none; }</style>
-		<rect id="rect" fill="#ff0000" />
-		<g id="circle">
-			<circle />
-			<circle id="outline" class="outline" />
-			<text id="caption">Circle</text>
-		</g>
-		<rect id="not-a-choice" />
-	</svg>
+    <svg xmlns="http://www.w3.org/2000/svg">
+      <style>.outline { fill: none; }</style>
+      <rect id="rect" fill="#ff0000" />
+      <g id="circle">
+        <circle />
+        <circle id="outline" class="outline" />
+        <text id="caption">Circle</text>
+      </g>
+      <rect id="not-a-choice" />
+    </svg>
 `;
 
   const CHOICES = `
-	<item><label>Rectangle</label><value>rect</value></item>
-	<item><label>Circle</label><value>circle</value></item>
+    <item><label>Rectangle</label><value>rect</value></item>
+    <item><label>Circle</label><value>circle</value></item>
 `;
 
   const FORM = `
-	<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
-		<h:head>
-			<h:title>Image map</h:title>
-			<model>
-				<itext>
-					<translation lang="default">
-						<text id="shape"><value form="image">jr://images/shapes.svg</value></text>
-					</translation>
-				</itext>
-				<instance>
-					<data id="image-map"><one /><many /><meta><instanceID /></meta></data>
-				</instance>
-			</model>
-		</h:head>
-		<h:body>
-			<select1 ref="/data/one" appearance="image-map"><label ref="jr:itext('shape')" />${CHOICES}</select1>
-			<select ref="/data/many" appearance="image-map"><label ref="jr:itext('shape')" />${CHOICES}</select>
-		</h:body>
-	</h:html>`;
+    <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa">
+      <h:head>
+        <h:title>Image map</h:title>
+        <model>
+          <itext>
+            <translation lang="default">
+              <text id="shape"><value form="image">jr://images/shapes.svg</value></text>
+            </translation>
+          </itext>
+          <instance>
+            <data id="image-map"><one /><many /><meta><instanceID /></meta></data>
+          </instance>
+        </model>
+      </h:head>
+      <h:body>
+        <select1 ref="/data/one" appearance="image-map"><label ref="jr:itext('shape')" />${CHOICES}</select1>
+        <select ref="/data/many" appearance="image-map"><label ref="jr:itext('shape')" />${CHOICES}</select>
+      </h:body>
+    </h:html>`;
 
   const SELECTED_COLOR = 'rgb(0, 0, 255)';
 
