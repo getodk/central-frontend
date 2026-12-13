@@ -103,9 +103,9 @@ packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/select-o
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/select-one-with-packed-columns-chromium.png:7492692014ec3e0f1282e3316525633dfa79fa21be8b3124f73fc73a318b2eb3
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/select-one-with-packed-columns-firefox.png:24347cccf75cd9ed81acde227a79591757b679279045b16a5cd6fb81278bc7be
 packages/web-forms/e2e/test-cases/visual/image-labels.test.ts-snapshots/select-one-with-packed-columns-webkit.png:b62223a63b495ecdadee46803f2960ffc3c9a3648801e2661b13eaf67f2c8f40
-packages/web-forms/e2e/test-cases/visual/markdown.test.ts-snapshots/full-page-chromium.png:6223b4b8974cff5c43def2602e6ea296d9622cc6bbc3b0e523367520620d8cee
-packages/web-forms/e2e/test-cases/visual/markdown.test.ts-snapshots/full-page-firefox.png:1c32148ac7052beee15cde07b35ef8dde67bc36a6800196ac1aa77bd1c8995fe
-packages/web-forms/e2e/test-cases/visual/markdown.test.ts-snapshots/full-page-webkit.png:14dd24516184334b63c926b94f96eb8ea55a56755cadb4887d801fa516987207
+packages/web-forms/e2e/test-cases/visual/markdown.test.ts-snapshots/full-page-chromium.png:1d47871e923acadbeb75d360126cad20c5ecb5bc34fb2474a41e2e2f12bc33fb
+packages/web-forms/e2e/test-cases/visual/markdown.test.ts-snapshots/full-page-firefox.png:c30f2df0eb54ff5da3958b7e61be309043158d155ae6dfad7735f900cc856cb2
+packages/web-forms/e2e/test-cases/visual/markdown.test.ts-snapshots/full-page-webkit.png:34e724b12133f8629eb5a4c0fe8ad8378aa4dc158c2762c6adbf40b9bbf7e531
 packages/web-forms/e2e/test-cases/visual/range.test.ts-snapshots/range-horizontal-labels-chromium.png:b2a99062bab4beb64810e1d1f689f0b60c4cd22f7c99670e33835b874b9a46c7
 packages/web-forms/e2e/test-cases/visual/range.test.ts-snapshots/range-horizontal-labels-firefox.png:56de290e14edbe674050822ad49a715cc3ad505a73430303154795df61ffed4f
 packages/web-forms/e2e/test-cases/visual/range.test.ts-snapshots/range-horizontal-labels-webkit.png:4468f450d3381a127e3ef81368f836faa2a0e11cfeb1fe3118176e3cf44959d9
