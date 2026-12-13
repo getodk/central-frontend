@@ -21,6 +21,8 @@ const DOM_PURIFY_SETTINGS = {
   ALLOWED_ATTR: ['style'],
 };
 
+const ALLOWED_STYLE_PROPERTIES = ['color', 'font-family', 'text-align'];
+
 const IMAGE_MAP_SVG_SETTINGS: Config & { RETURN_DOM_FRAGMENT: true } = {
   USE_PROFILES: { svg: true, svgFilters: true },
   ADD_TAGS: ['use'],
@@ -34,18 +36,40 @@ const IMAGE_MAP_SVG_SETTINGS: Config & { RETURN_DOM_FRAGMENT: true } = {
 
 const EXTERNAL_ADDRESS = /(?:https?:|(?<=["'(]))\/\/(?!www\.w3\.org\/)/gi;
 
-export const url = (input: string): string | undefined => {
+export const url = (inputUrl: string): string | undefined => {
   // validate that the URL isn't a javascript prompt
   DOMPurify.removeAllHooks();
   DOMPurify.setConfig({ ALLOWED_TAGS: ['a'], ALLOWED_ATTR: ['href'] });
-  if (DOMPurify.isValidAttribute('a', 'href', input)) {
-    return input;
+  if (DOMPurify.isValidAttribute('a', 'href', inputUrl)) {
+    return inputUrl;
+  }
+};
+
+const sanitizeStyle = (node: Element) => {
+  if (!(node instanceof HTMLElement) || !node.hasAttribute('style')) {
+    return;
+  }
+
+  const allowedStyles: Record<string, string> = {};
+
+  for (const prop of ALLOWED_STYLE_PROPERTIES) {
+    const value = node.style.getPropertyValue(prop);
+    if (value && typeof value === 'string') {
+      allowedStyles[prop] = value;
+    }
+  }
+
+  node.removeAttribute('style');
+
+  for (const [prop, value] of Object.entries(allowedStyles)) {
+    node.style.setProperty(prop, value);
   }
 };
 
 export const html = (unsafeHtml: string): string => {
   DOMPurify.removeAllHooks();
   DOMPurify.setConfig(DOM_PURIFY_SETTINGS);
+  DOMPurify.addHook('afterSanitizeAttributes', (node) => sanitizeStyle(node));
   return DOMPurify.sanitize(unsafeHtml);
 };
 
