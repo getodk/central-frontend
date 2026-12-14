@@ -2,6 +2,7 @@
 **/dist
 **/dist-demo
 /playwright-report/
+/test-results/
 
 # Exclude Vue. Formatting is handled by ESLint.
 **/*.vue
