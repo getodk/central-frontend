@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 330">
+  <rect width="200" height="330" fill="#f4f4f4"/>
+  <circle id="head" cx="100" cy="35" r="25" fill="#f5cba7" stroke="#333"/>
+  <rect id="neck" x="90" y="62" width="20" height="16" fill="#f5cba7" stroke="#333"/>
+  <rect id="lungs" x="70" y="80" width="60" height="90" fill="#aed6f1" stroke="#333"/>
+  <rect id="left_proximal_arm" x="40" y="80" width="26" height="50" fill="#a9dfbf" stroke="#333"/>
+  <rect id="left_distal_arm" x="40" y="134" width="26" height="50" fill="#d5f5e3" stroke="#333"/>
+  <rect id="right_proximal_arm" x="134" y="80" width="26" height="50" fill="#a9dfbf" stroke="#333"/>
+  <rect id="right_distal_arm" x="134" y="134" width="26" height="50" fill="#d5f5e3" stroke="#333"/>
+  <rect id="left_proximal_leg" x="70" y="174" width="27" height="70" fill="#f9e79f" stroke="#333"/>
+  <rect id="left_distal_leg" x="70" y="248" width="27" height="70" fill="#fcf3cf" stroke="#333"/>
+  <rect id="right_proximal_leg" x="103" y="174" width="27" height="70" fill="#f9e79f" stroke="#333"/>
+  <rect id="right_distal_leg" x="103" y="248" width="27" height="70" fill="#fcf3cf" stroke="#333"/>
+</svg>

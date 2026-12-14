@@ -46,6 +46,30 @@ test.describe('All Question Types (Visual)', () => {
     });
   });
 
+  test.describe('Select one with image-map appearance', () => {
+    test.beforeAll(async () => {
+      await formPage.waitForNetworkIdle();
+      await formPage.text.expectHint(
+        'select_one with type image-map appearance and image body.svg'
+      );
+    });
+
+    test('highlights the region and shows its label when a region is clicked', async () => {
+      const select = formPage.page.locator('.question-container', {
+        hasText: 'Image select one',
+      });
+      await formPage.waitForQuestionsLoaded();
+      await select.locator('#head').click();
+      await expectScreenshot({
+        page: formPage.page,
+        locator: select,
+        screenshotName: 'image-map-selected-region.png',
+        width: 834,
+        height: 570,
+      });
+    });
+  });
+
   test.describe('Select one from map', () => {
     let mapComponent: Locator;
 

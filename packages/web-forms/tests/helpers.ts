@@ -50,6 +50,7 @@ import citiesGeoJson from './fixtures/attachments/cities.geojson?url';
 
 import angry from './fixtures/attachments/angry.jpg?url';
 import apple from './fixtures/attachments/apple.jpg?url';
+import body from './fixtures/attachments/body.svg?url';
 import excited from './fixtures/attachments/excited.svg?url';
 import fastFood from './fixtures/attachments/fast-food.svg?url';
 import happy from './fixtures/attachments/happy.svg?url';
@@ -100,6 +101,7 @@ const attachments: Record<string, string> = {
   'jr://file/cities.geojson': citiesGeoJson,
   'jr://images/angry.jpg': angry,
   'jr://images/apple.jpg': apple,
+  'jr://images/body.svg': body,
   'jr://images/excited.svg': excited,
   'jr://images/fast-food.svg': fastFood,
   'jr://images/happy.svg': happy,
