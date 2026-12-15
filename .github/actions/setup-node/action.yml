@@ -1,0 +1,31 @@
+name: setup-node
+description: Set up NodeJS and npm
+inputs:
+  cache-dependency-path:
+    default: ''
+    required: false
+  node-version-file:
+    default: package.json
+    required: false
+  registry-url:
+    default: ''
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+  - uses: actions/setup-node@v6
+    with:
+      cache: 'npm'
+      cache-dependency-path: ${{ inputs.cache-dependency-path }}
+      node-version-file: ${{ inputs.node-version-file }}
+      registry-url: ${{ inputs.registry-url }}
+  - name: Set npm version
+    shell: bash
+    env:
+      NODE_VERSION_FILE: ${{ inputs.node-version-file }}
+    run: |
+      NPM_VERSION="$(node -p 'require(`./${process.env.NODE_VERSION_FILE}`).volta.npm')"
+      if [ "$(npm --version)" != "$NPM_VERSION" ]; then
+        npm install -g "npm@$NPM_VERSION"
+      fi

@@ -80,11 +80,11 @@ defineExpose({ textarea });
   }
   .new-value {
     padding-top: $vpadding;
-    padding-right: 0px;
+    padding-right: 5px;
   }
 
     .value-changed {
-      box-shadow: 0 0 0 3px $blue-50;
+      box-shadow: 0 0 0 4px $blue-100;
     }
 
   .label-cell { @include text-overflow-ellipsis; }

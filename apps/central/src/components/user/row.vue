@@ -52,14 +52,14 @@ except according to the terms contained in the LICENSE file.
             <a class="reset-password" href="#"
               v-tooltip.aria-describedby="disabled ? $t('cannotResetPassword') : null"
               @click.prevent="$emit('reset-password', user)">
-              {{ $t('action.resetPassword') }}&hellip;
+              {{ $t('action.resetPassword') }}
             </a>
           </li>
           <li :class="{ disabled }">
             <a class="retire-user" href="#"
               v-tooltip.aria-describedby="disabled ? $t('cannotRetire') : null"
               @click.prevent="$emit('retire', user)">
-              {{ $t('action.retire') }}&hellip;
+              {{ $t('action.retire') }}
             </a>
           </li>
         </template>

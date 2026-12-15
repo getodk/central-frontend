@@ -201,6 +201,6 @@ export default class BackendClient {
   };
 
   async dispose() {
-    await this.#request.dispose();
+    await this.#request?.dispose();
   }
 }

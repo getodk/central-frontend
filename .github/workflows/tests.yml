@@ -27,16 +27,7 @@ jobs:
     - run: ./bin/check-scripts.sh
     - run: ./bin/check-for-large-files.sh
     - run: ./bin/check-images.sh
-    - uses: actions/setup-node@v6
-      with:
-        node-version-file: package.json
-        cache: 'npm'
-    - name: Set npm version
-      run: |
-        NPM_VERSION=$(node -p "require('./package.json').volta.npm")
-        if [ "$(npm --version)" != "$NPM_VERSION" ]; then
-          npm install -g "npm@$NPM_VERSION"
-        fi
+    - uses: $/.github/actions/setup-node
     - run: npm ci --no-audit
     - run: npm run build
     - run: npm run lint
@@ -127,18 +118,10 @@ jobs:
     - name: Start services
       working-directory: central
       run: touch ./files/allow-postgres14-upgrade && docker compose build --build-arg FRONTEND_BUILD_MODE=source && docker compose up -d
-    - name: Set node version
-      uses: actions/setup-node@v6
+    - uses: $/.github/actions/setup-node
       with:
-        node-version-file: central/client/package.json
-        cache: 'npm'
-        cache-dependency-path: 'central/client/package-lock.json'
-    - name: Set npm version
-      run: |
-        NPM_VERSION=$(node -p "require('./central/client/package.json').volta.npm")
-        if [ "$(npm --version)" != "$NPM_VERSION" ]; then
-          npm install -g "npm@$NPM_VERSION"
-        fi
+        node-version-file:     central/client/package.json
+        cache-dependency-path: central/client/package-lock.json
     - name: Run tests
       working-directory: central
       run: client/e2e-tests/run-tests.sh --domain=central-test.localhost --port=80

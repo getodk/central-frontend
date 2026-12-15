@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import BackendClient, { FORM_TEMPLATES } from '../backend-client';
+import { FORM_TEMPLATES } from '../backend-client';
 import { login, test, submitLogin } from '../util';
 
 const appUrl = process.env.ODK_URL;
@@ -10,20 +10,12 @@ let draftForm;
 let firstSubmission;
 let publicLink;
 
-let backendClient;
-
-test.beforeAll(async ({ playwright }, testInfo) => {
-  backendClient = new BackendClient(playwright, `${testInfo.project.name}_wf`);
-  await backendClient.alwaysHideModal();
+test.beforeAll(async ({ backendClient }) => {
   const resources = await backendClient.createFormAndChildren();
   publishedForm = resources.form;
   draftForm = resources.formDraft;
   firstSubmission = resources.submission;
   publicLink = resources.publicLink;
-});
-
-test.afterAll(async () => {
-  await backendClient.dispose();
 });
 
 test.describe('ODK Web Forms', () => {
@@ -106,7 +98,7 @@ test.describe('ODK Web Forms', () => {
     await expect(page.getByRole('heading', { name: 'Submitted' })).toBeVisible();
   });
 
-  test('restrict multiple submission for single submission public link', async ({ page }) => {
+  test('restrict multiple submission for single submission public link', async ({ backendClient, page }) => {
     const singleSubPublicLink = await backendClient.createPublicLink(publishedForm.xmlFormId, true);
     await page.goto(`${appUrl}/-/single/${publishedForm.enketoOnceId}?st=${singleSubPublicLink.token}`);
     await expect(page.getByRole('heading', { name: publishedForm.name })).toBeVisible();
@@ -117,7 +109,7 @@ test.describe('ODK Web Forms', () => {
     await expect(page.getByRole('heading', { name: 'Thank you for participating' })).toBeVisible();
   });
 
-  test('binds last-saved instance for multiple submissions', async ({ page }) => {
+  test('binds last-saved instance for multiple submissions', async ({ backendClient, page }) => {
     const form = await backendClient.createForm(FORM_TEMPLATES.lastsaved);
     await login(page);
     await page.goto(`${appUrl}/projects/${projectId}/forms/${form.xmlFormId}/submissions/new`);

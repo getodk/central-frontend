@@ -1,27 +1,20 @@
 import { expect } from '@playwright/test';
-import BackendClient from '../backend-client';
 import { login, test } from '../util';
 
 const appUrl = process.env.ODK_URL;
 const projectId = process.env.PROJECT_ID;
 
-let backendClient;
 let publishedForm;
 let draftForm;
 let firstSubmission;
 let publicLink;
 
-test.beforeAll(async ({ playwright }, testInfo) => {
-  backendClient = new BackendClient(playwright, `${testInfo.project.name}_enketo`);
+test.beforeAll(async ({ backendClient }) => {
   const resources = await backendClient.createFormAndChildren(true);
   publishedForm = resources.form;
   draftForm = resources.formDraft;
   firstSubmission = resources.submission;
   publicLink = resources.publicLink;
-});
-
-test.afterAll(async () => {
-  await backendClient.dispose();
 });
 
 test.describe('Enketo', () => {
@@ -182,7 +175,7 @@ test.describe('Enketo', () => {
     });
   });
 
-  test('restrict multiple submission for single submission public link', async ({ page }) => {
+  test('restrict multiple submission for single submission public link', async ({ backendClient, page }) => {
     const singleSubPublicLink = await backendClient.createPublicLink(publishedForm.xmlFormId, true);
 
     await page.goto(`${appUrl}/-/single/${publishedForm.enketoOnceId}?st=${singleSubPublicLink.token}`);

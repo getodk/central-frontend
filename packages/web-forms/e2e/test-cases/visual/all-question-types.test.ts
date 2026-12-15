@@ -2,6 +2,7 @@ import { Locator, test } from '@playwright/test';
 import { BrowserContext } from 'playwright-core';
 import { FillFormPage } from '../../page-objects/pages/FillFormPage.ts';
 import { stubGoogleMaps, stubMapTiles, stubPlaceSearchFailure } from '../../map-tiles.ts';
+import { expectScreenshot } from '../../screenshot.js';
 
 test.describe('All Question Types (Visual)', () => {
   let formPage: FillFormPage;
@@ -28,6 +29,21 @@ test.describe('All Question Types (Visual)', () => {
 
   test.afterAll(async () => {
     await context?.close();
+  });
+
+  test.describe('text with url appearance', () => {
+    test('shows launch button', async () => {
+      const url = formPage.page.locator('.question-container', {
+        hasText: 'URL',
+      });
+      await expectScreenshot({
+        page: formPage.page,
+        locator: url,
+        screenshotName: 'url-appearance.png',
+        width: 834,
+        height: 167,
+      });
+    });
   });
 
   test.describe('Select one from map', () => {

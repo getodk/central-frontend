@@ -1,21 +1,13 @@
 import { expect } from '@playwright/test';
-import BackendClient from '../backend-client';
 import { login, test } from '../util';
 
 const appUrl = process.env.ODK_URL;
 const projectId = process.env.PROJECT_ID;
 
 let simpleForm;
-let backendClient;
 
-test.beforeAll(async ({ playwright }, testInfo) => {
-  backendClient = new BackendClient(playwright, `${testInfo.project.name}_wf`, projectId);
-  await backendClient.alwaysHideModal();
+test.beforeAll(async ({ backendClient }) => {
   simpleForm = await backendClient.createForm();
-});
-
-test.afterAll(async () => {
-  await backendClient.dispose();
 });
 
 test.describe('autosave', () => {
