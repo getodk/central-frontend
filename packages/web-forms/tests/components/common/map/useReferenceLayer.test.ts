@@ -47,7 +47,8 @@ describe('useReferenceLayer', () => {
 
   it('disposes the layer and removes it from the map on teardown', () => {
     const baseLayer = new TileLayer();
-    const mapInstance = new OlMap({ layers: [baseLayer] });
+    const answerLayer = new VectorLayer();
+    const mapInstance = new OlMap({ layers: [baseLayer, answerLayer] });
     const referenceLayer = useReferenceLayer(mapInstance);
     const layer = getReferenceLayer(mapInstance);
     const dispose = vi.spyOn(layer, 'dispose');
@@ -55,6 +56,6 @@ describe('useReferenceLayer', () => {
     referenceLayer.teardown();
 
     expect(dispose).toHaveBeenCalledOnce();
-    expect(mapInstance.getLayers().getArray()).toEqual([baseLayer]);
+    expect(mapInstance.getLayers().getArray()).toEqual([baseLayer, answerLayer]);
   });
 });
