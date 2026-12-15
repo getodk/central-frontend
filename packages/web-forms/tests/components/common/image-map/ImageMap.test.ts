@@ -36,19 +36,20 @@ describe('Select with the image-map appearance', () => {
             </translation>
           </itext>
           <instance>
-            <data id="image-map"><one /><many /><meta><instanceID /></meta></data>
+            <data id="image-map"><one /><many /><minimal /><meta><instanceID /></meta></data>
           </instance>
         </model>
       </h:head>
       <h:body>
         <select1 ref="/data/one" appearance="image-map"><label ref="jr:itext('shape')" />${CHOICES}</select1>
         <select ref="/data/many" appearance="image-map"><label ref="jr:itext('shape')" />${CHOICES}</select>
+        <select1 ref="/data/minimal" appearance="image-map minimal"><label ref="jr:itext('shape')" />${CHOICES}</select1>
       </h:body>
     </h:html>`;
 
   const SELECTED_COLOR = 'rgb(0, 0, 255)';
 
-  const mountQuestion = async (reference: '/data/many' | '/data/one', imageStatus = 200) => {
+  const mountQuestion = async (reference: string, imageStatus = 200) => {
     const instance = await createInstance(FORM, { instance: { stateFactory: reactive } });
     const question = instance.root.currentState.children.find((child) => {
       return child.currentState.reference === reference;
@@ -70,6 +71,11 @@ describe('Select with the image-map appearance', () => {
       expect(component.find('.image-map-loading').exists()).toBe(false);
     });
 
+    return { component, question };
+  };
+
+  const mountImageMap = async (reference: '/data/many' | '/data/one', imageStatus = 200) => {
+    const { component, question } = await mountQuestion(reference, imageStatus);
     return { component, question, image: component.find('.image-map-svg').element.shadowRoot! };
   };
 
@@ -83,7 +89,7 @@ describe('Select with the image-map appearance', () => {
   };
 
   it('replaces the choice list and the label image when the image is loaded', async () => {
-    const { component, image } = await mountQuestion('/data/one');
+    const { component, image } = await mountImageMap('/data/one');
 
     expect(image.querySelector('svg')).not.toBeNull();
     expect(component.find('input').exists()).toBe(false);
@@ -91,14 +97,21 @@ describe('Select with the image-map appearance', () => {
   });
 
   it('shows an error and the regular list when the image cannot be used', async () => {
-    const { component } = await mountQuestion('/data/one', 404);
+    const { component } = await mountImageMap('/data/one', 404);
 
     expect(component.findAll('input').length).toBe(2);
     expect(component.findAll('.media-block.broken-file').length).toBe(1);
   });
 
+  it('shows the label image and no image map when the appearance is also minimal', async () => {
+    const { component } = await mountQuestion('/data/minimal');
+
+    expect(component.find('.image-map').exists()).toBe(false);
+    expect(component.find('.media-block').exists()).toBe(true);
+  });
+
   it('selects one region at a time when the question is a select one', async () => {
-    const { question, image } = await mountQuestion('/data/one');
+    const { question, image } = await mountImageMap('/data/one');
 
     click(image, '#rect');
     click(image, '#circle circle');
@@ -108,7 +121,7 @@ describe('Select with the image-map appearance', () => {
   });
 
   it('toggles regions when the question is a select multiple', async () => {
-    const { question, image } = await mountQuestion('/data/many');
+    const { question, image } = await mountImageMap('/data/many');
 
     click(image, '#rect');
     click(image, '#circle');
@@ -118,7 +131,7 @@ describe('Select with the image-map appearance', () => {
   });
 
   it('selects the region once when Enter is held down', async () => {
-    const { question, image } = await mountQuestion('/data/many');
+    const { question, image } = await mountImageMap('/data/many');
     const keys = { key: 'Enter', bubbles: true, composed: true };
     const region = image.querySelector('#rect')!;
 
@@ -130,7 +143,7 @@ describe('Select with the image-map appearance', () => {
 
   it('fills the selected region, except its text and outlines, when a region is selected', async () => {
     document.documentElement.style.setProperty('--odk-primary-background-color', SELECTED_COLOR);
-    const { image } = await mountQuestion('/data/one');
+    const { image } = await mountImageMap('/data/one');
 
     click(image, '#rect');
     await nextTick();

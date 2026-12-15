@@ -18,6 +18,14 @@ const props = defineProps<SelectNControlProps>();
 const isSelectWithImages = computed(() => props.question.currentState.isSelectWithImages);
 const hasColumnsAppearance = ref(false);
 const hasFieldListRelatedAppearance = ref(false);
+const isImageMap = computed(() => {
+	const { appearances } = props.question;
+	if (appearances.autocomplete || appearances.minimal) {
+		return false;
+	}
+
+	return appearances['image-map'] && !hasFieldListRelatedAppearance.value;
+});
 
 watchEffect(() => {
 	const appearances = [...props.question.appearances];
@@ -43,7 +51,7 @@ const toggleValue = (toggled: string) => {
 </script>
 
 <template>
-	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.appearances['image-map']" />
+	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="isImageMap" />
 
 	<MultiselectDropdown
 		v-if="question.appearances.autocomplete || question.appearances.minimal"
@@ -59,7 +67,7 @@ const toggleValue = (toggled: string) => {
 		</template>
 	</FieldListTable>
 
-	<ImageMap v-else-if="question.appearances['image-map']" :question="question" @change="toggleValue">
+	<ImageMap v-else-if="isImageMap" :question="question" @change="toggleValue">
 		<div class="default-appearance">
 			<CheckboxWidget :question="question" />
 		</div>

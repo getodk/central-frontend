@@ -21,6 +21,14 @@ const props = defineProps<Select1ControlProps>();
 const isSelectWithImages = computed(() => props.question.currentState.isSelectWithImages);
 const hasColumnsAppearance = ref(false);
 const hasFieldListRelatedAppearance = ref(false);
+const isImageMap = computed(() => {
+	const { appearances } = props.question;
+	if (appearances.autocomplete || appearances.minimal || appearances.likert || appearances.map) {
+		return false;
+	}
+
+	return appearances['image-map'] && !hasFieldListRelatedAppearance.value;
+});
 const savedFeatureValue = computed(() => {
 	if (!props.question.appearances.map) {
 		return '';
@@ -65,7 +73,7 @@ watchEffect(() => {
 </script>
 
 <template>
-	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.appearances['image-map']" />
+	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="isImageMap" />
 
 	<SearchableDropdown
 		v-if="question.appearances.autocomplete || question.appearances.minimal"
@@ -102,7 +110,7 @@ watchEffect(() => {
 		</template>
 	</FieldListTable>
 
-	<ImageMap v-else-if="question.appearances['image-map']" :question="question" @change="saveSelection">
+	<ImageMap v-else-if="isImageMap" :question="question" @change="saveSelection">
 		<div class="default-appearance">
 			<RadioButton :question="question" @change="saveSelection" />
 		</div>
