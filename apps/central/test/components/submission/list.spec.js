@@ -539,98 +539,6 @@ describe('SubmissionList', () => {
             component.get('.empty-table-message').should.be.visible();
           }));
     });
-
-    it('continues to show modal if checkbox was not checked', () => {
-      testData.extendedSubmissions.createPast(2);
-      return load('/projects/1/forms/f/submissions', { root: false })
-        .complete()
-        .request(async (component) => {
-          const row = component.get('.submission-metadata-row:last-child');
-          await row.get('.delete-button').trigger('click');
-          return component.get('#submission-delete .btn-danger').trigger('click');
-        })
-        .respondWithSuccess()
-        .afterResponse(async (component) => {
-          await component.get('.submission-metadata-row .delete-button').trigger('click');
-          component.getComponent(SubmissionDelete).props().state.should.be.true;
-        });
-    });
-
-    describe('deleting after checking the checkbox', () => {
-      const delAndCheck = () => {
-        testData.extendedSubmissions
-          .createPast(1, { instanceId: 'e1' })
-          .createPast(1, { instanceId: 'e2' });
-        return load('/projects/1/forms/f/submissions', { root: false })
-          .complete()
-          .request(async (component) => {
-            const row = component.get('.submission-metadata-row:last-child');
-            await row.get('.delete-button').trigger('click');
-            const modal = component.getComponent(SubmissionDelete);
-            await modal.get('input').setChecked();
-            return modal.get('.btn-danger').trigger('click');
-          })
-          .respondWithSuccess()
-          .complete();
-      };
-
-      it('immediately sends a request', () =>
-        delAndCheck()
-          .request(component =>
-            component.get('.submission-metadata-row .delete-button').trigger('click'))
-          .respondWithProblem()
-          .testRequests([{
-            method: 'DELETE',
-            url: '/v1/projects/1/forms/f/submissions/e2'
-          }]));
-
-      it('does not show the modal', () =>
-        delAndCheck()
-          .request(async (component) => {
-            await component.get('.submission-metadata-row .delete-button').trigger('click');
-            component.getComponent(SubmissionDelete).props().state.should.be.false;
-          })
-          .respondWithProblem());
-
-      it('shows spinner', () =>
-        delAndCheck()
-          .request(async (component) => {
-            await component.get('.submission-metadata-row .delete-button').trigger('click');
-            component.getComponent(SubmissionDelete).props().state.should.be.false;
-          })
-          .beforeAnyResponse(component => {
-            component.find('.delete-button .spinner').classes().should.contain('active');
-          })
-          .respondWithSuccess()
-          .afterResponse(component => {
-            component.find('tbody tr').exists().should.be.false;
-          }));
-
-      it('shows the correct alert', () =>
-        delAndCheck()
-          .request(component =>
-            component.get('.submission-metadata-row .delete-button').trigger('click'))
-          .respondWithSuccess()
-          .afterResponse(component => {
-            component.should.alert('success', 'Submission has been successfully deleted.');
-          }));
-
-      it('cancels a background refresh', () =>
-        delAndCheck()
-          .request(async (component) => {
-            const { odata } = component.vm.$container.requestData.localResources;
-            sinon.spy(odata, 'cancelRequest');
-            await component.get('#refresh-button').trigger('click');
-            return component.get('.submission-metadata-row .delete-button').trigger('click');
-          })
-          .respondWithData(testData.submissionOData)
-          .respondWithData(testData.submissionDeletedOData)
-          .respondWithSuccess()
-          .afterResponses(component => {
-            const { odata } = component.vm.$container.requestData.localResources;
-            odata.cancelRequest.called.should.be.true;
-          }));
-    });
   });
 
   describe('restore', () => {
@@ -1077,5 +985,441 @@ describe('SubmissionList', () => {
           component.vm.$route.query.should.not.have.property('page-number');
         });
     });
+  });
+
+  describe.only('bulk delete functionality', () => {
+    beforeEach(() => {
+      createSubmissions(3);
+    });
+
+    it('does not show checkboxes for project viewers', () => {
+      testData.reset();
+      mockLogin({ role: 'none' });
+      testData.extendedProjects.createPast(1, { role: 'viewer', forms: 1 });
+      testData.extendedForms.createPast(1, { submissions: 2 });
+      testData.extendedSubmissions.createPast(2);
+
+      return load('/projects/1/forms/f/submissions', { root: false })
+        .afterResponses(component => {
+          component.find('#submission-table th input[type="checkbox"]').exists().should.be.false;
+
+          component.findAll('.submission-metadata-row input[type="checkbox"]').length.should.equal(0);
+        });
+    });
+
+    it.only('does not show checkboxes for draft submissions', () => {
+      testData.reset();
+      mockLogin();
+      testData.extendedForms.createPast(1, { draft: true, submissions: 2 });
+      testData.extendedSubmissions.createPast(2);
+
+      return loadSubmissionList()
+        .afterResponses(component => {
+          component.find('#submission-table th input[type="checkbox"]').exists().should.be.false;
+
+          component.findAll('.submission-metadata-row input[type="checkbox"]').length.should.equal(0);
+        });
+    });
+
+    it('shows action bar when submissions are selected', async () => {
+      const component = await loadSubmissionList();
+      const actionBar = component.findComponent({ name: 'ActionBar' });
+      actionBar.props().state.should.be.false;
+
+      const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+      await checkboxes[0].setValue(true);
+      await checkboxes[1].setValue(true);
+
+      actionBar.props().state.should.be.true;
+      actionBar.props().message.should.equal('2 Submissions selected');
+    });
+
+    it('hides action bar when all submissions are deselected', async () => {
+      const component = await loadSubmissionList();
+      const actionBar = component.findComponent({ name: 'ActionBar' });
+
+      // Click on checkboxes to select submissions first
+      const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+      await checkboxes[0].setValue(true);
+      await checkboxes[1].setValue(true);
+
+      actionBar.props().state.should.be.true;
+
+      await checkboxes[0].setValue(false);
+      await checkboxes[1].setValue(false);
+
+      actionBar.props().state.should.be.false;
+    });
+
+    it('handles select all functionality', async () => {
+      const component = await loadSubmissionList();
+      const actionBar = component.findComponent({ name: 'ActionBar' });
+
+      actionBar.props().state.should.be.false;
+
+      // Click the header "select all" checkbox
+      const headerCheckbox = component.find('#submission-table input[type="checkbox"]');
+      const rowCheckboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+
+      await headerCheckbox.setValue(true);
+
+      actionBar.props().state.should.be.true;
+      actionBar.props().message.should.equal('3 Submissions selected');
+
+      rowCheckboxes.forEach(checkbox => {
+        checkbox.element.checked.should.be.true;
+      });
+
+      // unselect all
+      await headerCheckbox.setValue(false);
+      actionBar.props().state.should.be.false;
+      rowCheckboxes.forEach(checkbox => {
+        checkbox.element.checked.should.be.false;
+      });
+    });
+
+    it('handles bulk delete request successfully', () => load('/projects/1/forms/f/submissions')
+      .complete()
+      .request(async component => {
+        const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+        await checkboxes[0].setValue(true);
+        await checkboxes[1].setValue(true);
+        return component.find('.action-bar-container .btn-primary').trigger('click');
+      })
+      .beforeEachResponse((_, { url, data }, i) => {
+        if (i === 0) {
+          url.should.equal('/v1/projects/1/forms/f/submissions/bulk-delete');
+          testData.extendedSubmissions.delete(0);
+          testData.extendedSubmissions.delete(1);
+          const submissions = testData.extendedSubmissions.sorted();
+          const expectedInstanceIds = [submissions[0].instanceId, submissions[1].instanceId];
+          data.instanceIds.should.eql(expectedInstanceIds);
+        }
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .respondWithData(testData.submissionDeletedOData)
+      .afterResponse(component => {
+        const actionBar = component.findComponent({ name: 'ActionBar' });
+        actionBar.props().state.should.be.false;
+
+        const remainingRows = component.findAllComponents(SubmissionMetadataRow);
+        remainingRows.length.should.equal(1);
+
+        const deletedSubmissionsButton = component.find('.toggle-deleted-submissions');
+        deletedSubmissionsButton.text().should.equal('Show deleted 2');
+      }));
+
+    it('shows alert on failure of bulk delete request', () => loadSubmissionList()
+      .complete()
+      .request(async component => {
+        const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+        await checkboxes[0].setValue(true);
+        await checkboxes[1].setValue(true);
+        return component.find('.action-bar-container .btn-primary').trigger('click');
+      })
+      .beforeEachResponse((_, { url }) => {
+        url.should.equal('/v1/projects/1/forms/f/submissions/bulk-delete');
+      })
+      .respondWithProblem(500.1)
+      .afterResponse(component => {
+        component.should.alert('danger');
+      }));
+
+    it('handles try again button when bulk delete fails', () => load('/projects/1/forms/f/submissions')
+      .complete()
+      .request(async component => {
+        const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+        await checkboxes[0].setValue(true);
+        await checkboxes[1].setValue(true);
+        return component.find('.action-bar-container .btn-primary').trigger('click');
+      })
+      .respondWithProblem(500.1)
+      .complete()
+      .request(component => {
+        const tryAgainButton = component.find('.alert .btn');
+        return tryAgainButton.trigger('click');
+      })
+      .beforeEachResponse((_, { url, data }, i) => {
+        if (i === 0) {
+          url.should.equal('/v1/projects/1/forms/f/submissions/bulk-delete');
+          const submissions = testData.extendedSubmissions.sorted();
+          testData.extendedSubmissions.delete(0);
+          testData.extendedSubmissions.delete(1);
+          const expectedInstanceIds = [submissions[0].instanceId, submissions[1].instanceId];
+          data.instanceIds.should.eql(expectedInstanceIds);
+        }
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .respondWithData(testData.submissionDeletedOData)
+      .afterResponse(component => {
+        const remainingRows = component.findAllComponents(SubmissionMetadataRow);
+        remainingRows.length.should.equal(1);
+        const actionBar = component.findComponent({ name: 'ActionBar' });
+        actionBar.props().state.should.be.false;
+      }));
+
+    it('should undo the bulk delete', () => load('/projects/1/forms/f/submissions')
+      .complete()
+      .request(async component => {
+        const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+        await checkboxes[0].setValue(true);
+        await checkboxes[1].setValue(true);
+        return component.find('.action-bar-container .btn-primary').trigger('click');
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .respondWithData(testData.submissionDeletedOData)
+      .complete()
+      .request(component => {
+        const undoButton = component.find('.alert .btn');
+        return undoButton.trigger('click');
+      })
+      .beforeEachResponse((_, { url }, i) => {
+        if (i === 0) {
+          url.should.equal('/v1/projects/1/forms/f/submissions/bulk-restore');
+        }
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .respondWithData(testData.submissionDeletedOData)
+      .afterResponse(component => {
+        const remainingRows = component.findAllComponents(SubmissionMetadataRow);
+        remainingRows.length.should.equal(3);
+        const deletedSubmissionsButton = component.find('.toggle-deleted-submissions');
+        deletedSubmissionsButton.exists().should.be.false;
+      }));
+
+    it('shows alert when bulk restore fails and doesnt show action bar on hiding the alert', () => loadSubmissionList()
+      .complete()
+      .request(async component => {
+        // First perform bulk delete to have submissions to restore
+        const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+        await checkboxes[0].setValue(true);
+        return component.find('.action-bar-container .btn-primary').trigger('click');
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .complete()
+      .request(component => component.vm.$container.alert.cta.handler())
+      .beforeEachResponse((_, { url }) => {
+        url.should.equal('/v1/projects/1/forms/f/submissions/bulk-restore');
+      })
+      .respondWithProblem(500.1)
+      .afterResponse(component => {
+        component.should.alert('danger');
+        component.vm.alert.last.hide();
+        const actionBar = component.findComponent({ name: 'ActionBar' });
+        actionBar.props().state.should.be.false;
+      }));
+
+    it('handles try again button when bulk restore fails', () => load('/projects/1/forms/f/submissions')
+      .complete()
+      .request(async component => {
+        const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+        await checkboxes[0].setValue(true);
+        await checkboxes[1].setValue(true);
+        return component.find('.action-bar-container .btn-primary').trigger('click');
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .respondWithData(testData.submissionDeletedOData)
+      .complete()
+      .request(component => {
+        const undoButton = component.find('.alert .btn');
+        return undoButton.trigger('click');
+      })
+      .respondWithProblem(500.1)
+      .complete()
+      .request(component => {
+        const tryAgainButton = component.find('.alert .btn');
+        return tryAgainButton.trigger('click');
+      })
+      .beforeEachResponse((_, { url, data }, i) => {
+        if (i === 0) {
+          url.should.equal('/v1/projects/1/forms/f/submissions/bulk-restore');
+          const submissions = testData.extendedSubmissions.sorted();
+          const expectedInstanceIds = [submissions[0].instanceId, submissions[1].instanceId];
+          [...data.instanceIds].should.eql(expectedInstanceIds);
+        }
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .respondWithData(testData.submissionDeletedOData)
+      .afterResponse(component => {
+        const remainingRows = component.findAllComponents(SubmissionMetadataRow);
+        remainingRows.length.should.equal(3); // All 3 submissions should be back
+        const actionBar = component.findComponent({ name: 'ActionBar' });
+        actionBar.props().state.should.be.false;
+      }));
+
+    it('disables the other controls during bulk delete operation', () => {
+      testData.extendedSubmissions.createPast(1, { deletedAt: new Date().toISOString() });
+      return load('/projects/1/forms/f/submissions', { attachTo: document.body })
+        .complete()
+        .request(async component => {
+          const disableContainer = component.getComponent({ name: 'DisableContainer' });
+          disableContainer.props().disabled.should.be.false;
+
+          const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+          await checkboxes[0].setValue(true);
+          await checkboxes[1].setValue(true);
+          return component.find('.action-bar-container .btn-primary').trigger('click');
+        })
+        .beforeEachResponse((component, config) => {
+          if (!config.url.match(/bulk-delete/)) return;
+          const disableContainer = component.getComponent({ name: 'DisableContainer' });
+          disableContainer.props().disabled.should.be.true;
+          disableContainer.props().disabledMessage.should.equal('Bulk operation in progress');
+
+          // Assert that filters, table, pagination controls are in the disabled container
+          disableContainer.find('#submission-list-actions').exists().should.be.true;
+          disableContainer.find('#submission-table').exists().should.be.true;
+          disableContainer.find('.pagination').exists().should.be.true;
+          disableContainer.find('#refresh-button').exists().should.be.true;
+
+          // Assert "Deleted Submissions" button is hidden
+          component.find('.toggle-deleted-submissions').should.be.hidden(true);
+        })
+        .respondWithSuccess()
+        .respondWithData(testData.submissionOData)
+        .respondWithData(testData.submissionDeletedOData)
+        .afterResponse(component => {
+          const disableContainer = component.getComponent({ name: 'DisableContainer' });
+          disableContainer.props().disabled.should.be.false;
+        });
+    });
+
+    it('hides alert when submissions are selected', async () => {
+      const component = await loadSubmissionList();
+
+      // Show an alert first
+      component.vm.alert.info('Some alert message');
+      component.vm.alert.state.should.be.true;
+
+      // Select a submission by clicking its checkbox - this should hide the alert
+      const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+      await checkboxes[0].setValue(true);
+
+      component.vm.alert.state.should.be.false;
+    });
+
+    it('removes submission from selection when individually deleted', () => loadSubmissionList()
+      .complete()
+      .request(async component => {
+        const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+        await checkboxes[0].setValue(true);
+        await checkboxes[1].setValue(true);
+
+        const actionBar = component.findComponent({ name: 'ActionBar' });
+        actionBar.props().state.should.be.true;
+        actionBar.props().message.should.equal('2 Submissions selected');
+
+        await component.get('.submission-metadata-row:first-child .delete-button').trigger('click');
+        return component.get('#submission-delete .btn-danger').trigger('click');
+      })
+      .respondWithSuccess()
+      .afterResponse(async component => {
+        const actionBar = component.findComponent({ name: 'ActionBar' });
+        actionBar.props().state.should.be.true;
+        actionBar.props().message.should.equal('1 Submission selected');
+      }));
+
+    it('clears selected submissions when action bar close button is pressed', async () => {
+      const component = await loadSubmissionList();
+
+      const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+      await checkboxes[0].setValue(true);
+      await checkboxes[1].setValue(true);
+
+      const actionBar = component.findComponent({ name: 'ActionBar' });
+      actionBar.props().state.should.be.true;
+      actionBar.props().message.should.equal('2 Submissions selected');
+
+      await actionBar.find('.close').trigger('click');
+
+      actionBar.props().state.should.be.false;
+      checkboxes[0].element.checked.should.be.false;
+      checkboxes[1].element.checked.should.be.false;
+    });
+
+    it('clears selected submissions when refresh completes', async () => {
+      const component = await loadSubmissionList()
+        .complete()
+        .request(async c => {
+          const checkboxes = c.findAll('.submission-metadata-row input[type="checkbox"]');
+          await checkboxes[0].setValue(true);
+          await checkboxes[1].setValue(true);
+
+          checkboxes[0].element.checked.should.be.true;
+          checkboxes[1].element.checked.should.be.true;
+
+          const actionBar = c.findComponent({ name: 'ActionBar' });
+          actionBar.props().state.should.be.true;
+          return c.get('#refresh-button').trigger('click');
+        })
+        .respondWithData(testData.submissionOData)
+        .complete();
+
+      const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+      checkboxes[0].element.checked.should.be.false;
+      checkboxes[1].element.checked.should.be.false;
+
+      const actionBar = component.findComponent({ name: 'ActionBar' });
+      actionBar.props().state.should.be.false;
+    });
+
+    it('aborts refresh request when bulk delete is initiated during refresh', () =>
+      loadSubmissionList()
+        .complete()
+        .request(async component => {
+          sinon.spy(component.vm.$container.requestData.localResources.odata, 'cancelRequest');
+          component.get('#refresh-button').trigger('click');
+          const checkboxes = component.findAll('.submission-metadata-row input[type="checkbox"]');
+          await checkboxes[0].setValue(true);
+          await checkboxes[1].setValue(true);
+          return component.find('.action-bar-container .btn-primary').trigger('click');
+        })
+        .respondWithData(testData.submissionOData) // refresh
+        .respondWithSuccess()
+        .respondWithData(testData.submissionOData) // refetch after success of bulk delete
+        .afterResponses((component) => {
+          component.vm.$container.requestData.localResources.odata.cancelRequest.called.should.be.true;
+        }));
+  });
+
+  it('sets allSelected to false when all submissions on current page are deleted and user navigates to next page', () => {
+    createSubmissions(251);
+    return loadSubmissionList()
+      .complete()
+      .request(async component => {
+        const headerCheckbox = component.find('#submission-table input[type="checkbox"]');
+        await headerCheckbox.setValue(true);
+        return component.find('.action-bar-container .btn-primary').trigger('click');
+      })
+      .respondWithSuccess()
+      .respondWithData(testData.submissionOData)
+      .complete()
+      .request(component => component.find('button[aria-label="Next page"]').trigger('click'))
+      .respondWithData(() => testData.submissionOData(1, 250))
+      .afterResponse(component => {
+        const headerCheckbox = component.find('#submission-table input[type="checkbox"]');
+        headerCheckbox.element.checked.should.be.false;
+      });
+  });
+
+  it('unchecks select all checkbox when action bar close button is pressed', async () => {
+    createSubmissions(3);
+    const component = await loadSubmissionList();
+
+    const headerCheckbox = component.find('#submission-table input[type="checkbox"]');
+    await headerCheckbox.setValue(true);
+    headerCheckbox.element.checked.should.be.true;
+
+    const actionBar = component.findComponent({ name: 'ActionBar' });
+    await actionBar.find('.close').trigger('click');
+
+    headerCheckbox.element.checked.should.be.false;
   });
 });

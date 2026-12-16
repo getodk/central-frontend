@@ -11,6 +11,7 @@ except according to the terms contained in the LICENSE file.
 -->
 <template>
   <submission-table v-show="odata.dataExists && odata.value.length > 0" ref="table"
+    v-model:all-selected="allSelected"
     :project-id="projectId" :xml-form-id="xmlFormId" :draft="draft" :deleted="deleted"
     :fields="fields" :awaiting-deleted-responses="awaitingResponses"
     class="paginated-table" v-on="reemitters"/>
@@ -72,7 +73,8 @@ const props = defineProps({
     required: true
   }
 });
-const emit = defineEmits(['review', 'delete', 'restore']);
+const allSelected = defineModel('allSelected');
+const emit = defineEmits(['review', 'delete', 'restore', 'clear-selection', 'selection-changed']);
 
 const { odata, deletedSubmissionCount } = useRequestData();
 
@@ -96,41 +98,45 @@ const odataSelect = computed(() => {
  * @param clear indicates whether this.odata should be cleared before sending the request.
  * @param page indicates which page to load
  */
-const fetchChunk = (clear, page = 0) => odata.request({
-  url: apiPaths.odataSubmissions(
-    props.projectId,
-    props.xmlFormId,
-    props.draft,
-    {
-      $top: pagination.size,
-      $skip: page * pagination.size,
-      $count: true,
-      $wkt: true,
-      $filter: props.deleted ? '__system/deletedAt ne null' : props.filter,
-      $select: odataSelect.value,
-      $orderby: '__system/submissionDate desc'
-    }
-  ),
-  clear
-})
-  .then(() => {
-    if (pagination.page !== page) {
-      pagination.page = page;
-    }
-    const lastPage = Math.max(0, Math.ceil(odata.count / pagination.size) - 1);
-    if (pagination.page > lastPage) {
-      fetchChunk(true, lastPage);
-      return;
-    }
-    if (props.deleted) {
-      deletedSubmissionCount.cancelRequest();
-      if (!deletedSubmissionCount.dataExists) {
-        deletedSubmissionCount.data = reactive({});
+const fetchChunk = (clear, page = 0) => {
+  emit('clear-selection');
+
+  return odata.request({
+    url: apiPaths.odataSubmissions(
+      props.projectId,
+      props.xmlFormId,
+      props.draft,
+      {
+        $top: pagination.size,
+        $skip: page * pagination.size,
+        $count: true,
+        $wkt: true,
+        $filter: props.deleted ? '__system/deletedAt ne null' : props.filter,
+        $select: odataSelect.value,
+        $orderby: '__system/submissionDate desc'
       }
-      deletedSubmissionCount.value = odata.count;
-    }
+    ),
+    clear
   })
-  .catch(noop);
+    .then(() => {
+      if (pagination.page !== page) {
+        pagination.page = page;
+      }
+      const lastPage = Math.max(0, Math.ceil(odata.count / pagination.size) - 1);
+      if (pagination.page > lastPage) {
+        fetchChunk(true, lastPage);
+        return;
+      }
+      if (props.deleted) {
+        deletedSubmissionCount.cancelRequest();
+        if (!deletedSubmissionCount.dataExists) {
+          deletedSubmissionCount.data = reactive({});
+        }
+        deletedSubmissionCount.value = odata.count;
+      }
+    })
+    .catch(noop);
+};
 
 fetchChunk(true, pagination.page);
 
@@ -153,7 +159,7 @@ const handlePageChange = () => {
 const refresh = () => fetchChunk(false);
 const cancelRefresh = () => { odata.cancelRequest(); };
 
-const reemitters = reemit(emit, ['review', 'delete', 'restore']);
+const reemitters = reemit(emit, ['review', 'delete', 'restore', 'selection-changed']);
 
 const table = useTemplateRef('table');
 defineExpose({

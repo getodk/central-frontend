@@ -178,6 +178,8 @@ describe('AuditTable', () => {
       ['form.delete', ['Form', 'Delete']],
       ['form.restore', ['Form', 'Restore']],
       ['form.purge', ['Form', 'Purge']],
+      ['submission.bulk.delete', ['Form', 'Bulk Delete']],
+      ['submission.bulk.restore', ['Form', 'Bulk Restore']],
       ['upgrade.process.form', ['Server Upgrade', 'Process Form']],
       ['upgrade.process.form.draft', ['Server Upgrade', 'Process Form Draft']],
       ['upgrade.process.form.entities_version', ['Server Upgrade', 'Flag Form for Upgrade']]
@@ -294,6 +296,7 @@ describe('AuditTable', () => {
       ['entity.bulk.delete', ['Entity List', 'Bulk Delete']],
       ['entity.bulk.restore', ['Entity List', 'Bulk Restore']],
       ['dataset.delete', ['Entity List', 'Delete']],
+      ['dataset.purge', ['Entity List', 'Purge']],
     ];
 
     for (const [action, type] of cases) {
@@ -377,6 +380,13 @@ describe('AuditTable', () => {
       testData.extendedAudits.createPast(1, { action: 'submission.purge' });
       const row = mountComponent();
       testType(row, ['System Operation', 'Purge Submissions']);
+      await testTarget(row, '');
+    });
+
+    it('renders a entity.purge audit correctly', async () => {
+      testData.extendedAudits.createPast(1, { action: 'entity.purge' });
+      const row = mountComponent();
+      testType(row, ['System Operation', 'Purge Entities']);
       await testTarget(row, '');
     });
 
@@ -488,7 +498,7 @@ describe('AuditTable', () => {
     selectable.text().should.equal('{"some":"json"}');
   });
 
-  it('renders a purged target correctly', async () => {
+  it('renders a purged target correctly - form', async () => {
     testData.extendedAudits.createPast(1, {
       actor: testData.extendedUsers.first(),
       action: 'form.purge',
@@ -512,5 +522,31 @@ describe('AuditTable', () => {
     // but the original details of the audit do
     const selectable = component.getComponent(Selectable);
     selectable.text().should.equal('{"some":"json"}');
+  });
+
+  it('renders a purged target correctly - dataset', async () => {
+    testData.extendedAudits.createPast(1, {
+      actor: testData.extendedUsers.first(),
+      action: 'dataset.purge',
+      actee: {
+        purgedAt: ago({ days: 2 }).toISO(),
+        purgedName: 'Tree',
+        details: { projectId: 1, name: 'Tree', deletedAt: ago({ days: 3 }).toISO() }
+      },
+      details: { name: 'Tree' }
+    });
+    const component = mountComponent();
+
+    const target = component.get('.target');
+    target.find('a').exists().should.be.false;
+    target.get('span:nth-child(2)').text().should.equal('Tree');
+    const icon = target.find('.icon-trash');
+    icon.exists().should.be.true;
+    await icon.should.have.tooltip('This resource has been purged.');
+
+    // The purged details aren't part of the audit and don't show up here
+    // but the original details of the audit do
+    const selectable = component.getComponent(Selectable);
+    selectable.text().should.equal('{"name":"Tree"}');
   });
 });
