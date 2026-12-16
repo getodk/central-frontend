@@ -35,6 +35,10 @@ import {
   type UseBaseLayer,
 } from '@getodk/web-forms/components/common/map/useBaseLayer.ts';
 import {
+  useReferenceLayer,
+  type UseReferenceLayer,
+} from '@getodk/web-forms/components/common/map/useReferenceLayer.ts';
+import {
   useMapInteractions,
   type UseMapInteractions,
 } from '@getodk/web-forms/components/common/map/useMapInteractions.ts';
@@ -102,6 +106,7 @@ interface MapBlockConfig {
   mode: Mode;
   singleFeatureType?: SingleFeatureType;
   provider: MapProvider;
+  hasReferenceFeatures: boolean;
 }
 
 interface MapBlockEvents {
@@ -117,6 +122,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
   let mapViewControls: UseMapViewControls | undefined;
   let mapFeatures: UseMapFeatures | undefined;
   let baseLayer: UseBaseLayer | undefined;
+  let referenceLayer: UseReferenceLayer | undefined;
 
   const currentMode = getModeConfig(config.mode);
   const currentState = shallowRef<(typeof STATES)[keyof typeof STATES]>(STATES.LOADING);
@@ -186,11 +192,15 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
     exposeMapOnContainer(mapInstance, mapContainer);
 
     baseLayer = useBaseLayer(mapInstance, config.provider, () => showProviderError());
+    if (canShowReference()) {
+      referenceLayer = useReferenceLayer(mapInstance);
+    }
     mapViewControls = useMapViewControls(mapInstance);
     mapInteractions = useMapInteractions(
       mapInstance,
       currentMode.capabilities,
-      config.singleFeatureType
+      config.singleFeatureType,
+      multiFeatureLayer
     );
     mapFeatures = useMapFeatures(
       mapInstance,
@@ -202,6 +212,14 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
     initLayer(geoJSON, savedFeatureValue);
     mapInteractions.setupMapVisibilityObserver(mapContainer, () => stopWatchingCurrentLocation());
     currentState.value = STATES.READY;
+  };
+
+  const canShowReference = () => config.hasReferenceFeatures && isWebGLAvailable();
+
+  const updateReferenceFeatures = (geoJSON: FeatureCollection | undefined) => {
+    if (geoJSON) {
+      referenceLayer?.loadFeatures(geoJSON);
+    }
   };
 
   const initLayer = (geoJSON: FeatureCollection, savedFeatureValue: GeoJsonFeature | undefined) => {
@@ -485,6 +503,8 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
     mapInteractions?.teardownMap();
     mapInteractions = undefined;
     mapFeatures = undefined;
+    referenceLayer?.teardown();
+    referenceLayer = undefined;
     baseLayer?.teardown();
     baseLayer = undefined;
     providerError.value = undefined;
@@ -620,6 +640,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
     initMap,
     teardownMap,
     updateFeatureCollection,
+    updateReferenceFeatures,
     updateVertexCoords,
     updateFeatureCoordinates,
     setupMapInteractions,

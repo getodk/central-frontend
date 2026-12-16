@@ -32,6 +32,7 @@ const mode = computed<Mode | null>(() => {
 		:disabled="question.currentState.readonly"
 		:mode="mode"
 		:saved-feature-value="question.currentState.instanceValue"
+		:reference-geometry="question.currentState.referenceGeometry"
 		:single-feature-type="SINGLE_FEATURE_TYPES.POINT"
 		@save="(value) => question.setValue(value ?? '')"
 	/>

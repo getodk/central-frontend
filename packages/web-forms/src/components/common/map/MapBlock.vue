@@ -41,6 +41,7 @@ interface MapBlockProps {
 	mode: Mode;
 	orderedExtraProps: Map<string, Array<[string, string]>>;
 	savedFeatureValue: Feature | undefined;
+	referenceFeatures?: FeatureCollection;
 }
 
 const props = defineProps<MapBlockProps>();
@@ -65,7 +66,12 @@ const mapProvider = clientOptions.mapProvider;
 const isGoogleProvider = mapProvider.name === 'google';
 
 const mapHandler = useMapBlock(
-	{ mode: props.mode, singleFeatureType: props.singleFeatureType, provider: mapProvider },
+	{
+		mode: props.mode,
+		singleFeatureType: props.singleFeatureType,
+		provider: mapProvider,
+		hasReferenceFeatures: props.referenceFeatures != null,
+	},
 	{
 		onFeaturePlacement: () => onFeaturePlacement(),
 		onVertexSelect: (vertex) => (selectedVertex.value = vertex),
@@ -111,6 +117,7 @@ onMounted(() => {
 	}
 
 	mapHandler.initMap(mapElement.value, props.featureCollection, props.savedFeatureValue);
+	mapHandler.updateReferenceFeatures(props.referenceFeatures);
 	mapHandler.setupMapInteractions(props.disabled);
 	document.addEventListener('keydown', handleEscapeKey);
 });
@@ -127,6 +134,11 @@ watch(
 		emitSavedFeature();
 	},
 	{ deep: true }
+);
+
+watch(
+	() => props.referenceFeatures,
+	(newData) => mapHandler.updateReferenceFeatures(newData)
 );
 
 watch(

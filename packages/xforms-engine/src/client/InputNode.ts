@@ -19,6 +19,12 @@ export interface InputNodeState<V extends ValueType>
   get valueOptions(): null;
 
   /**
+   * Geometries to show on the map as reference, each in ODK geo format.
+   * Null when the question has no reference geometry.
+   */
+  get referenceGeometry(): readonly string[] | null;
+
+  /**
    * Reflects the current value of a {@link InputNode}. This value may be
    * populated when a form is loaded, and it may be updated by certain
    * computations defined by the form. It may also be updated by a client, using
