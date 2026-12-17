@@ -69,9 +69,6 @@ const test = testBase.extend({
             // See: https://github.com/getodk/central/issues/1686
             if(url.includes('/-/submission/max-size/')) return;
           }
-
-          // See: https://github.com/getodk/central/issues/1914
-          if(url.endsWith('/csp-report') && normalisedMsg === 'Failed to load resource: the server responded with a status of 429 (Too Many Requests)') return;
         }
 
         if(url.includes('/-/')) {
@@ -97,6 +94,32 @@ const test = testBase.extend({
         fatals,
         `Unexpected fatal error(s) logged: ${fatals.map((logged, idx) => `\n    ${idx}. ${logged}`).join('')}`,
       ).toHaveLength(0);
+    },
+    { auto:true },
+  ],
+
+  // Prevent CSP reports from being forwarded to nginx, and therefore upstream to sentry.io.
+  sentryCspInterceptor: [
+    async ({ browserName, context }, use) => {
+      const routeMatcher = '**/central-test.localhost/csp-report';
+
+      await context.route(routeMatcher, (route, request) => {
+        const details = {
+          url:     request.url(),
+          headers: request.headers(),
+          body:    request.postData(),
+        };
+        console.log(`[${browserName}|csp-report]`, JSON.stringify(details));
+        return route.fulfill({ status: 204 });
+      });
+
+      await use();
+
+      await context.unroute(routeMatcher);
+
+      // There's no need to fail a test here, as CSP violations will
+      // also be caught by the `browserConsoleToTestStdout` fixture as
+      // unexpected log output.
     },
     { auto:true },
   ],
