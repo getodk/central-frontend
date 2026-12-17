@@ -6,6 +6,7 @@ import { ItemsetLabelDefinition } from '../../text/ItemsetLabelDefinition.ts';
 import type { XFormDefinition } from '../../XFormDefinition.ts';
 import { parseNodesetReference } from '../../xpath/reference-parsing.ts';
 import { BodyElementDefinition } from '../BodyElementDefinition.ts';
+import type { InputControlDefinition } from './InputControlDefinition.ts';
 import type { ItemCollectionControlDefinition } from './parseItemCollection.ts';
 
 export class ItemsetDefinition extends BodyElementDefinition<'itemset'> {
@@ -20,7 +21,7 @@ export class ItemsetDefinition extends BodyElementDefinition<'itemset'> {
 
   constructor(
     form: XFormDefinition,
-    override readonly parent: ItemCollectionControlDefinition,
+    override readonly parent: InputControlDefinition | ItemCollectionControlDefinition,
     element: ItemsetElement
   ) {
     super(form, parent, element);

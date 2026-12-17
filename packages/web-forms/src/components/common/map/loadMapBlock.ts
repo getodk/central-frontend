@@ -19,6 +19,7 @@ export type MapBlockComponent = DefineComponent<{
   mode: Mode;
   orderedExtraProps: Map<string, Array<[key: string, value: string]>>;
   savedFeatureValue: Feature | undefined;
+  referenceFeatures?: { type: string; features: Feature[] };
 }>;
 
 const cache = { promise: null as Promise<MapBlockComponent> | null };
