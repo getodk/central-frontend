@@ -21,14 +21,6 @@ const props = defineProps<Select1ControlProps>();
 const isSelectWithImages = computed(() => props.question.currentState.isSelectWithImages);
 const hasColumnsAppearance = ref(false);
 const hasFieldListRelatedAppearance = ref(false);
-const isImageMap = computed(() => {
-	const { appearances } = props.question;
-	if (appearances.autocomplete || appearances.minimal || appearances.likert || appearances.map) {
-		return false;
-	}
-
-	return appearances['image-map'] && !hasFieldListRelatedAppearance.value;
-});
 const savedFeatureValue = computed(() => {
 	if (!props.question.appearances.map) {
 		return '';
@@ -73,23 +65,23 @@ watchEffect(() => {
 </script>
 
 <template>
-	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="isImageMap" />
+	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.widget === 'image-map'" />
 
 	<SearchableDropdown
-		v-if="question.appearances.autocomplete || question.appearances.minimal"
+		v-if="question.widget === 'dropdown'"
 		:question="question"
 		@change="saveSelection"
 	/>
 
 	<LikertWidget
-		v-else-if="question.appearances.likert"
+		v-else-if="question.widget === 'likert'"
 		:class="{ 'select-with-images': isSelectWithImages }"
 		:question="question"
 		@change="saveSelection"
 	/>
 
 	<AsyncMap
-		v-else-if="question.appearances.map"
+		v-else-if="question.widget === 'map'"
 		:features="question.currentState.valueOptions"
 		:mode="MODES.SELECT"
 		:saved-feature-value="savedFeatureValue"
@@ -98,7 +90,7 @@ watchEffect(() => {
 	/>
 
 	<FieldListTable
-		v-else-if="hasFieldListRelatedAppearance"
+		v-else-if="question.widget === 'field-list'"
 		:class="{ 'select-with-images': isSelectWithImages }"
 		:appearances="question.appearances"
 	>
@@ -110,7 +102,7 @@ watchEffect(() => {
 		</template>
 	</FieldListTable>
 
-	<ImageMap v-else-if="isImageMap" :question="question" @change="saveSelection">
+	<ImageMap v-else-if="question.widget === 'image-map'" :question="question" @change="saveSelection">
 		<div class="default-appearance">
 			<RadioButton :question="question" @change="saveSelection" />
 		</div>
