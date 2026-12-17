@@ -247,7 +247,9 @@ export const useLocale = (formRef: Ref<RootNode | null>) => {
 
   const t: Translate = (id, values) => currentIntl.value.formatMessage({ id }, values) as string;
 
-  const formatList: FormatList = (items) => currentIntl.value.formatList(items, { style: 'narrow' });
+  const formatList: FormatList = (items) => {
+    return currentIntl.value.formatList(items, { style: 'narrow' });
+  };
 
   return { setLanguage, getLanguage, t, formatList };
 };
