@@ -24,6 +24,20 @@ describe('imageMapSvg', () => {
     expect(imageMapSvg(SVG)!.outerHTML).toBe(SANITIZED_SVG);
   });
 
+  it.each([
+    '<image href="https://example.invalid/a.png"></image>',
+    '<image xlink:href="//example.invalid/a.png"></image>',
+    '<rect style="fill: url(https://example.invalid/a.svg#a)"></rect>',
+    '<style>@import "https://example.invalid/a.css";</style>',
+  ])('removes the external address when the SVG has %s', (content) => {
+    expect(imageMapSvg(`<svg>${content}</svg>`)!.outerHTML).not.toContain('//example.invalid');
+  });
+
+  it('keeps the pictures embedded in the SVG', () => {
+    const svg = '<svg><image href="data:image/png;base64,iVBO//8AAA=="></image></svg>';
+    expect(imageMapSvg(svg)!.outerHTML).toBe(svg);
+  });
+
   it('returns null when the file is not an SVG', () => {
     expect(imageMapSvg('not an image')).toBeNull();
   });

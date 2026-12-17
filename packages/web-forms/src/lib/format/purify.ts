@@ -32,6 +32,8 @@ const IMAGE_MAP_SVG_SETTINGS: Config & { RETURN_DOM_FRAGMENT: true } = {
   RETURN_DOM_FRAGMENT: true,
 };
 
+const EXTERNAL_ADDRESS = /(?:https?:|(?<=["'(]))\/\/(?!www\.w3\.org\/)/gi;
+
 export const url = (input: string): string | undefined => {
   // validate that the URL isn't a javascript prompt
   DOMPurify.removeAllHooks();
@@ -50,5 +52,6 @@ export const html = (unsafeHtml: string): string => {
 export const imageMapSvg = (unsafeSvg: string): SVGSVGElement | null => {
   DOMPurify.removeAllHooks();
   DOMPurify.clearConfig();
-  return DOMPurify.sanitize(unsafeSvg, IMAGE_MAP_SVG_SETTINGS).querySelector('svg');
+  const internalSvg = unsafeSvg.replace(EXTERNAL_ADDRESS, 'data:,');
+  return DOMPurify.sanitize(internalSvg, IMAGE_MAP_SVG_SETTINGS).querySelector('svg');
 };
