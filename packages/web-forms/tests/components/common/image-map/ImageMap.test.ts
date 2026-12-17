@@ -1,5 +1,6 @@
 import FormQuestion from '@getodk/web-forms/components/form-layout/FormQuestion.vue';
-import { FORM_OPTIONS } from '@getodk/web-forms/lib/constants/injection-keys.ts';
+import { FORM_ATTACHMENT_CACHE } from '@getodk/web-forms/lib/constants/injection-keys.ts';
+import { FormAttachmentCache } from '@getodk/web-forms/lib/services/FormAttachmentCache.ts';
 import { createInstance } from '@getodk/xforms-engine';
 import { mount } from '@vue/test-utils';
 import { assert, describe, expect, it, vi } from 'vitest';
@@ -49,21 +50,21 @@ describe('Select with the image-map appearance', () => {
 
   const SELECTED_COLOR = 'rgb(0, 0, 255)';
 
-  const mountQuestion = async (reference: string, imageStatus = 200) => {
+  const mountQuestion = async (reference: string, imageStatus = 200, svg = SVG) => {
     const instance = await createInstance(FORM, { instance: { stateFactory: reactive } });
     const question = instance.root.currentState.children.find((child) => {
       return child.currentState.reference === reference;
     });
     assert(question?.nodeType === 'select');
 
-    const fetchFormAttachment = () => {
-      return Promise.resolve(new Response(SVG, { status: imageStatus }));
-    };
+    const attachmentCache = new FormAttachmentCache(() => {
+      return Promise.resolve(new Response(svg, { status: imageStatus }));
+    });
     const component = mount(FormQuestion, {
       props: { question },
       global: {
         ...globalMountOptions,
-        provide: { ...globalMountOptions.provide, [FORM_OPTIONS]: { fetchFormAttachment } },
+        provide: { ...globalMountOptions.provide, [FORM_ATTACHMENT_CACHE]: attachmentCache },
       },
       attachTo: document.body,
     });
@@ -101,6 +102,15 @@ describe('Select with the image-map appearance', () => {
 
     expect(component.findAll('input').length).toBe(2);
     expect(component.findAll('.media-block.broken-file').length).toBe(1);
+  });
+
+  it('shows the regular list when no choice has a region in the image', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><rect id="not-a-choice" /></svg>';
+    const { component } = await mountQuestion('/data/one', 200, svg);
+
+    expect(component.findAll('input').length).toBe(2);
+    expect(component.find('.media-block.broken-file').exists()).toBe(true);
+    expect(component.find('.image-map-missing-regions').exists()).toBe(false);
   });
 
   it('shows the label image and no image map when the appearance is also minimal', async () => {

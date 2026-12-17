@@ -8,8 +8,8 @@ import { waitAllTasksToFinish } from '@getodk/web-forms/lib/async/event-loop.ts'
 import {
 	CLIENT_OPTIONS,
 	TRANSLATE,
-	FORM_IMAGE_MAP_CACHE,
-	FORM_MEDIA_CACHE,
+	FORMAT_LIST,
+	FORM_ATTACHMENT_CACHE,
 	FORM_OPTIONS,
 	IS_FORM_EDIT_MODE,
 	REVEAL_VIOLATIONS,
@@ -28,13 +28,13 @@ import type { EditInstanceOptions, FormOptions, RestoreInstanceOptions } from '@
 import { useNavigationTarget } from '@getodk/web-forms/lib/useNavigationTarget.ts';
 import type { RevealViolations } from '@getodk/web-forms/lib/useRevealViolations.ts';
 import { updateSubmittedFormState } from '@getodk/web-forms/lib/init/update-submitted-form-state.ts';
+import { FormAttachmentCache } from '@getodk/web-forms/lib/services/FormAttachmentCache.ts';
 import { geolocationService } from '@getodk/web-forms/lib/services/geolocationService.ts';
 import { useLocale } from '@getodk/web-forms/lib/locale/useLocale.ts';
 import type {
 	HostSubmissionResultCallback,
 	OptionalAwaitableHostSubmissionResult,
 } from '@getodk/web-forms/lib/submission/host-submission-result-callback.ts';
-import type { JRResourceURLString } from '@getodk/common/jr-resources/JRResourceURL.ts';
 import type {
 	ChunkedInstancePayload,
 	FetchFormAttachment,
@@ -63,7 +63,6 @@ import { FormInitializationError } from '@getodk/web-forms/lib/error/FormInitial
 import { FormDesignError } from '@getodk/xpath';
 
 const webFormsVersion = __WEB_FORMS_VERSION__;
-type ObjectURL = `blob:${string}`;
 
 export interface OdkWebFormsProps {
 	readonly formXml: string;
@@ -236,9 +235,8 @@ provide(
 	CLIENT_OPTIONS,
 	readonly<ClientOptions>({ mapProvider: props.mapProvider ?? DEFAULT_MAP_PROVIDER })
 );
-const mediaCache = new Map<JRResourceURLString, ObjectURL>();
-provide(FORM_MEDIA_CACHE, mediaCache);
-provide(FORM_IMAGE_MAP_CACHE, new Map());
+const attachmentCache = new FormAttachmentCache(formOptions.fetchFormAttachment);
+provide(FORM_ATTACHMENT_CACHE, attachmentCache);
 
 const state = initializeFormState();
 const runtimeError = ref<FormInitializationError | null>(null);
@@ -432,8 +430,7 @@ const showValidationError = computed(() => {
 });
 
 onUnmounted(() => {
-	mediaCache.forEach((url) => URL.revokeObjectURL(url));
-	mediaCache.clear();
+	attachmentCache.clear();
 	unmountAutosave();
 	resetComponentState();
 });
