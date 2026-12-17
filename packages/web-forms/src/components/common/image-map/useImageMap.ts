@@ -5,7 +5,7 @@ import {
   type SvgFile,
 } from '@getodk/web-forms/components/common/image-map/useSvgFile.ts';
 import type { SelectItem, SelectNode } from '@getodk/xforms-engine';
-import { computed, reactive, toRefs, watchEffect, type ShallowRef } from 'vue';
+import { computed, reactive, watchEffect, type ShallowRef } from 'vue';
 
 const REGION_ATTRIBUTE = 'data-odk-region';
 const SELECTED_ATTRIBUTE = 'data-odk-selected';
@@ -18,8 +18,8 @@ const DEFINITION_ELEMENTS = 'defs, symbol, clipPath, mask, pattern, marker';
 type Region = SVGGraphicsElement;
 
 interface ImageMap extends SvgFile {
-  readonly labelsWithoutRegion: string;
-  readonly selectedLabels: string;
+  readonly labelsWithoutRegion: readonly string[];
+  readonly selectedLabels: readonly string[];
   readonly getRegionValue: (event: Event) => string | undefined;
 }
 
@@ -104,6 +104,14 @@ export const useImageMap = (
     return new Map(regions);
   });
 
+  const hasNoMatchingRegion = computed(() => {
+    const hasOptions = question.currentState.valueOptions.length > 0;
+    return svgFile.svg != null && hasOptions && regionsByValue.value.size === 0;
+  });
+
+  const isUnavailable = computed(() => svgFile.isUnavailable || hasNoMatchingRegion.value);
+  const svg = computed(() => (isUnavailable.value ? null : svgFile.svg));
+
   const labelsWithoutRegion = computed(() => {
     return question.currentState.valueOptions
       .filter((option) => !regionsByValue.value.has(option.value))
@@ -159,8 +167,8 @@ export const useImageMap = (
     }
 
     // Draw the image first, because its styles can't be read until it is in the page.
-    if (root.firstElementChild !== svgFile.svg) {
-      drawSvg(root, svgFile.svg);
+    if (root.firstElementChild !== svg.value) {
+      drawSvg(root, svg.value);
     }
 
     resetRemovedRegions(root);
@@ -169,5 +177,5 @@ export const useImageMap = (
 
   watchEffect(() => drawImageMap());
 
-  return reactive({ ...toRefs(svgFile), labelsWithoutRegion, selectedLabels, getRegionValue });
+  return reactive({ svg, isUnavailable, labelsWithoutRegion, selectedLabels, getRegionValue });
 };
