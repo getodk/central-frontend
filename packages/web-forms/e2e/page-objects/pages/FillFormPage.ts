@@ -67,11 +67,6 @@ export class FillFormPage {
     return this.page.waitForLoadState('networkidle');
   }
 
-  // Some questions load late and push the ones below them down.
-  async waitForQuestionsLoaded() {
-    await expect(this.page.locator('.async-loader-spinner')).toHaveCount(0);
-  }
-
   async reload() {
     await this.page.reload();
   }

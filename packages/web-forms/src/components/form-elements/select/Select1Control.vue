@@ -65,23 +65,23 @@ watchEffect(() => {
 </script>
 
 <template>
-	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.widget === 'image-map'" />
+	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.mainAppearance === 'image-map'" />
 
 	<SearchableDropdown
-		v-if="question.widget === 'dropdown'"
+		v-if="question.mainAppearance === 'dropdown'"
 		:question="question"
 		@change="saveSelection"
 	/>
 
 	<LikertWidget
-		v-else-if="question.widget === 'likert'"
+		v-else-if="question.mainAppearance === 'likert'"
 		:class="{ 'select-with-images': isSelectWithImages }"
 		:question="question"
 		@change="saveSelection"
 	/>
 
 	<AsyncMap
-		v-else-if="question.widget === 'map'"
+		v-else-if="question.mainAppearance === 'map'"
 		:features="question.currentState.valueOptions"
 		:mode="MODES.SELECT"
 		:saved-feature-value="savedFeatureValue"
@@ -90,7 +90,7 @@ watchEffect(() => {
 	/>
 
 	<FieldListTable
-		v-else-if="question.widget === 'field-list'"
+		v-else-if="question.mainAppearance === 'field-list'"
 		:class="{ 'select-with-images': isSelectWithImages }"
 		:appearances="question.appearances"
 	>
@@ -102,7 +102,7 @@ watchEffect(() => {
 		</template>
 	</FieldListTable>
 
-	<ImageMap v-else-if="question.widget === 'image-map'" :question="question" @change="saveSelection">
+	<ImageMap v-else-if="question.mainAppearance === 'image-map'" :question="question" @change="saveSelection">
 		<div class="default-appearance">
 			<RadioButton :question="question" @change="saveSelection" />
 		</div>

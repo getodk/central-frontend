@@ -12,7 +12,13 @@ import type { ValueType } from './ValueType.ts';
 import type { GeneralParentNode } from './hierarchy.ts';
 import type { LeafNodeValidationState } from './validation.ts';
 
-export type SelectWidget = 'dropdown' | 'field-list' | 'image-map' | 'likert' | 'list' | 'map';
+export type SelectMainAppearance =
+  | 'default'
+  | 'dropdown'
+  | 'field-list'
+  | 'image-map'
+  | 'likert'
+  | 'map';
 export type SelectItem = BaseItem;
 export type SelectValueOptions = readonly SelectItem[];
 
@@ -50,8 +56,8 @@ export interface SelectNode extends BaseValueNode<'string', readonly string[]> {
   readonly valueType: 'string';
   readonly selectType: SelectType;
   readonly appearances: SelectNodeAppearances;
-  // What to show when appearances are combined. Options such as `quick` stay in `appearances`.
-  readonly widget: SelectWidget;
+  // The main one when `appearances` are combined. Options such as `quick` stay in `appearances`.
+  readonly mainAppearance: SelectMainAppearance;
   readonly nodeOptions: null;
   readonly definition: SelectDefinition<'string'>;
   readonly root: RootNode;

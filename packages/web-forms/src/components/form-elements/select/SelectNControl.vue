@@ -43,14 +43,14 @@ const toggleValue = (toggled: string) => {
 </script>
 
 <template>
-	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.widget === 'image-map'" />
+	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.mainAppearance === 'image-map'" />
 
 	<MultiselectDropdown
-		v-if="question.widget === 'dropdown'"
+		v-if="question.mainAppearance === 'dropdown'"
 		:question="question"
 	/>
 
-	<FieldListTable v-else-if="question.widget === 'field-list'" :class="{ 'select-with-images': isSelectWithImages }" :appearances="question.appearances">
+	<FieldListTable v-else-if="question.mainAppearance === 'field-list'" :class="{ 'select-with-images': isSelectWithImages }" :appearances="question.appearances">
 		<template #firstColumn>
 			<ControlText :question="question" />
 		</template>
@@ -59,7 +59,7 @@ const toggleValue = (toggled: string) => {
 		</template>
 	</FieldListTable>
 
-	<ImageMap v-else-if="question.widget === 'image-map'" :question="question" @change="toggleValue">
+	<ImageMap v-else-if="question.mainAppearance === 'image-map'" :question="question" @change="toggleValue">
 		<div class="default-appearance">
 			<CheckboxWidget :question="question" />
 		</div>

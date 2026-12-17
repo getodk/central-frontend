@@ -5,10 +5,10 @@ import type { PageBoundary } from '../client/identity.ts';
 import type {
   SelectDefinition,
   SelectItem,
+  SelectMainAppearance,
   SelectNode,
   SelectNodeAppearances,
   SelectValueOptions,
-  SelectWidget,
 } from '../client/SelectNode.ts';
 import type { TextRange } from '../client/TextRange.ts';
 import type { ValueType } from '../client/ValueType.ts';
@@ -104,7 +104,7 @@ export class SelectControl
   readonly nodeType = 'select';
   readonly selectType: SelectType;
   readonly appearances: SelectNodeAppearances;
-  readonly widget: SelectWidget;
+  readonly mainAppearance: SelectMainAppearance;
   readonly nodeOptions = null;
   readonly currentState: CurrentState<SelectControlStateSpec>;
 
@@ -119,7 +119,7 @@ export class SelectControl
 
     this.appearances = definition.bodyElement.appearances;
     this.selectType = definition.bodyElement.type;
-    this.widget = this.getWidget();
+    this.mainAppearance = this.getMainAppearance();
     this.attributeState = createAttributeState(this.scope);
 
     const valueOptions = createItemCollection(this);
@@ -184,7 +184,7 @@ export class SelectControl
   }
 
   // When appearances are combined, the first match is the one shown.
-  private getWidget(): SelectWidget {
+  private getMainAppearance(): SelectMainAppearance {
     const { appearances, selectType } = this;
     if (appearances.autocomplete || appearances.minimal) {
       return 'dropdown';
@@ -201,7 +201,7 @@ export class SelectControl
     if (appearances['image-map']) {
       return 'image-map';
     }
-    return 'list';
+    return 'default';
   }
 
   /**

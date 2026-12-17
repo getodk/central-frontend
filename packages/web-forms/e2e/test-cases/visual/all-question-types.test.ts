@@ -58,7 +58,6 @@ test.describe('All Question Types (Visual)', () => {
       const select = formPage.page.locator('.question-container', {
         hasText: 'Image select one',
       });
-      await formPage.waitForQuestionsLoaded();
       await select.locator('#head').click();
       await expectScreenshot({
         page: formPage.page,
