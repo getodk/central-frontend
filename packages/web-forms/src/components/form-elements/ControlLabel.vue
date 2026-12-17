@@ -9,6 +9,7 @@ import { labelId } from '@getodk/web-forms/lib/format/ids';
 
 const { question, hideImage = false } = defineProps<{
 	question: QuestionNode;
+	// Only for the image map, which already shows the label's image.
 	hideImage?: boolean;
 }>();
 
