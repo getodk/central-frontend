@@ -1,4 +1,6 @@
 import { test as setup, expect } from '@playwright/test';
+
+import BackendClient from './backend-client';
 import { ENCRYPTION_SECRET } from './util';
 
 const appUrl = process.env.ODK_URL;
@@ -77,4 +79,10 @@ const createProject = async(request, encrypted) => {
 setup('create new project', async ({ request }) => {
   process.env.PROJECT_ID = await createProject(request, false);
   process.env.PROJECT_ID_ENCRYPTED = await createProject(request, true);
+});
+
+setup(`hide What's New modal`, async({ playwright }) => {
+  const client = new BackendClient(playwright, 'setup');
+  await client.alwaysHideModal();
+  await client.dispose();
 });

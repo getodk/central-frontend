@@ -34,7 +34,7 @@ onMounted(() => {
   watch(() => props.status, (status) => {
     if (status == undefined) {
       dialog.value?.close();
-    } else {
+    } else if (!dialog.value?.open) {
       dialog.value?.showModal();
     }
   }, { immediate: true });

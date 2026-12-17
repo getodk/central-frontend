@@ -12,7 +12,7 @@ except according to the terms contained in the LICENSE file.
 <template>
   <table-freeze v-if="project.dataExists && form.dataExists" id="submission-table" ref="table"
     :class="{ deleted }"
-    :data="chunkyOData" key-prop="__id" :frozen-only="fields == null" divider
+    :data="odata.value" key-prop="__id" :frozen-only="fields == null" divider
     @action="handleActions">
     <template #head-frozen>
       <th><span class="sr-only">{{ $t('common.rowNumber') }}</span></th>
@@ -44,14 +44,13 @@ except according to the terms contained in the LICENSE file.
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import SubmissionDataRow from './data-row.vue';
 import SubmissionMetadataRow from './metadata-row.vue';
 import TableFreeze from '../table/freeze.vue';
 
-import useChunkyArray from '../../composables/chunky-array';
 import useRoutes from '../../composables/routes';
 import { markRowsChanged, markRowsDeleted } from '../../util/dom';
 import { useRequestData } from '../../request-data';
@@ -87,8 +86,6 @@ const { project, form, odata } = useRequestData();
 
 const router = useRouter();
 const { submissionPath } = useRoutes();
-
-const chunkyOData = useChunkyArray(computed(() => odata.value));
 
 const handleActions = ({ target, data }) => {
   if (target.classList.contains('review-button')) emit('review', data);

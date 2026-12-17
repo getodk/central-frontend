@@ -2,7 +2,6 @@ import { expect } from '@playwright/test';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import BackendClient from '../backend-client';
 import { login, test } from '../util';
 
 const appUrl = process.env.ODK_URL;
@@ -11,24 +10,19 @@ const __dirname = import.meta.dirname;
 
 let publishedForm;
 
-test.beforeAll(async ({ playwright }, testInfo) => {
-  const backendClient = new BackendClient(playwright, `${testInfo.project.name}_form_upload`);
-  await backendClient.alwaysHideModal();
+test.beforeAll(async ({ backendClient }) => {
   publishedForm = await backendClient.createForm();
-  await backendClient.dispose();
 });
 
 test.describe('Form Upload', () => {
-  test('shows error when file is modified before clicking upload anyway', async ({ allowedLogs, page, playwright }, testInfo) => {
+  test('shows error when file is modified before clicking upload anyway', async ({ allowedLogs, backendClient, page }) => {
     allowedLogs.push((consoleMsg, normalisedMsg) => {
       return normalisedMsg === 'Failed to load resource: the server responded with a status of 400 (Bad Request)' &&
              consoleMsg.location().url === `http://central-test.localhost/v1/projects/${projectId}/forms`;
     });
 
     // Delete the form to put it in trash
-    const backendClient = new BackendClient(playwright, `${testInfo.project.name}_form_upload`);
     await backendClient.deleteForm(publishedForm.xmlFormId);
-    await backendClient.dispose();
 
     // Create a temp file with the same formId as the deleted form
     const formTemplate = fs.readFileSync(

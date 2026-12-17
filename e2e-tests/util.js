@@ -1,4 +1,8 @@
+import { basename } from 'node:path';
+
 import { expect, test as testBase } from '@playwright/test';
+
+import BackendClient from './backend-client';
 
 const appUrl = process.env.ODK_URL;
 const user = process.env.ODK_USER;
@@ -19,9 +23,19 @@ const login = async (page) => {
 };
 
 const test = testBase.extend({
-  allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+  // See: https://playwright.dev/docs/test-fixtures
 
-  // See: https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks
+  projectId: [ undefined, { option: true } ],
+
+  backendClient: async ({ playwright, projectId }, use, testInfo) => {
+    const client = new BackendClient(playwright, basename(testInfo.file, '.spec.js'), projectId);
+
+    await use(client);
+
+    await client.dispose();
+  },
+
+  allowedLogs: ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   browserConsoleToTestStdout: [
     async ({ allowedLogs, browserName, page }, use) => {
       const fatals = [];

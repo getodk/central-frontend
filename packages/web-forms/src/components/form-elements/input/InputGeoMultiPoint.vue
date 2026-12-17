@@ -16,6 +16,7 @@ defineProps<InputGeoMultiPointProps>();
 		:disabled="question.currentState.readonly"
 		:mode="MODES.DRAW"
 		:saved-feature-value="question.currentState.instanceValue"
+		:reference-geometry="question.currentState.referenceGeometry"
 		:single-feature-type="singleFeatureType"
 		@save="(value) => question.setValue(value ?? '')"
 	/>

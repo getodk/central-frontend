@@ -130,6 +130,9 @@ const rowClick = (event) => {
   const action = event.target.closest('.btn-group .btn');
   const row = event.target.closest('tr');
   if (row == null) return;
+  const rowsInDom = event.target.closest('tbody').rows.length;
+  // maybe row(s) are transitioning out. Ensure props.data is not chunkyArray
+  if (rowsInDom !== props.data.length) return;
   const index = row.rowIndex - 1;
   const target = action ?? row;
   emit('action', { target, data: props.data[index], index });

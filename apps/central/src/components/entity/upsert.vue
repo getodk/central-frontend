@@ -198,7 +198,7 @@ const submit = () => {
 
     td {
       border: none;
-      padding-left: 0px;
+      padding-left: 5px;
     }
   }
 

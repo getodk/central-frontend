@@ -3,7 +3,7 @@ import type { FeatureLike } from 'ol/Feature';
 import { LineString, MultiPoint, Point, type Polygon } from 'ol/geom';
 import { Fill, Stroke, Style } from 'ol/style';
 import CircleStyle from 'ol/style/Circle';
-import type { Rule } from 'ol/style/flat';
+import type { FlatStyle, Rule } from 'ol/style/flat';
 import mapLocationIcon from '@getodk/web-forms/assets/images/map-location.svg';
 import mapSavedLocationIcon from '@getodk/web-forms/assets/images/map-saved-location.svg';
 import type { StyleFunction } from 'ol/style/Style';
@@ -17,6 +17,8 @@ const DEFAULT_VERTEX_FILL_COLOR = '#ffffff';
 const DEFAULT_POLYGON_FILL_COLOR = 'rgba(213, 238, 245, 0.8)'; // odk-blue-100
 const DEFAULT_STROKE_COLOR = '#3aa5c5'; // odk-blue-400
 const DEFAULT_STROKE_WIDTH = 4;
+const REFERENCE_COLOR = '#5e5284';
+const REFERENCE_FILL_COLOR = 'rgba(223, 220, 230, 0.8)';
 const CLEAR_STROKE_COLOR = '#ffffff';
 
 const ICON_ANCHOR = {
@@ -97,6 +99,20 @@ const getCircleStyle = (fillColor: string, strokeColor: string, radius = 8, stro
     stroke: new Stroke({ color: strokeColor, width: strokeSize }),
   });
 };
+
+const REFERENCE_FEATURE_STYLE = {
+  'stroke-width': DEFAULT_STROKE_WIDTH,
+  'stroke-color': REFERENCE_COLOR,
+  'fill-color': REFERENCE_FILL_COLOR,
+  'circle-radius': 8,
+  'circle-fill-color': REFERENCE_COLOR,
+  'circle-stroke-color': CLEAR_STROKE_COLOR,
+  'circle-stroke-width': 2,
+};
+
+export function getReferenceStyle(): FlatStyle {
+  return REFERENCE_FEATURE_STYLE;
+}
 
 const makeFilter = (types: string[], additionalFilters: unknown[]) => {
   return ['all', ['in', ['geometry-type'], ['literal', types]], ...additionalFilters];

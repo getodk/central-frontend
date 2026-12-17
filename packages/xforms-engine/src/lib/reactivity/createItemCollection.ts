@@ -149,8 +149,8 @@ const nodeListsEqual = (a: readonly EngineXPathNode[], b: readonly EngineXPathNo
  * A self-referencing choice filter recomputes forever. Reaching the limit in one
  * update the memo keeps its previous result, ending the cycle.
  */
-const createCycleGuardedItemNodes = (
-  control: ItemCollectionControl,
+export const createCycleGuardedItemNodes = (
+  control: EvaluationContext,
   itemset: ItemsetDefinition
 ): Accessor<EngineXPathNode[]> => {
   const evaluateNodes = createComputedExpression(control, itemset.nodes, { defaultValue: [] });
