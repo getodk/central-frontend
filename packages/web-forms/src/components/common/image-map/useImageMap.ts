@@ -107,16 +107,14 @@ export const useImageMap = (
   const labelsWithoutRegion = computed(() => {
     return question.currentState.valueOptions
       .filter((option) => !regionsByValue.value.has(option.value))
-      .map((option) => option.label.asString)
-      .join(', ');
+      .map((option) => option.label.asString);
   });
 
   const selectedLabels = computed(() => {
     const selectedValues = question.currentState.value;
     return question.currentState.valueOptions
       .filter((option) => selectedValues.includes(option.value))
-      .map((option) => option.label.asString)
-      .join(', ');
+      .map((option) => option.label.asString);
   });
 
   const isRegion = (target: EventTarget): boolean => {

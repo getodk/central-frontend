@@ -249,8 +249,9 @@ const errorBannerDismissed = ref(false);
 const geolocationErrorMessage = ref<string | null>(null);
 const isFormEditMode = ref(false);
 provide(IS_FORM_EDIT_MODE, readonly(isFormEditMode));
-const { setLanguage, getLanguage, t } = useLocale(computed(() => state.value.root));
+const { setLanguage, getLanguage, t, formatList } = useLocale(computed(() => state.value.root));
 provide(TRANSLATE, t);
+provide(FORMAT_LIST, formatList);
 const { navigateToFirstViolation, navigateToNode } = useNavigationTarget(() => state.value.root);
 const AUTOSAVE_TIMEOUT = 1_000; // in millis
 

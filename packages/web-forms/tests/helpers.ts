@@ -1,4 +1,8 @@
-import { TRANSLATE, SUBMIT_PRESSED } from '@getodk/web-forms/lib/constants/injection-keys.ts';
+import {
+  FORMAT_LIST,
+  TRANSLATE,
+  SUBMIT_PRESSED,
+} from '@getodk/web-forms/lib/constants/injection-keys.ts';
 import type { AnyFunction } from '@getodk/common/types/helpers.d.ts';
 import type { RootNode } from '@getodk/xforms-engine';
 import { createInstance } from '@getodk/xforms-engine';
@@ -179,6 +183,7 @@ export const globalMountOptions: GlobalMountOptions = {
   provide: {
     [SUBMIT_PRESSED]: ref(false),
     [TRANSLATE]: (id: string) => id,
+    [FORMAT_LIST]: (items: readonly string[]) => items.join(', '),
   },
   stubs: {
     teleport: true,

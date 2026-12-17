@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useImageMap } from '@getodk/web-forms/components/common/image-map/useImageMap.ts';
 import MediaBlockBase from '@getodk/web-forms/components/common/media/MediaBlockBase.vue';
-import { TRANSLATE } from '@getodk/web-forms/lib/constants/injection-keys.ts';
-import type { Translate } from '@getodk/web-forms/lib/locale/useLocale.ts';
+import { FORMAT_LIST, TRANSLATE } from '@getodk/web-forms/lib/constants/injection-keys.ts';
+import type { FormatList, Translate } from '@getodk/web-forms/lib/locale/useLocale.ts';
 import type { SelectNode } from '@getodk/xforms-engine';
 import ProgressSpinner from 'primevue/progressspinner';
 import { inject, useTemplateRef } from 'vue';
@@ -11,6 +11,7 @@ const props = defineProps<{ readonly question: SelectNode }>();
 const emit = defineEmits<{ change: [value: string] }>();
 
 const t: Translate = inject(TRANSLATE)!;
+const formatList: FormatList = inject(FORMAT_LIST)!;
 const host = useTemplateRef<HTMLElement>('host');
 const imageMap = useImageMap(props.question, host);
 
@@ -53,11 +54,11 @@ const selectRegionWithKeyboard = (event: KeyboardEvent) => {
 
 		<template v-if="imageMap.svg != null">
 			<p v-if="imageMap.labelsWithoutRegion.length" class="image-map-missing-regions">
-				{{ t('image_map.missing_regions.error', { labels: imageMap.labelsWithoutRegion }) }}
+				{{ t('image_map.missing_regions.error', { labels: formatList(imageMap.labelsWithoutRegion) }) }}
 			</p>
 
 			<p v-if="imageMap.selectedLabels.length" class="image-map-selected">
-				{{ t('image_map.selected.label', { labels: imageMap.selectedLabels }) }}
+				{{ t('image_map.selected.label', { labels: formatList(imageMap.selectedLabels) }) }}
 			</p>
 		</template>
 	</div>
