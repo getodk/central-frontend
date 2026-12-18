@@ -79,6 +79,5 @@ describe('purify', () => {
     it('returns null when the file is not an SVG', () => {
       expect(imageMapSvg('not an image')).toBeNull();
     });
-
   });
 });
