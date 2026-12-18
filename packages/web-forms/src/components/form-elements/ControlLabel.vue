@@ -7,11 +7,15 @@ import type { AnyControlNode as QuestionNode } from '@getodk/xforms-engine';
 import { computed } from 'vue';
 import { labelId } from '@getodk/web-forms/lib/format/ids';
 
-const { question } = defineProps<{ question: QuestionNode }>();
+const { question, hideImage = false } = defineProps<{
+	question: QuestionNode;
+	// Only for the image map, which already shows the label's image.
+	hideImage?: boolean;
+}>();
 
 const text = computed(() => question.currentState.label?.formatted);
 const alt = computed(() => question.currentState.label?.asString ?? '');
-const image = computed(() => question.currentState.label?.imageSource);
+const image = computed(() => (hideImage ? undefined : question.currentState.label?.imageSource));
 const video = computed(() => question.currentState.label?.videoSource);
 const audio = computed(() => question.currentState.label?.audioSource);
 </script>

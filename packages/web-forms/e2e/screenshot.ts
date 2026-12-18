@@ -49,6 +49,11 @@ const hidePageScrollbars = (page: Page) => {
   });
 };
 
+// Some questions load late and push the ones below them down.
+const waitForLoadingSpinners = (page: Page) => {
+  return expect(page.locator('.async-loader-spinner')).toHaveCount(0);
+};
+
 const prepareCapture = async (page: Page) => {
   await hidePageScrollbars(page);
   await parkPointer(page);
@@ -89,6 +94,7 @@ const getScrollOffset = (page: Page) =>
 
 export const expectScreenshot = async (params: ScreenshotParams) => {
   const { page, locator, screenshotName, height, width } = params;
+  await waitForLoadingSpinners(page);
   await prepareCapture(page);
   await locator.scrollIntoViewIfNeeded();
   const firstBox = await getBox(locator, screenshotName);

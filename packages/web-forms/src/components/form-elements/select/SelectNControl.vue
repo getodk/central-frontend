@@ -2,6 +2,7 @@
 import ColumnarAppearance from '@getodk/web-forms/components/appearances/ColumnarAppearance.vue';
 import FieldListTable from '@getodk/web-forms/components/appearances/FieldListTable.vue';
 import UnsupportedAppearance from '@getodk/web-forms/components/appearances/UnsupportedAppearance.vue';
+import ImageMap from '@getodk/web-forms/components/common/image-map/ImageMap.vue';
 import CheckboxWidget from '@getodk/web-forms/components/common/CheckboxWidget.vue';
 import MultiselectDropdown from '@getodk/web-forms/components/common/MultiselectDropdown.vue';
 import ValidationMessage from '@getodk/web-forms/components/common/ValidationMessage.vue';
@@ -30,17 +31,26 @@ watchEffect(() => {
 		hasColumnsAppearance.value = appearances.some((appearance) => appearance.startsWith('columns'));
 	}
 });
+
+const toggleValue = (toggled: string) => {
+	const selected = props.question.currentState.value;
+	if (selected.includes(toggled)) {
+		props.question.selectValues(selected.filter((value) => value !== toggled));
+	} else {
+		props.question.selectValues([...selected, toggled]);
+	}
+};
 </script>
 
 <template>
-	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" />
+	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.mainAppearance === 'image-map'" />
 
 	<MultiselectDropdown
-		v-if="question.appearances.autocomplete || question.appearances.minimal"
+		v-if="question.mainAppearance === 'dropdown'"
 		:question="question"
 	/>
 
-	<FieldListTable v-else-if="hasFieldListRelatedAppearance" :class="{ 'select-with-images': isSelectWithImages }" :appearances="question.appearances">
+	<FieldListTable v-else-if="question.mainAppearance === 'field-list'" :class="{ 'select-with-images': isSelectWithImages }" :appearances="question.appearances">
 		<template #firstColumn>
 			<ControlText :question="question" />
 		</template>
@@ -49,12 +59,18 @@ watchEffect(() => {
 		</template>
 	</FieldListTable>
 
+	<ImageMap v-else-if="question.mainAppearance === 'image-map'" :question="question" @change="toggleValue">
+		<div class="default-appearance">
+			<CheckboxWidget :question="question" />
+		</div>
+	</ImageMap>
+
 	<ColumnarAppearance v-else-if="hasColumnsAppearance" :class="{ 'select-with-images': isSelectWithImages }" :appearances="question.appearances">
 		<CheckboxWidget :question="question" />
 	</ColumnarAppearance>
 
 	<template v-else>
-		<template v-if="question.appearances.map || question.appearances['image-map']">
+		<template v-if="question.appearances.map">
 			<UnsupportedAppearance
 				:appearance="[...question.appearances].toString()"
 				node-type="Select"

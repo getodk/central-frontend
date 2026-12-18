@@ -1,26 +1,13 @@
 <script setup lang="ts">
-import { FORM_MEDIA_CACHE, FORM_OPTIONS, TRANSLATE } from '@getodk/web-forms/lib/constants/injection-keys.ts';
-import type { FormOptions } from '@getodk/web-forms/lib/init/load-form-state.ts';
+import { FORM_ATTACHMENT_CACHE, TRANSLATE } from '@getodk/web-forms/lib/constants/injection-keys.ts';
 import type { Translate } from '@getodk/web-forms/lib/locale/useLocale.ts';
-import type {
-	JRResourceURL,
-	JRResourceURLString,
-} from '@getodk/common/jr-resources/JRResourceURL.ts';
+import {
+	AttachmentNotFoundError,
+	type FormAttachmentCache,
+	type ObjectURL,
+} from '@getodk/web-forms/lib/services/FormAttachmentCache.ts';
+import type { JRResourceURL } from '@getodk/common/jr-resources/JRResourceURL.ts';
 import { computed, inject, onWatcherCleanup, ref, watchEffect } from 'vue';
-
-type ObjectURL = `blob:${string}`;
-
-type MediaResponse = MediaResponseError | MediaResponseSuccess;
-
-interface MediaResponseSuccess {
-	ok: true;
-	image: ObjectURL;
-}
-
-interface MediaResponseError {
-	ok: false;
-	error: string;
-}
 
 const props = defineProps<{
 	readonly resourceUrl?: JRResourceURL;
@@ -28,11 +15,12 @@ const props = defineProps<{
 	readonly alt: string;
 	readonly brokenFileImage: string;
 	readonly variant?: 'fit-content' | 'full-width' | 'small-fixed';
+	// Shows this error in place of the media.
+	readonly error?: string;
 }>();
 
 const t: Translate = inject(TRANSLATE)!;
-const formOptions = inject<FormOptions>(FORM_OPTIONS);
-const mediaCache = inject<Map<JRResourceURLString, ObjectURL>>(FORM_MEDIA_CACHE, new Map());
+const attachmentCache = inject<FormAttachmentCache>(FORM_ATTACHMENT_CACHE);
 const loading = ref<boolean>(true);
 const mediaUrl = ref<string>('');
 const errorMessage = ref<string>('');
@@ -44,42 +32,30 @@ const brokenFileSrc = computed(() => {
 	return new URL(`../../../assets/images/${props.brokenFileImage}`, import.meta.url).href;
 });
 
-const fetchMedia = async (src?: JRResourceURL): Promise<MediaResponse> => {
-	if (src?.href == null || formOptions?.fetchFormAttachment == null) {
-		return { ok: false, error: t('media_block.fetch.error') };
+const getErrorMessage = (error: unknown, url: JRResourceURL): string => {
+	if (error instanceof AttachmentNotFoundError) {
+		return t('media_block.not_found.error', { file: url.href });
 	}
 
-	try {
-		const cache = mediaCache.get(src.href);
-
-		if (cache != null) {
-			return { ok: true, image: cache };
-		}
-
-		const response = await formOptions.fetchFormAttachment(src);
-		if (!response.ok || response.status !== 200) {
-			return { ok: false, error: t('media_block.not_found.error', { file: src.href }) };
-		}
-
-		const data = await response.blob();
-		const image = URL.createObjectURL(data) satisfies string as ObjectURL;
-		mediaCache.set(src.href, image);
-		return { ok: true, image };
-	} catch {
-		return { ok: false, error: t('media_block.unknown.error', { file: src.href }) };
-	}
+	return t('media_block.unknown.error', { file: url.href });
 };
 
 const loadMedia = async (url: JRResourceURL, signal: AbortSignal) => {
-	const response = await fetchMedia(url);
-	if (signal.aborted) {
-		// url has been modified since sending request
+	if (attachmentCache == null) {
+		handleError(t('media_block.fetch.error'));
 		return;
 	}
-	if (response.ok) {
-		setMedia(response.image);
-	} else {
-		handleError(response.error);
+
+	try {
+		const blob = await attachmentCache.getBlob(url);
+		// The url can change, or the question can be removed, while the file is downloading.
+		if (!signal.aborted) {
+			setMedia(attachmentCache.getObjectURL(blob));
+		}
+	} catch (error) {
+		if (!signal.aborted) {
+			handleError(getErrorMessage(error, url));
+		}
 	}
 };
 
@@ -98,6 +74,11 @@ const handleError = (error: string) => {
 watchEffect(() => {
 	loading.value = true;
 	errorMessage.value = '';
+
+	if (props.error != null) {
+		handleError(props.error);
+		return;
+	}
 
 	if (props.blobUrl != null) {
 		setMedia(props.blobUrl);

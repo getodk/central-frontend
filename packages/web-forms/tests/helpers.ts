@@ -1,4 +1,8 @@
-import { TRANSLATE, SUBMIT_PRESSED } from '@getodk/web-forms/lib/constants/injection-keys.ts';
+import {
+  FORMAT_LIST,
+  TRANSLATE,
+  SUBMIT_PRESSED,
+} from '@getodk/web-forms/lib/constants/injection-keys.ts';
 import type { AnyFunction } from '@getodk/common/types/helpers.d.ts';
 import type { RootNode } from '@getodk/xforms-engine';
 import { createInstance } from '@getodk/xforms-engine';
@@ -51,6 +55,7 @@ import citiesGeoJson from './fixtures/attachments/cities.geojson?url';
 
 import angry from './fixtures/attachments/angry.jpg?url';
 import apple from './fixtures/attachments/apple.jpg?url';
+import body from './fixtures/attachments/body.svg?url';
 import excited from './fixtures/attachments/excited.svg?url';
 import fastFood from './fixtures/attachments/fast-food.svg?url';
 import happy from './fixtures/attachments/happy.svg?url';
@@ -102,6 +107,7 @@ const attachments: Record<string, string> = {
   'jr://file/cities.geojson': citiesGeoJson,
   'jr://images/angry.jpg': angry,
   'jr://images/apple.jpg': apple,
+  'jr://images/body.svg': body,
   'jr://images/excited.svg': excited,
   'jr://images/fast-food.svg': fastFood,
   'jr://images/happy.svg': happy,
@@ -179,6 +185,7 @@ export const globalMountOptions: GlobalMountOptions = {
   provide: {
     [SUBMIT_PRESSED]: ref(false),
     [TRANSLATE]: (id: string) => id,
+    [FORMAT_LIST]: (items: readonly string[]) => items.join(', '),
   },
   stubs: {
     teleport: true,

@@ -1,0 +1,36 @@
+:host > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  touch-action: manipulation;
+}
+
+[data-odk-region] {
+  cursor: pointer;
+}
+
+:host(.disabled) [data-odk-region] {
+  cursor: default;
+}
+
+[data-odk-region]:focus {
+  outline: none;
+}
+
+[data-odk-region]:focus-visible {
+  outline: 2px solid var(--odk-primary-border-color);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  :host(:not(.disabled)) [data-odk-region]:hover {
+    opacity: 0.8;
+  }
+}
+
+/* A selected region is filled, except for its text and outline-only shapes. */
+[data-odk-selected]:not(g),
+[data-odk-selected] *:not(g, text, tspan, [data-odk-outline]) {
+  fill: var(--odk-primary-background-color) !important;
+}

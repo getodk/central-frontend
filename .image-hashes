@@ -25,6 +25,9 @@ packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/ge
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/geotrace-two-points-chromium.png:6877e13ea1dd4556ee8fbe3bcf87fbd6a151526c4b0634ed00ca13ae8677db70
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/geotrace-two-points-firefox.png:84b6fdf47727b9f767f10603ff4eaac4cdbf27f31bef0053c32b89e6255a5682
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/geotrace-two-points-webkit.png:8e3e77d4483eac8df913c550fdb655a2d709babadfe052aad4ddd2b2d9b929c1
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/image-map-selected-region-chromium.png:a7b938db486e8edd207c767e4614ea76ffc8c5f9d282bc846a499008919c2e69
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/image-map-selected-region-firefox.png:bf3c16725046deb5546287a59e52c4022b513160c13707096ea59d76c4e7aed9
+packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/image-map-selected-region-webkit.png:657242e3b3f5fcd2b66c5773691d80d39988b870ee6b9a18188f859ca223c9b0
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/map-layer-picker-chromium.png:f33104cef8644c478dce03e5402fc00ea22fe43b9cd4ce9341db056f242415fd
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/map-layer-picker-firefox.png:8cfc1ae1ec03271de49e1319a30642e4ff5a1213d59951f3e603edb72fd4052e
 packages/web-forms/e2e/test-cases/visual/all-question-types.test.ts-snapshots/map-layer-picker-webkit.png:521c7953587f89be0d16646a96f5f807f660ec896965468bd7e0c62e2d498302

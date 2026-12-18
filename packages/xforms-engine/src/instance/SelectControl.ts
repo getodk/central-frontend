@@ -5,6 +5,7 @@ import type { PageBoundary } from '../client/identity.ts';
 import type {
   SelectDefinition,
   SelectItem,
+  SelectMainAppearance,
   SelectNode,
   SelectNodeAppearances,
   SelectValueOptions,
@@ -103,6 +104,7 @@ export class SelectControl
   readonly nodeType = 'select';
   readonly selectType: SelectType;
   readonly appearances: SelectNodeAppearances;
+  readonly mainAppearance: SelectMainAppearance;
   readonly nodeOptions = null;
   readonly currentState: CurrentState<SelectControlStateSpec>;
 
@@ -117,6 +119,7 @@ export class SelectControl
 
     this.appearances = definition.bodyElement.appearances;
     this.selectType = definition.bodyElement.type;
+    this.mainAppearance = this.getMainAppearance();
     this.attributeState = createAttributeState(this.scope);
 
     const valueOptions = createItemCollection(this);
@@ -178,6 +181,27 @@ export class SelectControl
     this.state = state;
     this.engineState = state.engineState;
     this.currentState = state.currentState;
+  }
+
+  // When appearances are combined, the first match is the one shown.
+  private getMainAppearance(): SelectMainAppearance {
+    const { appearances, selectType } = this;
+    if (appearances.autocomplete || appearances.minimal) {
+      return 'dropdown';
+    }
+    if (selectType === 'select1' && appearances.likert) {
+      return 'likert';
+    }
+    if (selectType === 'select1' && appearances.map) {
+      return 'map';
+    }
+    if (appearances.label || appearances['list-nolabel'] || appearances.list) {
+      return 'field-list';
+    }
+    if (appearances['image-map']) {
+      return 'image-map';
+    }
+    return 'default';
   }
 
   /**

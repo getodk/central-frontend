@@ -217,6 +217,17 @@ describe('useLocale', () => {
     });
   });
 
+  it.each([
+    ['en', 'Head, Body, Arm'],
+    ['es', 'Head, Body y Arm'],
+  ])('formats a list for the language when it is %s', async (localeCode, expected) => {
+    const { getLocale } = mountLocale(makeFormRef([makeLanguage('Language', localeCode)]));
+
+    await vi.waitFor(() => {
+      expect(getLocale().formatList(['Head', 'Body', 'Arm'])).toBe(expected);
+    });
+  });
+
   describe('normalizeMessages - empty string handling', () => {
     it('does not include empty translated strings', () => {
       const result = normalizeMessages({ 'odk_web_forms.submit.label': { string: '' } });

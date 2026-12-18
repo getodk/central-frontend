@@ -9,6 +9,7 @@ import enRaw from '../../../locales/strings_en.json';
 
 export type TranslateValues = NonNullable<Parameters<IntlShape['formatMessage']>[1]>;
 export type Translate = (id: string, values?: TranslateValues) => string;
+export type FormatList = (items: readonly string[]) => string;
 type TransifexTranslation = Record<string, string | { string: string }>;
 type ICUMessage = Record<string, string>;
 
@@ -246,5 +247,9 @@ export const useLocale = (formRef: Ref<RootNode | null>) => {
 
   const t: Translate = (id, values) => currentIntl.value.formatMessage({ id }, values) as string;
 
-  return { setLanguage, getLanguage, t };
+  const formatList: FormatList = (items) => {
+    return currentIntl.value.formatList(items, { style: 'narrow' });
+  };
+
+  return { setLanguage, getLanguage, t, formatList };
 };

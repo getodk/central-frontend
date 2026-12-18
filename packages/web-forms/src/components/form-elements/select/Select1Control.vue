@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import ColumnarAppearance from '@getodk/web-forms/components/appearances/ColumnarAppearance.vue';
 import FieldListTable from '@getodk/web-forms/components/appearances/FieldListTable.vue';
-import UnsupportedAppearance from '@getodk/web-forms/components/appearances/UnsupportedAppearance.vue';
+import ImageMap from '@getodk/web-forms/components/common/image-map/ImageMap.vue';
 import LikertWidget from '@getodk/web-forms/components/common/LikertWidget.vue';
 import AsyncMap from '@getodk/web-forms/components/common/map/AsyncMap.vue';
 import RadioButton from '@getodk/web-forms/components/common/RadioButton.vue';
@@ -65,23 +65,23 @@ watchEffect(() => {
 </script>
 
 <template>
-	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" />
+	<ControlText v-if="!hasFieldListRelatedAppearance" :question="question" :hide-image="question.mainAppearance === 'image-map'" />
 
 	<SearchableDropdown
-		v-if="question.appearances.autocomplete || question.appearances.minimal"
+		v-if="question.mainAppearance === 'dropdown'"
 		:question="question"
 		@change="saveSelection"
 	/>
 
 	<LikertWidget
-		v-else-if="question.appearances.likert"
+		v-else-if="question.mainAppearance === 'likert'"
 		:class="{ 'select-with-images': isSelectWithImages }"
 		:question="question"
 		@change="saveSelection"
 	/>
 
 	<AsyncMap
-		v-else-if="question.appearances.map"
+		v-else-if="question.mainAppearance === 'map'"
 		:features="question.currentState.valueOptions"
 		:mode="MODES.SELECT"
 		:saved-feature-value="savedFeatureValue"
@@ -90,7 +90,7 @@ watchEffect(() => {
 	/>
 
 	<FieldListTable
-		v-else-if="hasFieldListRelatedAppearance"
+		v-else-if="question.mainAppearance === 'field-list'"
 		:class="{ 'select-with-images': isSelectWithImages }"
 		:appearances="question.appearances"
 	>
@@ -102,6 +102,12 @@ watchEffect(() => {
 		</template>
 	</FieldListTable>
 
+	<ImageMap v-else-if="question.mainAppearance === 'image-map'" :question="question" @change="saveSelection">
+		<div class="default-appearance">
+			<RadioButton :question="question" @change="saveSelection" />
+		</div>
+	</ImageMap>
+
 	<ColumnarAppearance
 		v-else-if="hasColumnsAppearance"
 		:class="{ 'select-with-images': isSelectWithImages }"
@@ -110,17 +116,9 @@ watchEffect(() => {
 		<RadioButton :question="question" @change="saveSelection" />
 	</ColumnarAppearance>
 
-	<template v-else>
-		<template v-if="question.appearances['image-map']">
-			<UnsupportedAppearance
-				:appearance="[...question.appearances].toString()"
-				node-type="Select1"
-			/>
-		</template>
-		<div class="default-appearance">
-			<RadioButton :question="question" @change="saveSelection" />
-		</div>
-	</template>
+	<div v-else class="default-appearance">
+		<RadioButton :question="question" @change="saveSelection" />
+	</div>
 
 	<ValidationMessage
 		:violation="question.validationState.violation"
