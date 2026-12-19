@@ -46,7 +46,7 @@ describe('GeoJson Parsers', () => {
               odk_label: 'Point 1',
               odk_value: 'point1',
               odk_geometry: '40.7128 -74.0060 100 5',
-              'odk_marker-color': '#ff0000',
+              odk_marker_color: '#ff0000',
             },
           },
         ],
@@ -85,7 +85,8 @@ describe('GeoJson Parsers', () => {
     it('converts an ODK trace to a GeoJSON LineString feature', () => {
       const odkFeatures: SelectItem[] = [
         createSelectItem('trace1', 'Trace 1', '40.7128 -74.0060;40.7129 -74.0061 0 25', [
-          ['stroke', '#0000ff'],
+          ['stroke', '00F'],
+          ['stroke-width', '2.5'],
         ]),
       ];
 
@@ -109,6 +110,7 @@ describe('GeoJson Parsers', () => {
               odk_value: 'trace1',
               odk_geometry: '40.7128 -74.0060;40.7129 -74.0061 0 25',
               odk_stroke: '#0000ff',
+              odk_stroke_width: 2.5,
             },
           },
         ],
@@ -117,13 +119,17 @@ describe('GeoJson Parsers', () => {
       expect(orderedExtraPropsMap).toEqual(new Map());
     });
 
-    it('converts an ODK shape to a GeoJSON Polygon feature', () => {
+    it('converts an ODK shape to a GeoJSON Polygon feature and drops invalid styles', () => {
       const odkFeatures: SelectItem[] = [
         createSelectItem(
           'shape1',
           'Shape 1',
           '40.7128 -74.0060 1300;40.7129 -74.0061 1400 6;40.7128 -74.0060',
-          [['fill', '#00ff00']]
+          [
+            ['fill', '#00ff00'],
+            ['stroke', '#12345'],
+            ['stroke-width', '-1'],
+          ]
         ),
       ];
 
@@ -149,7 +155,7 @@ describe('GeoJson Parsers', () => {
               odk_label: 'Shape 1',
               odk_value: 'shape1',
               odk_geometry: '40.7128 -74.0060 1300;40.7129 -74.0061 1400 6;40.7128 -74.0060',
-              odk_fill: '#00ff00',
+              odk_fill: 'rgba(0, 255, 0, 0.8)',
             },
           },
         ],
@@ -279,7 +285,7 @@ describe('GeoJson Parsers', () => {
               odk_label: 'Point 1',
               odk_value: 'point1',
               odk_geometry: '40.7128 -74.0060 100 5',
-              'odk_marker-color': '#ff0000',
+              odk_marker_color: '#ff0000',
             },
           },
         ],
@@ -369,7 +375,7 @@ describe('GeoJson Parsers', () => {
               odk_label: '',
               odk_value: 'point1',
               odk_geometry: '40.7128 -74.0060 100 5',
-              'odk_marker-color': '#ff0000',
+              odk_marker_color: '#ff0000',
             },
           },
         ],
@@ -435,7 +441,7 @@ describe('GeoJson Parsers', () => {
               odk_label: 'Point 1',
               odk_value: 'point1',
               odk_geometry: '40.7128 -74.0060',
-              'odk_marker-color': '#ff0000',
+              odk_marker_color: '#ff0000',
             },
           },
         ],
@@ -467,7 +473,7 @@ describe('GeoJson Parsers', () => {
               odk_label: 'Point 1',
               odk_value: 'point1',
               odk_geometry: '40.7128   -74.0060  100  5',
-              'odk_marker-color': '#ff0000',
+              odk_marker_color: '#ff0000',
             },
           },
         ],
@@ -515,7 +521,7 @@ describe('GeoJson Parsers', () => {
               odk_label: 'Point 1',
               odk_value: 'point1',
               odk_geometry: '40.7128 -74.0060 100 5',
-              'odk_marker-color': '#ff0000',
+              odk_marker_color: '#ff0000',
             },
           },
           {
@@ -550,7 +556,7 @@ describe('GeoJson Parsers', () => {
               odk_label: 'Shape 1',
               odk_value: 'shape1',
               odk_geometry: '40.7128 -74.0060 100 5;40.7129 -74.0061 0 0;40.7128 -74.0060 0 12',
-              odk_fill: '#00ff00',
+              odk_fill: 'rgba(0, 255, 0, 0.8)',
             },
           },
         ],

@@ -18,8 +18,11 @@ import {
 import {
   getDrawStyles,
   getSavedStyles,
+  getScaleStrokeColor,
   getSelectedStyles,
   getUnselectedStyles,
+  SAVED_STROKE_PROPERTY,
+  SELECTED_STROKE_PROPERTY,
 } from '@getodk/web-forms/components/common/map/map-styles.ts';
 import {
   FEATURE_ID_PROPERTY,
@@ -153,7 +156,12 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
       ...getSelectedStyles(FEATURE_ID_PROPERTY, SELECTED_ID_PROPERTY, SAVED_ID_PROPERTY),
       ...getSavedStyles(FEATURE_ID_PROPERTY, SAVED_ID_PROPERTY),
     ],
-    variables: { [SAVED_ID_PROPERTY]: '', [SELECTED_ID_PROPERTY]: '' },
+    variables: {
+      [SAVED_ID_PROPERTY]: '',
+      [SELECTED_ID_PROPERTY]: '',
+      [SAVED_STROKE_PROPERTY]: getScaleStrokeColor(),
+      [SELECTED_STROKE_PROPERTY]: getScaleStrokeColor(),
+    },
   });
 
   const initMap = (

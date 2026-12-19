@@ -1,4 +1,7 @@
-import { getReferenceStyle } from '@getodk/web-forms/components/common/map/map-styles.ts';
+import {
+  getReferenceStyle,
+  setReferenceColors,
+} from '@getodk/web-forms/components/common/map/map-styles.ts';
 import { DEFAULT_GEOJSON_PROJECTION } from '@getodk/web-forms/components/common/map/useMapViewControls.ts';
 import type { FeatureCollection } from 'geojson';
 import type { Map } from 'ol';
@@ -28,6 +31,7 @@ export function useReferenceLayer(mapInstance: Map): UseReferenceLayer {
       featureProjection: mapInstance.getView().getProjection(),
     });
 
+    features.forEach((feature) => setReferenceColors(feature));
     referenceSource.clear(true);
     referenceSource.addFeatures(features);
   };

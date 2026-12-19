@@ -22,6 +22,10 @@ const RESERVED_MAP_PROPERTIES = [
   '__branchId',
 ];
 
+const HEX_COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const HEX_RADIX = 16;
+const FILL_OPACITY = 0.8;
+
 type Coordinates = [longitude: number, latitude: number];
 
 type ODKFeature = ReferenceGeometryItem | SelectItem | string;
@@ -110,6 +114,50 @@ export const parseGeoJSONGeometry = (coords: string): Geometry | undefined => {
   }
 };
 
+const parseColor = (value: string, opacity?: number) => {
+  const hex = HEX_COLOR.exec(value)?.[1];
+  if (!hex) {
+    return;
+  }
+
+  const digits = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex;
+  if (opacity === undefined) {
+    return `#${digits.toLowerCase()}`;
+  }
+
+  const red = parseInt(digits.slice(0, 2), HEX_RADIX);
+  const green = parseInt(digits.slice(2, 4), HEX_RADIX);
+  const blue = parseInt(digits.slice(4, 6), HEX_RADIX);
+  return `rgba(${red}, ${green}, ${blue}, ${opacity})`;
+};
+
+const parseStrokeWidth = (value: string) => {
+  const width = Number(value);
+  if (value === '' || !Number.isFinite(width) || width < 0) {
+    return;
+  }
+  return width;
+};
+
+/**
+ * Returns the value in the type the map needs. An invalid style value returns undefined.
+ */
+const parseReservedProperty = (key: string, value: string) => {
+  if (key === 'stroke') {
+    return parseColor(value);
+  }
+
+  if (key === 'fill') {
+    return parseColor(value, FILL_OPACITY);
+  }
+
+  if (key === 'stroke-width') {
+    return parseStrokeWidth(value);
+  }
+
+  return value;
+};
+
 const normalizeODKFeature = (odkFeature: ODKFeature) => {
   const feature =
     typeof odkFeature === 'string' ? { geometry: odkFeature, properties: [] } : odkFeature;
@@ -136,14 +184,19 @@ export const createFeatureCollectionAndProps = (odkFeatures: readonly ODKFeature
     const normalizedFeature = normalizeODKFeature(odkFeature);
 
     const orderedProps: Array<[string, string]> = [];
-    const reservedProps: Record<string, string> = {
+    const reservedProps: Record<string, number | string> = {
       [PROPERTY_PREFIX + 'label']: normalizedFeature.label,
       [PROPERTY_PREFIX + 'value']: normalizedFeature.value,
     };
 
     normalizedFeature.properties.forEach(([key = '', value = '']) => {
       if (RESERVED_MAP_PROPERTIES.includes(key)) {
-        reservedProps[PROPERTY_PREFIX + key] ??= value.trim();
+        // WebGL style rules cannot read a property with a hyphen in its name.
+        const propName = PROPERTY_PREFIX + key.replace('-', '_');
+        const parsedValue = parseReservedProperty(key, value.trim());
+        if (parsedValue !== undefined) {
+          reservedProps[propName] ??= parsedValue;
+        }
       } else {
         orderedProps.push([key, value.trim()]);
       }
@@ -154,7 +207,7 @@ export const createFeatureCollectionAndProps = (odkFeatures: readonly ODKFeature
     }
 
     const geometry = reservedProps[PROPERTY_PREFIX + 'geometry'];
-    if (!geometry?.length) {
+    if (typeof geometry !== 'string' || !geometry.length) {
       // eslint-disable-next-line no-console -- Skip silently to match Collect behaviour.
       console.warn(`Missing or empty geometry for option: ${normalizedFeature.value}`);
       return;

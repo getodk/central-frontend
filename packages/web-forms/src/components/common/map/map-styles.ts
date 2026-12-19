@@ -1,4 +1,5 @@
 import type { Coordinate } from 'ol/coordinate';
+import type Feature from 'ol/Feature';
 import type { FeatureLike } from 'ol/Feature';
 import { LineString, MultiPoint, Point, type Polygon } from 'ol/geom';
 import { Fill, Stroke, Style } from 'ol/style';
@@ -20,6 +21,21 @@ const DEFAULT_STROKE_WIDTH = 4;
 const REFERENCE_COLOR = '#5e5284';
 const REFERENCE_FILL_COLOR = 'rgba(223, 220, 230, 0.8)';
 const CLEAR_STROKE_COLOR = '#ffffff';
+const SCALE_STROKE_COLOR = '#3399cc'; // TODO CHECK COLOR
+
+const STROKE_PROPERTY = 'odk_stroke';
+const STROKE_WIDTH_PROPERTY = 'odk_stroke_width';
+const FILL_PROPERTY = 'odk_fill';
+export const SELECTED_STROKE_PROPERTY = 'odk_selected_stroke';
+export const SAVED_STROKE_PROPERTY = 'odk_saved_stroke';
+
+const FEATURE_STROKE_WIDTH = [
+  'case',
+  ['has', STROKE_WIDTH_PROPERTY],
+  ['get', STROKE_WIDTH_PROPERTY],
+  DEFAULT_STROKE_WIDTH,
+];
+const SCALE_STROKE_WIDTH = ['*', FEATURE_STROKE_WIDTH, 1.5];
 
 const ICON_ANCHOR = {
   'icon-anchor': [0.5, 0.95],
@@ -40,9 +56,9 @@ const SAVED_POINT_STYLE = {
 };
 
 const DEFAULT_FEATURE_STYLE = {
-  'stroke-width': DEFAULT_STROKE_WIDTH,
-  'stroke-color': DEFAULT_STROKE_COLOR,
-  'fill-color': DEFAULT_POLYGON_FILL_COLOR,
+  'stroke-width': FEATURE_STROKE_WIDTH,
+  'stroke-color': ['get', STROKE_PROPERTY],
+  'fill-color': ['get', FILL_PROPERTY],
 };
 
 const SCALE_POINT_STYLE = {
@@ -56,8 +72,14 @@ const SCALE_SAVED_POINT_STYLE = {
   'icon-src': mapSavedLocationIcon,
 };
 
-const SCALE_FEATURE_STYLE = {
-  'stroke-width': 6,
+const SCALE_SELECTED_FEATURE_STYLE = {
+  'stroke-width': SCALE_STROKE_WIDTH,
+  'stroke-color': ['var', SELECTED_STROKE_PROPERTY],
+};
+
+const SCALE_SAVED_FEATURE_STYLE = {
+  'stroke-width': SCALE_STROKE_WIDTH,
+  'stroke-color': ['var', SAVED_STROKE_PROPERTY],
 };
 
 const BLUE_GLOW_COLOR = 'rgba(171, 220, 234, 0.7)'; // odk-blue-200
@@ -69,14 +91,15 @@ const BLUE_GLOW_POINT_STYLE = {
 };
 
 const OUTLINE_STROKE_WIDTH = 20;
+const GLOW_STROKE_WIDTH = ['+', SCALE_STROKE_WIDTH, 14];
 const BLUE_GLOW_FEATURE_STYLE = {
-  'stroke-width': OUTLINE_STROKE_WIDTH,
+  'stroke-width': GLOW_STROKE_WIDTH,
   'stroke-color': BLUE_GLOW_COLOR,
   'fill-color': 'transparent',
 };
 
 const GREEN_GLOW_FEATURE_STYLE = {
-  'stroke-width': OUTLINE_STROKE_WIDTH,
+  'stroke-width': GLOW_STROKE_WIDTH,
   'stroke-color': 'rgba(34, 197, 94, 0.6)',
   'fill-color': 'transparent',
 };
@@ -84,7 +107,12 @@ const GREEN_GLOW_FEATURE_STYLE = {
 // Increases the clickable area of the Line feature.
 const LINE_HIT_TOLERANCE_COLOR = 'rgba(255, 255, 255, 0.1)';
 const LINE_HIT_TOLERANCE = {
-  'stroke-width': OUTLINE_STROKE_WIDTH,
+  'stroke-width': [
+    'case',
+    ['>', FEATURE_STROKE_WIDTH, OUTLINE_STROKE_WIDTH],
+    FEATURE_STROKE_WIDTH,
+    OUTLINE_STROKE_WIDTH,
+  ],
   'stroke-color': LINE_HIT_TOLERANCE_COLOR,
 };
 
@@ -101,9 +129,9 @@ const getCircleStyle = (fillColor: string, strokeColor: string, radius = 8, stro
 };
 
 const REFERENCE_FEATURE_STYLE = {
-  'stroke-width': DEFAULT_STROKE_WIDTH,
-  'stroke-color': REFERENCE_COLOR,
-  'fill-color': REFERENCE_FILL_COLOR,
+  'stroke-width': FEATURE_STROKE_WIDTH,
+  'stroke-color': ['get', STROKE_PROPERTY],
+  'fill-color': ['get', FILL_PROPERTY],
   'circle-radius': 8,
   'circle-fill-color': REFERENCE_COLOR,
   'circle-stroke-color': CLEAR_STROKE_COLOR,
@@ -112,6 +140,39 @@ const REFERENCE_FEATURE_STYLE = {
 
 export function getReferenceStyle(): FlatStyle {
   return REFERENCE_FEATURE_STYLE;
+}
+
+const setMissingColors = (feature: Feature, strokeColor: string, fillColor: string) => {
+  if (!feature.get(STROKE_PROPERTY)) {
+    feature.set(STROKE_PROPERTY, strokeColor, true);
+  }
+
+  if (!feature.get(FILL_PROPERTY)) {
+    feature.set(FILL_PROPERTY, fillColor, true);
+  }
+};
+
+/**
+ * A style rule cannot tell that a color is missing, so the default goes on the feature.
+ */
+export function setDefaultColors(feature: Feature): void {
+  setMissingColors(feature, DEFAULT_STROKE_COLOR, DEFAULT_POLYGON_FILL_COLOR);
+}
+
+export function setReferenceColors(feature: Feature): void {
+  setMissingColors(feature, REFERENCE_COLOR, REFERENCE_FILL_COLOR);
+}
+
+/**
+ * Returns the color of the wider line drawn on top of a selected or saved feature.
+ */
+export function getScaleStrokeColor(feature?: Feature): string {
+  const strokeColor = feature?.get(STROKE_PROPERTY) as string | undefined;
+  if (!strokeColor || strokeColor === DEFAULT_STROKE_COLOR) {
+    return SCALE_STROKE_COLOR;
+  }
+
+  return strokeColor;
 }
 
 const makeFilter = (types: string[], additionalFilters: unknown[]) => {
@@ -161,7 +222,7 @@ export function getSelectedStyles(
     },
     {
       filter: makeFilter(['LineString', 'Polygon'], filters),
-      style: [BLUE_GLOW_FEATURE_STYLE, DEFAULT_FEATURE_STYLE, SCALE_FEATURE_STYLE],
+      style: [BLUE_GLOW_FEATURE_STYLE, DEFAULT_FEATURE_STYLE, SCALE_SELECTED_FEATURE_STYLE],
     },
   ];
 }
@@ -176,7 +237,7 @@ export function getSavedStyles(featureIdProp: string, savedPropName: string): Ru
     },
     {
       filter: makeFilter(['LineString', 'Polygon'], [filter]),
-      style: [GREEN_GLOW_FEATURE_STYLE, DEFAULT_FEATURE_STYLE, SCALE_FEATURE_STYLE],
+      style: [GREEN_GLOW_FEATURE_STYLE, DEFAULT_FEATURE_STYLE, SCALE_SAVED_FEATURE_STYLE],
     },
   ];
 }
