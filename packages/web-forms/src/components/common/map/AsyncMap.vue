@@ -63,6 +63,10 @@ const save = (value: string | undefined) => emit('save', value);
 			:reference-features="referenceFeatures"
 			:disabled="disabled"
 			@save="save"
-		/>
+		>
+			<template #full-screen-message>
+				<slot name="full-screen-message" />
+			</template>
+		</component>
 	</AsyncLoader>
 </template>

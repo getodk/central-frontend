@@ -87,7 +87,11 @@ watchEffect(() => {
 		:saved-feature-value="savedFeatureValue"
 		:disabled="question.currentState.readonly"
 		@save="saveSelection"
-	/>
+	>
+		<template #full-screen-message>
+			<ValidationMessage :violation="question.validationState.violation" :add-placeholder="false" />
+		</template>
+	</AsyncMap>
 
 	<FieldListTable
 		v-else-if="question.mainAppearance === 'field-list'"
