@@ -19,6 +19,10 @@
     "string": "Undo last action",
     "developer_comment": "Aria-label/description for the control button that undoes the last action. Shared across the canvas and map components."
   },
+  "common_actions.dismiss_message.description": {
+    "string": "Dismiss message",
+    "developer_comment": "Aria-label/description for the button that closes an error message."
+  },
   "common_actions.open_info.description": {
     "string": "Show information of actions",
     "developer_comment": "Aria-label/description for the control button that opens the info dialog listing available actions. Shared across the canvas and map components."
