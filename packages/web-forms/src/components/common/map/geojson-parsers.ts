@@ -4,7 +4,7 @@
  *
  * This file is for GeoJSON logic, which should not use OpenLayers types directly.
  */
-import type { SelectItem } from '@getodk/xforms-engine';
+import type { ReferenceGeometryItem, SelectItem } from '@getodk/xforms-engine';
 import type { Feature, FeatureCollection, Geometry, LineString, Point, Polygon } from 'geojson';
 
 const PROPERTY_PREFIX = 'odk_'; // Avoids conflicts with OpenLayers (for example, geometry).
@@ -23,6 +23,8 @@ const RESERVED_MAP_PROPERTIES = [
 ];
 
 type Coordinates = [longitude: number, latitude: number];
+
+type ODKFeature = ReferenceGeometryItem | SelectItem | string;
 
 // Longitude is first for GeoJSON and latitude is second.
 export const toGeoJsonCoordinateArray = (
@@ -108,24 +110,25 @@ export const parseGeoJSONGeometry = (coords: string): Geometry | undefined => {
   }
 };
 
-const normalizeODKFeature = (odkFeature: SelectItem | string) => {
-  if (typeof odkFeature === 'string') {
+const normalizeODKFeature = (odkFeature: ODKFeature) => {
+  const feature =
+    typeof odkFeature === 'string' ? { geometry: odkFeature, properties: [] } : odkFeature;
+
+  if ('geometry' in feature) {
     return {
-      label: odkFeature,
-      value: odkFeature,
-      properties: [['geometry', odkFeature]],
+      label: feature.geometry,
+      value: feature.geometry,
+      properties: [['geometry', feature.geometry], ...feature.properties],
     };
   }
 
   return {
-    ...odkFeature,
-    label: odkFeature.label?.asString,
+    ...feature,
+    label: feature.label?.asString,
   };
 };
 
-export const createFeatureCollectionAndProps = (
-  odkFeatures: ReadonlyArray<SelectItem | string> | undefined
-) => {
+export const createFeatureCollectionAndProps = (odkFeatures: readonly ODKFeature[] | undefined) => {
   const orderedExtraPropsMap = new Map<string, Array<[key: string, value: string]>>();
   const features: Feature[] = [];
 

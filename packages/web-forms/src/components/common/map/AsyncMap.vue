@@ -10,7 +10,7 @@ import { loadMapBlock, type MapBlockComponent } from '@getodk/web-forms/componen
 import AsyncLoader from '@getodk/web-forms/components/common/AsyncLoader.vue';
 import { TRANSLATE } from '@getodk/web-forms/lib/constants/injection-keys.ts';
 import type { Translate } from '@getodk/web-forms/lib/locale/useLocale.ts';
-import type { SelectItem } from '@getodk/xforms-engine';
+import type { ReferenceGeometryItem, SelectItem } from '@getodk/xforms-engine';
 import { computed, inject, shallowRef } from 'vue';
 
 interface AsyncMapProps {
@@ -19,7 +19,7 @@ interface AsyncMapProps {
 	singleFeatureType?: SingleFeatureType;
 	mode: Mode;
 	savedFeatureValue: SelectItem | string | undefined;
-	referenceGeometry?: readonly string[] | null;
+	referenceGeometry?: readonly ReferenceGeometryItem[] | null;
 }
 
 const props = defineProps<AsyncMapProps>();
