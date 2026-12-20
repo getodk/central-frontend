@@ -3,7 +3,9 @@ import {
   SINGLE_FEATURE_TYPES,
   type SingleFeatureType,
 } from '@getodk/web-forms/components/common/map/getModeConfig.ts';
+import { useMarkerSprites } from '@getodk/web-forms/components/common/map/useMarkerSprites.ts';
 import {
+  getMultiFeatureStyles,
   getScaleStrokeColor,
   SAVED_STROKE_PROPERTY,
   SELECTED_STROKE_PROPERTY,
@@ -63,6 +65,14 @@ export function useMapFeatures(
 ): UseMapFeatures {
   const selectedFeature = shallowRef<Feature | undefined>();
   const savedFeature = shallowRef<Feature | undefined>();
+  const markerSprites = useMarkerSprites(multiFeatureLayer, (spriteSheetSrc) => {
+    return getMultiFeatureStyles(
+      FEATURE_ID_PROPERTY,
+      SELECTED_ID_PROPERTY,
+      SAVED_ID_PROPERTY,
+      spriteSheetSrc
+    );
+  });
 
   const createFeatureFromGeoJSON = (geoJsonFeature: GeoJsonFeature): Feature | undefined => {
     const feature: Feature | Feature[] = new GeoJSON().readFeature(geoJsonFeature, {
@@ -119,7 +129,9 @@ export function useMapFeatures(
         feature.set(FEATURE_ID_PROPERTY, crypto.randomUUID());
       }
       setDefaultColors(feature);
+      markerSprites.setPinSprite(feature);
     });
+    markerSprites.showNewSprites();
 
     source.addFeatures(features);
     viewControls.fitToAllFeatures(source);

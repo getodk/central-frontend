@@ -1,5 +1,6 @@
 import {
   getDrawStyles,
+  getMultiFeatureStyles,
   getPhantomPointStyle,
   getSavedStyles,
   getScaleStrokeColor,
@@ -19,6 +20,7 @@ describe('Map Styles', () => {
   const savedPropName = 'savedId';
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const iconMock: string = expect.any(String);
+  const hasNoSprite = ['!', ['has', 'odk_sprite_x']];
   const featureStrokeWidth = ['case', ['has', 'odk_stroke_width'], ['get', 'odk_stroke_width'], 4];
 
   it('returns style rules for unselected state', () => {
@@ -34,6 +36,7 @@ describe('Map Styles', () => {
         ['in', ['geometry-type'], ['literal', ['Point']]],
         ['!=', ['get', 'id'], ['var', 'selectedId']],
         ['!=', ['get', 'id'], ['var', 'savedId']],
+        hasNoSprite,
       ],
       style: {
         'icon-src': iconMock,
@@ -86,6 +89,7 @@ describe('Map Styles', () => {
         ['in', ['geometry-type'], ['literal', ['Point']]],
         ['==', ['get', 'id'], ['var', 'selectedId']],
         ['!=', ['get', 'id'], ['var', 'savedId']],
+        hasNoSprite,
       ],
       style: [
         {
@@ -146,6 +150,7 @@ describe('Map Styles', () => {
         'all',
         ['in', ['geometry-type'], ['literal', ['Point']]],
         ['==', ['get', 'id'], ['var', 'savedId']],
+        hasNoSprite,
       ],
       style: [
         {
@@ -197,6 +202,52 @@ describe('Map Styles', () => {
           'stroke-color': ['var', 'odk_saved_stroke'],
         },
       ],
+    });
+  });
+
+  it('adds a sprite rule for each state when there is a sprite sheet', () => {
+    const styles = getMultiFeatureStyles(featureIdProp, selectedPropName, savedPropName);
+    const stylesWithImage = getMultiFeatureStyles(
+      featureIdProp,
+      selectedPropName,
+      savedPropName,
+      'image-src'
+    );
+
+    const markerRuleIndexes = [3, 6, 9];
+    const isMarkerRule = (index: number) => markerRuleIndexes.includes(index);
+
+    expect(stylesWithImage.filter((_, index) => !isMarkerRule(index))).toEqual(styles);
+    expect(markerRuleIndexes.map((index) => stylesWithImage[index]?.filter)).toEqual([
+      [
+        'all',
+        ['in', ['geometry-type'], ['literal', ['Point']]],
+        ['has', 'odk_sprite_x'],
+        ['!=', ['get', 'id'], ['var', 'selectedId']],
+        ['!=', ['get', 'id'], ['var', 'savedId']],
+      ],
+      [
+        'all',
+        ['in', ['geometry-type'], ['literal', ['Point']]],
+        ['has', 'odk_sprite_x'],
+        ['==', ['get', 'id'], ['var', 'selectedId']],
+        ['!=', ['get', 'id'], ['var', 'savedId']],
+      ],
+      [
+        'all',
+        ['in', ['geometry-type'], ['literal', ['Point']]],
+        ['has', 'odk_sprite_x'],
+        ['==', ['get', 'id'], ['var', 'savedId']],
+      ],
+    ]);
+    expect(stylesWithImage.at(-1)?.style).toEqual({
+      'icon-src': 'image-src',
+      'icon-size': [86, 84],
+      'icon-offset': ['array', ['get', 'odk_saved_sprite_x'], ['get', 'odk_saved_sprite_y']],
+      'icon-scale': [60 / 86, 60 / 84],
+      'icon-anchor': [0.5, 0.95],
+      'icon-anchor-x-units': 'fraction',
+      'icon-anchor-y-units': 'fraction',
     });
   });
 

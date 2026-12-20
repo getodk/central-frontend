@@ -26,7 +26,8 @@ describe('GeoJson Parsers', () => {
     it('converts a single ODK point to a GeoJSON Point feature', () => {
       const odkFeatures: SelectItem[] = [
         createSelectItem('point1', 'Point 1', '40.7128 -74.0060 100 5', [
-          ['marker-color', '#ff0000'],
+          ['marker-color', 'F00'],
+          ['marker-symbol', 'abc'],
         ]),
       ];
 
@@ -47,6 +48,7 @@ describe('GeoJson Parsers', () => {
               odk_value: 'point1',
               odk_geometry: '40.7128 -74.0060 100 5',
               odk_marker_color: '#ff0000',
+              odk_marker_symbol: 'A',
             },
           },
         ],

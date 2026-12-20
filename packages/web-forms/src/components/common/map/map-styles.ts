@@ -4,10 +4,22 @@ import type { FeatureLike } from 'ol/Feature';
 import { LineString, MultiPoint, Point, type Polygon } from 'ol/geom';
 import { Fill, Stroke, Style } from 'ol/style';
 import CircleStyle from 'ol/style/Circle';
-import type { FlatStyle, Rule } from 'ol/style/flat';
-import mapLocationIcon from '@getodk/web-forms/assets/images/map-location.svg';
-import mapSavedLocationIcon from '@getodk/web-forms/assets/images/map-saved-location.svg';
+import type { Rule } from 'ol/style/flat';
 import type { StyleFunction } from 'ol/style/Style';
+import { STYLE_PROPERTY } from '@getodk/web-forms/components/common/map/geojson-parsers.ts';
+import {
+  createPinImage,
+  DEFAULT_PIN_COLOR,
+  SAVED_PIN_COLOR,
+  SPRITE_HEIGHT,
+  SPRITE_WIDTH,
+} from '@getodk/web-forms/components/common/map/map-sprite-sheet.ts';
+import {
+  SAVED_SPRITE_X_PROPERTY,
+  SAVED_SPRITE_Y_PROPERTY,
+  SPRITE_X_PROPERTY,
+  SPRITE_Y_PROPERTY,
+} from '@getodk/web-forms/components/common/map/useMarkerSprites.ts';
 import { getFlatCoordinates } from '@getodk/web-forms/components/common/map/vertex-geometry.ts';
 import { Map } from 'ol';
 import { getPointResolution } from 'ol/proj';
@@ -23,16 +35,13 @@ const REFERENCE_FILL_COLOR = 'rgba(223, 220, 230, 0.8)';
 const CLEAR_STROKE_COLOR = '#ffffff';
 const SCALE_STROKE_COLOR = '#3399cc'; // TODO CHECK COLOR
 
-const STROKE_PROPERTY = 'odk_stroke';
-const STROKE_WIDTH_PROPERTY = 'odk_stroke_width';
-const FILL_PROPERTY = 'odk_fill';
 export const SELECTED_STROKE_PROPERTY = 'odk_selected_stroke';
 export const SAVED_STROKE_PROPERTY = 'odk_saved_stroke';
 
 const FEATURE_STROKE_WIDTH = [
   'case',
-  ['has', STROKE_WIDTH_PROPERTY],
-  ['get', STROKE_WIDTH_PROPERTY],
+  ['has', STYLE_PROPERTY.strokeWidth],
+  ['get', STYLE_PROPERTY.strokeWidth],
   DEFAULT_STROKE_WIDTH,
 ];
 const SCALE_STROKE_WIDTH = ['*', FEATURE_STROKE_WIDTH, 1.5];
@@ -43,8 +52,11 @@ const ICON_ANCHOR = {
   'icon-anchor-y-units': 'fraction' as const,
 };
 
+const DEFAULT_PIN_IMAGE_SRC = createPinImage(DEFAULT_PIN_COLOR);
+const SAVED_PIN_IMAGE_SRC = createPinImage(SAVED_PIN_COLOR);
+
 const DEFAULT_POINT_STYLE = {
-  'icon-src': mapLocationIcon,
+  'icon-src': DEFAULT_PIN_IMAGE_SRC,
   'icon-width': 40,
   'icon-height': 40,
   ...ICON_ANCHOR,
@@ -52,13 +64,50 @@ const DEFAULT_POINT_STYLE = {
 
 const SAVED_POINT_STYLE = {
   ...DEFAULT_POINT_STYLE,
-  'icon-src': mapSavedLocationIcon,
+  'icon-src': SAVED_PIN_IMAGE_SRC,
+};
+
+const PIN_SIZE = 40;
+const SELECTED_PIN_SIZE = 50;
+const SAVED_PIN_SIZE = 60;
+
+// A point with a custom color or symbol has a sprite in the sprite sheet of its layer.
+const HAS_SPRITE = ['has', SPRITE_X_PROPERTY];
+const HAS_NO_SPRITE = ['!', HAS_SPRITE];
+
+const getSpriteStyle = (
+  spriteSheetSrc: string,
+  spriteXProp: string,
+  spriteYProp: string,
+  scale: number[]
+) => {
+  return {
+    'icon-src': spriteSheetSrc,
+    'icon-size': [SPRITE_WIDTH, SPRITE_HEIGHT],
+    'icon-offset': ['array', ['get', spriteXProp], ['get', spriteYProp]],
+    'icon-scale': scale,
+  };
+};
+
+const getPinSpriteStyle = (
+  spriteSheetSrc: string,
+  spriteXProp: string,
+  spriteYProp: string,
+  size: number
+) => {
+  return {
+    ...getSpriteStyle(spriteSheetSrc, spriteXProp, spriteYProp, [
+      size / SPRITE_WIDTH,
+      size / SPRITE_HEIGHT,
+    ]),
+    ...ICON_ANCHOR,
+  };
 };
 
 const DEFAULT_FEATURE_STYLE = {
   'stroke-width': FEATURE_STROKE_WIDTH,
-  'stroke-color': ['get', STROKE_PROPERTY],
-  'fill-color': ['get', FILL_PROPERTY],
+  'stroke-color': ['get', STYLE_PROPERTY.stroke],
+  'fill-color': ['get', STYLE_PROPERTY.fill],
 };
 
 const SCALE_POINT_STYLE = {
@@ -69,7 +118,7 @@ const SCALE_POINT_STYLE = {
 
 const SCALE_SAVED_POINT_STYLE = {
   ...SCALE_POINT_STYLE,
-  'icon-src': mapSavedLocationIcon,
+  'icon-src': SAVED_PIN_IMAGE_SRC,
 };
 
 const SCALE_SELECTED_FEATURE_STYLE = {
@@ -130,25 +179,47 @@ const getCircleStyle = (fillColor: string, strokeColor: string, radius = 8, stro
 
 const REFERENCE_FEATURE_STYLE = {
   'stroke-width': FEATURE_STROKE_WIDTH,
-  'stroke-color': ['get', STROKE_PROPERTY],
-  'fill-color': ['get', FILL_PROPERTY],
+  'stroke-color': ['get', STYLE_PROPERTY.stroke],
+  'fill-color': ['get', STYLE_PROPERTY.fill],
   'circle-radius': 8,
-  'circle-fill-color': REFERENCE_COLOR,
+  'circle-fill-color': ['get', STYLE_PROPERTY.markerColor],
   'circle-stroke-color': CLEAR_STROKE_COLOR,
   'circle-stroke-width': 2,
 };
 
-export function getReferenceStyle(): FlatStyle {
-  return REFERENCE_FEATURE_STYLE;
+// The sheet has the circles at double size, so they are sharp on a high-resolution screen.
+const REFERENCE_SPRITE_SCALE = [0.5, 0.5];
+
+export function getReferenceStyle(spriteSheetSrc?: string): Rule[] {
+  const defaultRule = {
+    filter: HAS_NO_SPRITE,
+    style: REFERENCE_FEATURE_STYLE,
+  };
+  if (!spriteSheetSrc) {
+    return [defaultRule];
+  }
+
+  return [
+    defaultRule,
+    {
+      filter: HAS_SPRITE,
+      style: getSpriteStyle(
+        spriteSheetSrc,
+        SPRITE_X_PROPERTY,
+        SPRITE_Y_PROPERTY,
+        REFERENCE_SPRITE_SCALE
+      ),
+    },
+  ];
 }
 
 const setMissingColors = (feature: Feature, strokeColor: string, fillColor: string) => {
-  if (!feature.get(STROKE_PROPERTY)) {
-    feature.set(STROKE_PROPERTY, strokeColor, true);
+  if (!feature.get(STYLE_PROPERTY.stroke)) {
+    feature.set(STYLE_PROPERTY.stroke, strokeColor, true);
   }
 
-  if (!feature.get(FILL_PROPERTY)) {
-    feature.set(FILL_PROPERTY, fillColor, true);
+  if (!feature.get(STYLE_PROPERTY.fill)) {
+    feature.set(STYLE_PROPERTY.fill, fillColor, true);
   }
 };
 
@@ -161,13 +232,16 @@ export function setDefaultColors(feature: Feature): void {
 
 export function setReferenceColors(feature: Feature): void {
   setMissingColors(feature, REFERENCE_COLOR, REFERENCE_FILL_COLOR);
+  if (!feature.get(STYLE_PROPERTY.markerColor)) {
+    feature.set(STYLE_PROPERTY.markerColor, REFERENCE_COLOR, true);
+  }
 }
 
 /**
  * Returns the color of the wider line drawn on top of a selected or saved feature.
  */
 export function getScaleStrokeColor(feature?: Feature): string {
-  const strokeColor = feature?.get(STROKE_PROPERTY) as string | undefined;
+  const strokeColor = feature?.get(STYLE_PROPERTY.stroke) as string | undefined;
   if (!strokeColor || strokeColor === DEFAULT_STROKE_COLOR) {
     return SCALE_STROKE_COLOR;
   }
@@ -191,7 +265,7 @@ export function getUnselectedStyles(
 
   return [
     {
-      filter: makeFilter(['Point'], filters),
+      filter: makeFilter(['Point'], [...filters, HAS_NO_SPRITE]),
       style: DEFAULT_POINT_STYLE,
     },
     {
@@ -217,7 +291,7 @@ export function getSelectedStyles(
 
   return [
     {
-      filter: makeFilter(['Point'], filters),
+      filter: makeFilter(['Point'], [...filters, HAS_NO_SPRITE]),
       style: [BLUE_GLOW_POINT_STYLE, DEFAULT_POINT_STYLE, SCALE_POINT_STYLE],
     },
     {
@@ -232,13 +306,78 @@ export function getSavedStyles(featureIdProp: string, savedPropName: string): Ru
 
   return [
     {
-      filter: makeFilter(['Point'], [filter]),
+      filter: makeFilter(['Point'], [filter, HAS_NO_SPRITE]),
       style: [SAVED_POINT_STYLE, DEFAULT_POINT_STYLE, SCALE_SAVED_POINT_STYLE],
     },
     {
       filter: makeFilter(['LineString', 'Polygon'], [filter]),
       style: [GREEN_GLOW_FEATURE_STYLE, DEFAULT_FEATURE_STYLE, SCALE_SAVED_FEATURE_STYLE],
     },
+  ];
+}
+
+const getPinSpriteStyles = (
+  featureIdProp: string,
+  selectedPropName: string,
+  savedPropName: string,
+  spriteSheetSrc: string
+) => {
+  const isSelected = ['==', ['get', featureIdProp], ['var', selectedPropName]];
+  const isNotSelected = ['!=', ['get', featureIdProp], ['var', selectedPropName]];
+  const isSaved = ['==', ['get', featureIdProp], ['var', savedPropName]];
+  const isNotSaved = ['!=', ['get', featureIdProp], ['var', savedPropName]];
+
+  return {
+    unselected: {
+      filter: makeFilter(['Point'], [HAS_SPRITE, isNotSelected, isNotSaved]),
+      style: getPinSpriteStyle(spriteSheetSrc, SPRITE_X_PROPERTY, SPRITE_Y_PROPERTY, PIN_SIZE),
+    },
+    selected: {
+      filter: makeFilter(['Point'], [HAS_SPRITE, isSelected, isNotSaved]),
+      style: [
+        BLUE_GLOW_POINT_STYLE,
+        getPinSpriteStyle(spriteSheetSrc, SPRITE_X_PROPERTY, SPRITE_Y_PROPERTY, SELECTED_PIN_SIZE),
+      ],
+    },
+    saved: {
+      filter: makeFilter(['Point'], [HAS_SPRITE, isSaved]),
+      style: getPinSpriteStyle(
+        spriteSheetSrc,
+        SAVED_SPRITE_X_PROPERTY,
+        SAVED_SPRITE_Y_PROPERTY,
+        SAVED_PIN_SIZE
+      ),
+    },
+  };
+};
+
+export function getMultiFeatureStyles(
+  featureIdProp: string,
+  selectedPropName: string,
+  savedPropName: string,
+  spriteSheetSrc?: string
+): Rule[] {
+  const unselectedStyles = getUnselectedStyles(featureIdProp, selectedPropName, savedPropName);
+  const selectedStyles = getSelectedStyles(featureIdProp, selectedPropName, savedPropName);
+  const savedStyles = getSavedStyles(featureIdProp, savedPropName);
+  if (!spriteSheetSrc) {
+    return [...unselectedStyles, ...selectedStyles, ...savedStyles];
+  }
+
+  const pinSpriteStyles = getPinSpriteStyles(
+    featureIdProp,
+    selectedPropName,
+    savedPropName,
+    spriteSheetSrc
+  );
+
+  return [
+    ...unselectedStyles,
+    pinSpriteStyles.unselected,
+    ...selectedStyles,
+    pinSpriteStyles.selected,
+    ...savedStyles,
+    pinSpriteStyles.saved,
   ];
 }
 

@@ -1,3 +1,4 @@
+import { useMarkerSprites } from '@getodk/web-forms/components/common/map/useMarkerSprites.ts';
 import {
   getReferenceStyle,
   setReferenceColors,
@@ -24,6 +25,9 @@ export function useReferenceLayer(mapInstance: Map): UseReferenceLayer {
     disableHitDetection: true,
   });
   mapInstance.getLayers().insertAt(REFERENCE_LAYER_INDEX, referenceLayer);
+  const markerSprites = useMarkerSprites(referenceLayer, (spriteSheetSrc) => {
+    return getReferenceStyle(spriteSheetSrc);
+  });
 
   const loadFeatures = (geoJSON: FeatureCollection) => {
     const features = new GeoJSON().readFeatures(geoJSON, {
@@ -31,7 +35,11 @@ export function useReferenceLayer(mapInstance: Map): UseReferenceLayer {
       featureProjection: mapInstance.getView().getProjection(),
     });
 
-    features.forEach((feature) => setReferenceColors(feature));
+    features.forEach((feature) => {
+      setReferenceColors(feature);
+      markerSprites.setCircleSprite(feature);
+    });
+    markerSprites.showNewSprites();
     referenceSource.clear(true);
     referenceSource.addFeatures(features);
   };
