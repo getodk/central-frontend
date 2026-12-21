@@ -158,7 +158,12 @@ const onSave = (saved: GeolocationRequestSuccess) => {
 			class="geopoint-error"
 			:class="{ 'stack-errors': showErrorStyle }"
 		>
-			<strong>{{ t('input_geopoint.location_error.title') }}</strong>&nbsp;<span>{{ t('input_geopoint.location_error.description') }}</span>
+			<template #title>
+				{{ t('input_geopoint.location_error.title') }}
+			</template>
+			<template #description>
+				{{ t('input_geopoint.location_error.description') }}
+			</template>
 		</ErrorBanner>
 	</div>
 

@@ -172,7 +172,7 @@ watch(
 	() => (showErrorFullScreen.value = !!mapHandler.errorMessage.value)
 );
 
-watch(showErrorStyle, () => (isValidationMessageDismissed.value = false));
+watch([showErrorStyle, isFullScreen], () => (isValidationMessageDismissed.value = false));
 
 const showLocationError = computed(() => {
 	return !!mapHandler.errorMessage.value && (!isFullScreen.value || showErrorFullScreen.value);
@@ -359,11 +359,12 @@ const toggleFullScreen = () => {
 			:closable="isFullScreen"
 			@close="dismissFullScreenMessages"
 		>
-			<div v-if="showLocationError" class="error-message">
-				<strong>{{ mapHandler.errorMessage.value?.title }}</strong>
-				&nbsp;
-				<span>{{ mapHandler.errorMessage.value?.message }}</span>
-			</div>
+			<template v-if="showLocationError" #title>
+				{{ mapHandler.errorMessage.value?.title }}
+			</template>
+			<template v-if="showLocationError" #description>
+				{{ mapHandler.errorMessage.value?.message }}
+			</template>
 			<div v-if="showValidationMessage" class="full-screen-validation-message">
 				<slot name="full-screen-message" />
 			</div>
@@ -555,7 +556,7 @@ const toggleFullScreen = () => {
 	max-height: 40dvh;
 	overflow-y: auto;
 
-	.error-message + & {
+	.error-banner-message + & {
 		margin-top: var(--odk-spacing-m);
 	}
 

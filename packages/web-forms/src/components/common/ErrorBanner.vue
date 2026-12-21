@@ -12,6 +12,9 @@ const t: Translate = inject(TRANSLATE)!;
 <template>
 	<div class="error-banner" :class="{ 'error-banner-closable': closable }" role="alert">
 		<div class="error-banner-content">
+			<div v-if="$slots.title || $slots.description" class="error-banner-message">
+				<strong class="error-banner-title"><slot name="title" /></strong>&nbsp;<span class="error-banner-description"><slot name="description" /></span>
+			</div>
 			<slot />
 		</div>
 		<button
