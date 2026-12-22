@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorBanner from '@getodk/web-forms/components/common/ErrorBanner.vue';
 import GeolocationFormattedValue from '@getodk/web-forms/components/common/GeolocationFormattedValue.vue';
 import IconSVG from '@getodk/web-forms/components/common/IconSVG.vue';
 import { TRANSLATE, QUESTION_HAS_ERROR } from '@getodk/web-forms/lib/constants/injection-keys.ts';
@@ -152,13 +153,18 @@ const onSave = (saved: GeolocationRequestSuccess) => {
 			</div>
 		</div>
 
-		<div
+		<ErrorBanner
 			v-if="activeRequest?.error != null"
 			class="geopoint-error"
 			:class="{ 'stack-errors': showErrorStyle }"
 		>
-			<strong>{{ t('input_geopoint.location_error.title') }}</strong>&nbsp;<span>{{ t('input_geopoint.location_error.description') }}</span>
-		</div>
+			<template #title>
+				{{ t('input_geopoint.location_error.title') }}
+			</template>
+			<template #description>
+				{{ t('input_geopoint.location_error.description') }}
+			</template>
+		</ErrorBanner>
 	</div>
 
 	<GeolocationRequestDialog
@@ -210,12 +216,7 @@ const onSave = (saved: GeolocationRequestSuccess) => {
 }
 
 .geopoint-error {
-	font-size: var(--odk-base-font-size);
-	color: var(--odk-error-text-color);
-	background-color: var(--odk-error-background-color);
-	border-radius: var(--odk-radius);
 	margin-top: var(--odk-spacing-l);
-	padding: var(--odk-spacing-xl);
 
 	&.stack-errors {
 		padding: 0;

@@ -221,8 +221,8 @@ export class MapControl {
 
   async expectErrorMessage(mapComponent: Locator, expectedTitle: string, expectedMessage: string) {
     const error = mapComponent.locator('.map-block-error');
-    await expect(error.locator('strong')).toHaveText(expectedTitle);
-    await expect(error.locator('span')).toHaveText(expectedMessage);
+    await expect(error.locator('.error-banner-title')).toHaveText(expectedTitle);
+    await expect(error.locator('.error-banner-description')).toHaveText(expectedMessage);
   }
 
   // The map can stop redrawing on the frame where its last tile arrived, still showing tiles from other zoom

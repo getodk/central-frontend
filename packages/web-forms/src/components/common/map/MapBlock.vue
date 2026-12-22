@@ -4,6 +4,7 @@
  * Keep OpenLayers imports/code here only to bundle separately and
  * load on demand. Avoids main bundle bloat.
  */
+import ErrorBanner from '@getodk/web-forms/components/common/ErrorBanner.vue';
 import IconSVG from '@getodk/web-forms/components/common/IconSVG.vue';
 import { type Mode, type SingleFeatureType } from '@getodk/web-forms/components/common/map/getModeConfig.ts';
 import MapAdvancedPanel from '@getodk/web-forms/components/common/map/MapAdvancedPanel.vue';
@@ -56,6 +57,7 @@ const isUpdateCoordsDialogOpen = ref(false);
 const pointPlaced = ref(false);
 const selectedVertex = ref<Coordinate | undefined>();
 const showErrorFullScreen = ref(false);
+const isValidationMessageDismissed = ref(false);
 const showErrorStyle = inject<ComputedRef<boolean>>(
 	QUESTION_HAS_ERROR,
 	computed(() => false)
@@ -169,6 +171,21 @@ watch(
 	() => mapHandler.errorMessage.value,
 	() => (showErrorFullScreen.value = !!mapHandler.errorMessage.value)
 );
+
+watch([showErrorStyle, isFullScreen], () => (isValidationMessageDismissed.value = false));
+
+const showLocationError = computed(() => {
+	return !!mapHandler.errorMessage.value && (!isFullScreen.value || showErrorFullScreen.value);
+});
+
+const showValidationMessage = computed(() => {
+	return isFullScreen.value && showErrorStyle.value && !isValidationMessageDismissed.value;
+});
+
+const dismissFullScreenMessages = () => {
+	showErrorFullScreen.value = false;
+	isValidationMessageDismissed.value = true;
+};
 
 const handleEscapeKey = (event: KeyboardEvent) => {
 	if (event.key === 'Escape' && isFullScreen.value) {
@@ -335,25 +352,23 @@ const toggleFullScreen = () => {
 			/>
 		</div>
 
-		<div
-			v-if="mapHandler.errorMessage.value && (!isFullScreen || showErrorFullScreen)"
+		<ErrorBanner
+			v-if="showLocationError || showValidationMessage"
 			class="map-block-error"
 			:class="{ 'stack-errors': showErrorStyle && !isFullScreen, 'top-position': isFullScreen }"
+			:closable="isFullScreen"
+			@close="dismissFullScreenMessages"
 		>
-			<div class="error-message">
-				<strong>{{ mapHandler.errorMessage.value.title }}</strong>
-				&nbsp;
-				<span>{{ mapHandler.errorMessage.value.message }}</span>
+			<template v-if="showLocationError" #title>
+				{{ mapHandler.errorMessage.value?.title }}
+			</template>
+			<template v-if="showLocationError" #description>
+				{{ mapHandler.errorMessage.value?.message }}
+			</template>
+			<div v-if="showValidationMessage" class="full-screen-validation-message">
+				<slot name="full-screen-message" />
 			</div>
-			<IconSVG
-				v-if="isFullScreen"
-				class="clear-error"
-				name="mdiClose"
-				variant="error"
-				size="sm"
-				@click="showErrorFullScreen = false"
-			/>
-		</div>
+		</ErrorBanner>
 	</div>
 
 	<MapConfirmDialog
@@ -519,12 +534,7 @@ const toggleFullScreen = () => {
 }
 
 .map-block-error {
-	font-size: var(--odk-base-font-size);
-	color: var(--odk-error-text-color);
-	background-color: var(--odk-error-background-color);
-	border-radius: var(--odk-radius);
 	margin-top: var(--odk-spacing-xl);
-	padding: var(--odk-spacing-xl);
 
 	&.stack-errors {
 		padding: var(--odk-spacing-xl) 0 var(--odk-spacing-s) 0;
@@ -533,9 +543,6 @@ const toggleFullScreen = () => {
 	}
 
 	&.top-position {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
 		position: fixed;
 		top: var(--odk-spacing-m);
 		left: var(--odk-spacing-m);
@@ -543,9 +550,18 @@ const toggleFullScreen = () => {
 		z-index: var(--odk-z-index-topmost);
 		margin-top: 0;
 	}
+}
 
-	.clear-error {
-		cursor: pointer;
+.full-screen-validation-message {
+	max-height: 40dvh;
+	overflow-y: auto;
+
+	.error-banner-message + & {
+		margin-top: var(--odk-spacing-m);
+	}
+
+	:deep(.validation-message) {
+		margin-top: 0;
 	}
 }
 
