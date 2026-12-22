@@ -3,6 +3,14 @@ import {
   SINGLE_FEATURE_TYPES,
   type SingleFeatureType,
 } from '@getodk/web-forms/components/common/map/getModeConfig.ts';
+import { useMarkerSprites } from '@getodk/web-forms/components/common/map/useMarkerSprites.ts';
+import {
+  getMultiFeatureStyles,
+  getScaleStrokeColor,
+  SAVED_STROKE_PROPERTY,
+  SELECTED_STROKE_PROPERTY,
+  setDefaultColors,
+} from '@getodk/web-forms/components/common/map/map-styles.ts';
 import { ODK_VALUE_PROPERTY } from '@getodk/web-forms/components/common/map/useMapBlock.ts';
 import {
   COORDINATE_LAYOUT_XYZM,
@@ -57,6 +65,14 @@ export function useMapFeatures(
 ): UseMapFeatures {
   const selectedFeature = shallowRef<Feature | undefined>();
   const savedFeature = shallowRef<Feature | undefined>();
+  const markerSprites = useMarkerSprites(multiFeatureLayer, (spriteSheetSrc) => {
+    return getMultiFeatureStyles(
+      FEATURE_ID_PROPERTY,
+      SELECTED_ID_PROPERTY,
+      SAVED_ID_PROPERTY,
+      spriteSheetSrc
+    );
+  });
 
   const createFeatureFromGeoJSON = (geoJsonFeature: GeoJsonFeature): Feature | undefined => {
     const feature: Feature | Feature[] = new GeoJSON().readFeature(geoJsonFeature, {
@@ -112,7 +128,10 @@ export function useMapFeatures(
       if (!feature.get(FEATURE_ID_PROPERTY)) {
         feature.set(FEATURE_ID_PROPERTY, crypto.randomUUID());
       }
+      setDefaultColors(feature);
+      markerSprites.setPinSprite(feature);
     });
+    markerSprites.showNewSprites();
 
     source.addFeatures(features);
     viewControls.fitToAllFeatures(source);
@@ -134,10 +153,11 @@ export function useMapFeatures(
     return featureId?.length > 0 && featureId === selectedId;
   };
 
-  const updateFeaturesStyle = (propName: string, feature?: Feature) => {
+  const updateFeaturesStyle = (propName: string, strokePropName: string, feature?: Feature) => {
     if (multiFeatureLayer.updateStyleVariables) {
       multiFeatureLayer.updateStyleVariables({
         [propName]: (feature?.get(FEATURE_ID_PROPERTY) as string) ?? '',
+        [strokePropName]: getScaleStrokeColor(feature),
       });
     }
   };
@@ -201,7 +221,7 @@ export function useMapFeatures(
   watch(
     () => selectedFeature.value,
     (newSelectedFeature) => {
-      updateFeaturesStyle(SELECTED_ID_PROPERTY, newSelectedFeature);
+      updateFeaturesStyle(SELECTED_ID_PROPERTY, SELECTED_STROKE_PROPERTY, newSelectedFeature);
       if (newSelectedFeature && !capabilities.canSelectFeatureOrVertex) {
         viewControls.centerFeatureLocation(newSelectedFeature);
       }
@@ -211,7 +231,7 @@ export function useMapFeatures(
   watch(
     () => savedFeature.value,
     (newSavedFeature) => {
-      updateFeaturesStyle(SAVED_ID_PROPERTY, newSavedFeature);
+      updateFeaturesStyle(SAVED_ID_PROPERTY, SAVED_STROKE_PROPERTY, newSavedFeature);
     }
   );
 

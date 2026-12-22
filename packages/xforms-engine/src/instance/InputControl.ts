@@ -7,6 +7,7 @@ import type {
   InputNodeAppearances,
   InputNodeInputValue,
   InputNodeOptions,
+  ReferenceGeometryItem,
 } from '../client/InputNode.ts';
 import type { TextRange } from '../client/TextRange.ts';
 import type { ValueType } from '../client/ValueType.ts';
@@ -77,7 +78,7 @@ interface InputControlStateSpec<V extends ValueType> extends ValueNodeStateSpec<
   readonly hint: Accessor<TextRange<'hint'> | null>;
   readonly attributes: Accessor<readonly Attribute[]>;
   readonly valueOptions: null;
-  readonly referenceGeometry: Accessor<readonly string[] | null>;
+  readonly referenceGeometry: Accessor<readonly ReferenceGeometryItem[] | null>;
   readonly pageBoundary: PageBoundary;
 }
 

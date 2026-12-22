@@ -7,6 +7,8 @@
       <instance>
         <data id="reference_geometry">
           <plot>1.0 32.0 0 0;1.0 32.01 0 0;1.01 32.01 0 0;1.01 32.0 0 0;1.0 32.0 0 0</plot>
+          <styled_plot>1.0 32.0 0 0;1.0 32.01 0 0;1.01 32.01 0 0;1.01 32.0 0 0;1.0 32.0 0 0</styled_plot>
+          <styled_place/>
           <meta>
             <instanceID/>
           </meta>
@@ -31,7 +33,55 @@
           </item>
         </root>
       </instance>
+      <instance id="styled_neighbours">
+        <root>
+          <item>
+            <name>well</name>
+            <label>Well</label>
+            <geometry>1.0085 31.9935 0 0</geometry>
+            <marker-color>#ff0000</marker-color>
+            <marker-symbol>W</marker-symbol>
+          </item>
+          <item>
+            <name>pump</name>
+            <label>Pump</label>
+            <geometry>1.0085 31.996 0 0</geometry>
+            <marker-color>#ffff00</marker-color>
+            <marker-symbol>7</marker-symbol>
+          </item>
+          <item>
+            <name>tank</name>
+            <label>Tank</label>
+            <geometry>1.0085 31.9985 0 0</geometry>
+            <marker-symbol>T</marker-symbol>
+          </item>
+          <item>
+            <name>house</name>
+            <label>House</label>
+            <geometry>1.0105 32.01325 0 0</geometry>
+            <marker-color>#c8a2c8</marker-color>
+            <marker-symbol>🏠</marker-symbol>
+          </item>
+          <item>
+            <name>path</name>
+            <label>Path</label>
+            <geometry>1.003 31.9935 0 0;1.004 31.996 0 0;1.0065 31.9985 0 0</geometry>
+            <stroke>#ff8800</stroke>
+            <stroke-width>8</stroke-width>
+          </item>
+          <item>
+            <name>field</name>
+            <label>Field</label>
+            <geometry>1.002 32.0115 0 0;1.002 32.015 0 0;1.008 32.015 0 0;1.008 32.0115 0 0;1.002 32.0115 0 0</geometry>
+            <stroke>#008000</stroke>
+            <stroke-width>2</stroke-width>
+            <fill>#ffff00</fill>
+          </item>
+        </root>
+      </instance>
       <bind nodeset="/data/plot" type="geoshape"/>
+      <bind nodeset="/data/styled_plot" type="geoshape"/>
+      <bind nodeset="/data/styled_place" type="string"/>
       <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
     </model>
   </h:head>
@@ -43,5 +93,19 @@
         <label ref="label"/>
       </itemset>
     </input>
+    <input ref="/data/styled_plot">
+      <label>Geoshape with styled reference geometry</label>
+      <itemset nodeset="instance('styled_neighbours')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </input>
+    <select1 ref="/data/styled_place" appearance="map">
+      <label>Select from map with styled features</label>
+      <itemset nodeset="instance('styled_neighbours')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
   </h:body>
 </h:html>

@@ -1,9 +1,12 @@
 import {
   getDrawStyles,
+  getMultiFeatureStyles,
   getPhantomPointStyle,
   getSavedStyles,
+  getScaleStrokeColor,
   getSelectedStyles,
   getUnselectedStyles,
+  setDefaultColors,
 } from '@getodk/web-forms/components/common/map/map-styles.ts';
 import Feature from 'ol/Feature';
 import { LineString, MultiPoint, Point, Polygon } from 'ol/geom';
@@ -17,6 +20,8 @@ describe('Map Styles', () => {
   const savedPropName = 'savedId';
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const iconMock: string = expect.any(String);
+  const hasNoSprite = ['!', ['has', 'odk_sprite_x']];
+  const featureStrokeWidth = ['case', ['has', 'odk_stroke_width'], ['get', 'odk_stroke_width'], 4];
 
   it('returns style rules for unselected state', () => {
     const [pointRule, featureRule, hitToleranceRule] = getUnselectedStyles(
@@ -31,6 +36,7 @@ describe('Map Styles', () => {
         ['in', ['geometry-type'], ['literal', ['Point']]],
         ['!=', ['get', 'id'], ['var', 'selectedId']],
         ['!=', ['get', 'id'], ['var', 'savedId']],
+        hasNoSprite,
       ],
       style: {
         'icon-src': iconMock,
@@ -50,9 +56,9 @@ describe('Map Styles', () => {
         ['!=', ['get', 'id'], ['var', 'savedId']],
       ],
       style: {
-        'stroke-width': 4,
-        'stroke-color': '#3aa5c5',
-        'fill-color': 'rgba(213, 238, 245, 0.8)',
+        'stroke-width': featureStrokeWidth,
+        'stroke-color': ['get', 'odk_stroke'],
+        'fill-color': ['get', 'odk_fill'],
       },
     });
 
@@ -64,7 +70,7 @@ describe('Map Styles', () => {
         ['!=', ['get', 'id'], ['var', 'savedId']],
       ],
       style: {
-        'stroke-width': 20,
+        'stroke-width': ['case', ['>', featureStrokeWidth, 20], featureStrokeWidth, 20],
         'stroke-color': 'rgba(255, 255, 255, 0.1)',
       },
     });
@@ -83,6 +89,7 @@ describe('Map Styles', () => {
         ['in', ['geometry-type'], ['literal', ['Point']]],
         ['==', ['get', 'id'], ['var', 'selectedId']],
         ['!=', ['get', 'id'], ['var', 'savedId']],
+        hasNoSprite,
       ],
       style: [
         {
@@ -118,17 +125,18 @@ describe('Map Styles', () => {
       ],
       style: [
         {
-          'stroke-width': 20,
+          'stroke-width': ['+', ['*', featureStrokeWidth, 1.5], 14],
           'stroke-color': 'rgba(171, 220, 234, 0.7)',
           'fill-color': 'transparent',
         },
         {
-          'stroke-width': 4,
-          'stroke-color': '#3aa5c5',
-          'fill-color': 'rgba(213, 238, 245, 0.8)',
+          'stroke-width': featureStrokeWidth,
+          'stroke-color': ['get', 'odk_stroke'],
+          'fill-color': ['get', 'odk_fill'],
         },
         {
-          'stroke-width': 6,
+          'stroke-width': ['*', featureStrokeWidth, 1.5],
+          'stroke-color': ['var', 'odk_selected_stroke'],
         },
       ],
     });
@@ -142,6 +150,7 @@ describe('Map Styles', () => {
         'all',
         ['in', ['geometry-type'], ['literal', ['Point']]],
         ['==', ['get', 'id'], ['var', 'savedId']],
+        hasNoSprite,
       ],
       style: [
         {
@@ -179,20 +188,78 @@ describe('Map Styles', () => {
       ],
       style: [
         {
-          'stroke-width': 20,
+          'stroke-width': ['+', ['*', featureStrokeWidth, 1.5], 14],
           'stroke-color': 'rgba(34, 197, 94, 0.6)',
           'fill-color': 'transparent',
         },
         {
-          'stroke-width': 4,
-          'stroke-color': '#3aa5c5',
-          'fill-color': 'rgba(213, 238, 245, 0.8)',
+          'stroke-width': featureStrokeWidth,
+          'stroke-color': ['get', 'odk_stroke'],
+          'fill-color': ['get', 'odk_fill'],
         },
         {
-          'stroke-width': 6,
+          'stroke-width': ['*', featureStrokeWidth, 1.5],
+          'stroke-color': ['var', 'odk_saved_stroke'],
         },
       ],
     });
+  });
+
+  it('adds a sprite rule for each state when there is a sprite sheet', () => {
+    const styles = getMultiFeatureStyles(featureIdProp, selectedPropName, savedPropName);
+    const stylesWithImage = getMultiFeatureStyles(
+      featureIdProp,
+      selectedPropName,
+      savedPropName,
+      'image-src'
+    );
+
+    const markerRuleIndexes = [3, 6, 9];
+    const isMarkerRule = (index: number) => markerRuleIndexes.includes(index);
+
+    expect(stylesWithImage.filter((_, index) => !isMarkerRule(index))).toEqual(styles);
+    expect(markerRuleIndexes.map((index) => stylesWithImage[index]?.filter)).toEqual([
+      [
+        'all',
+        ['in', ['geometry-type'], ['literal', ['Point']]],
+        ['has', 'odk_sprite_x'],
+        ['!=', ['get', 'id'], ['var', 'selectedId']],
+        ['!=', ['get', 'id'], ['var', 'savedId']],
+      ],
+      [
+        'all',
+        ['in', ['geometry-type'], ['literal', ['Point']]],
+        ['has', 'odk_sprite_x'],
+        ['==', ['get', 'id'], ['var', 'selectedId']],
+        ['!=', ['get', 'id'], ['var', 'savedId']],
+      ],
+      [
+        'all',
+        ['in', ['geometry-type'], ['literal', ['Point']]],
+        ['has', 'odk_sprite_x'],
+        ['==', ['get', 'id'], ['var', 'savedId']],
+      ],
+    ]);
+    expect(stylesWithImage.at(-1)?.style).toEqual({
+      'icon-src': 'image-src',
+      'icon-size': [86, 84],
+      'icon-offset': ['array', ['get', 'odk_saved_sprite_x'], ['get', 'odk_saved_sprite_y']],
+      'icon-scale': [60 / 86, 60 / 84],
+      'icon-anchor': [0.5, 0.95],
+      'icon-anchor-x-units': 'fraction',
+      'icon-anchor-y-units': 'fraction',
+    });
+  });
+
+  it('sets the default colors only where the feature has none', () => {
+    const feature = new Feature({ odk_stroke: '#ff0000' });
+
+    setDefaultColors(feature);
+
+    expect(feature.get('odk_stroke')).toBe('#ff0000');
+    expect(feature.get('odk_fill')).toBe('rgba(213, 238, 245, 0.8)');
+    expect(getScaleStrokeColor(feature)).toBe('#ff0000');
+    expect(getScaleStrokeColor(new Feature({ odk_stroke: '#3aa5c5' }))).toBe('#3399cc');
   });
 
   it('returns the phantom point style', () => {
