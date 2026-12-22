@@ -40,8 +40,14 @@ export const url = (inputUrl: string): string | undefined => {
   // validate that the URL isn't a javascript prompt
   DOMPurify.removeAllHooks();
   DOMPurify.setConfig({ ALLOWED_TAGS: ['a'], ALLOWED_ATTR: ['href'] });
-  if (DOMPurify.isValidAttribute('a', 'href', inputUrl)) {
+  if (!DOMPurify.isValidAttribute('a', 'href', inputUrl)) {
+    return;
+  }
+  try {
+    new URL(inputUrl, window.location.href);
     return inputUrl;
+  } catch {
+    return;
   }
 };
 

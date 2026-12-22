@@ -29,6 +29,8 @@ describe('purify', () => {
       { given: 'relative?param=123', expected: 'relative?param=123' },
       { given: 'javascript:alert()', expected: undefined },
       { given: 'mailto:me@home.place', expected: 'mailto:me@home.place' },
+      { given: 'telnet://', expected: undefined },
+      { given: 'http://', expected: undefined },
     ];
 
     for (const { given, expected } of tests) {
