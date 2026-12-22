@@ -4,7 +4,7 @@ import { asArray, rgbaToLcha } from 'ol/color';
 export const SPRITE_WIDTH = 86;
 export const SPRITE_HEIGHT = 84;
 const COLUMNS = 23;
-// 552 sprites is the most that fits on a phone.
+// A sheet with more sprites can be too big for a phone to draw, and its points show as black squares.
 export const MAX_SPRITES = 552;
 
 export const DEFAULT_PIN_COLOR = '#0a80a3'; // odk-blue-600

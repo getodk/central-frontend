@@ -38,8 +38,8 @@ const RESERVED_MAP_PROPERTIES = [
 ];
 
 const HEX_COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
-const HEX_RADIX = 16;
-const FILL_OPACITY = 0.8;
+// The last two digits of a hex color are its opacity, and this is 80%.
+const FILL_OPACITY = 'cc';
 const GRAPHEME_SEGMENTER = new Intl.Segmenter();
 // These characters break the marker image, and every styled point loses its style.
 const INVALID_SYMBOL = /^[\p{C}&<]/u;
@@ -132,21 +132,14 @@ export const parseGeoJSONGeometry = (coords: string): Geometry | undefined => {
   }
 };
 
-const parseColor = (value: string, opacity?: number) => {
+const parseColor = (value: string, opacity = '') => {
   const hex = HEX_COLOR.exec(value)?.[1];
   if (!hex) {
     return;
   }
 
   const digits = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex;
-  if (opacity === undefined) {
-    return `#${digits.toLowerCase()}`;
-  }
-
-  const red = parseInt(digits.slice(0, 2), HEX_RADIX);
-  const green = parseInt(digits.slice(2, 4), HEX_RADIX);
-  const blue = parseInt(digits.slice(4, 6), HEX_RADIX);
-  return `rgba(${red}, ${green}, ${blue}, ${opacity})`;
+  return `#${digits.toLowerCase()}${opacity}`;
 };
 
 const parseStrokeWidth = (value: string) => {
