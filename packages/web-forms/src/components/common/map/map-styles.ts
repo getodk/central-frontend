@@ -33,7 +33,7 @@ const DEFAULT_STROKE_WIDTH = 4;
 const REFERENCE_COLOR = '#5e5284';
 const REFERENCE_FILL_COLOR = 'rgba(223, 220, 230, 0.8)';
 const CLEAR_STROKE_COLOR = '#ffffff';
-const SCALE_STROKE_COLOR = '#3399cc'; // TODO CHECK COLOR
+const SCALE_STROKE_COLOR = '#3399cc';
 
 export const SELECTED_STROKE_PROPERTY = 'odk_selected_stroke';
 export const SAVED_STROKE_PROPERTY = 'odk_saved_stroke';
