@@ -23,7 +23,6 @@ const SPRITE_PROPERTIES = [
   SAVED_SPRITE_X_PROPERTY,
   SAVED_SPRITE_Y_PROPERTY,
 ];
-const SPRITE_SHEET_PROPERTY = 'odk_sprite_sheet';
 
 interface MarkerStyle {
   color?: string;
@@ -149,7 +148,6 @@ export function useMarkerSprites(
       return;
     }
 
-    layer.set(SPRITE_SHEET_PROPERTY, image, true);
     layer.setStyle(getStyle(spriteSheetSrc));
   };
 
