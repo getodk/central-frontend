@@ -11,6 +11,7 @@ import simpleSubmission from '../../../central/test/data/xml/simple/submission.x
 import imageUploaderSubmission from '../../../central/test/data/xml/image-uploader/submission.xml?raw';
 import { i18n } from '../../src/i18n.ts';
 import type { Form } from '../../src/utils/api.ts';
+import { MAP_PROVIDER } from '../../src/utils/injection-keys';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -45,37 +46,31 @@ describe('WebFormRenderer', () => {
     once: false,
   };
 
-  const mountComponent = async (xform: string, form?: Form, st?: string, actionType='new') => {
-    const component = mount(WebFormRenderer, {
-      attachTo: document.body,
-      global: {
-        plugins: [router, i18n, PrimeVue]
-      },
-      props: {
-        xform,
-        form: form ?? DEFAULT_FORM,
-        actionType,
-        instanceId: null,
-        submissionAttachments: [],
-        st: st ?? null
-      }
-    });
-    await flushPromises();
-    return component;
+  interface MountProps {
+    form?: Form;
+    st?: string;
+    actionType?: 'edit' | 'new' | 'preview' | 'public-link';
+    instanceId?: string;
+    submissionAttachments?: string[];
   };
 
-  const mountComponentForEdit = async (xform: string, instanceId: string, submissionAttachments: string[]) => {
+  const mountComponent = async (xform: string, props?: MountProps) => {
     const component = mount(WebFormRenderer, {
       attachTo: document.body,
       global: {
-        plugins: [router, i18n, PrimeVue]
+        plugins: [router, i18n, PrimeVue],
+        provide: { [MAP_PROVIDER]: {} }
       },
       props: {
         xform,
-        form: DEFAULT_FORM,
-        actionType: 'edit',
-        instanceId,
-        submissionAttachments
+        ...{
+          form: DEFAULT_FORM,
+          actionType: 'new',
+          instanceId: null,
+          submissionAttachments: [],
+          st: null
+        },
+        ...props
       }
     });
     await flushPromises();
@@ -160,7 +155,7 @@ describe('WebFormRenderer', () => {
       status: 200,
       json: () => Promise.resolve({ instanceId: 1 }),
     } as Response);
-    const component = await mountComponent(simpleForm, undefined, 'sometoken', 'public-link');
+    const component = await mountComponent(simpleForm, { st: 'sometoken', actionType: 'public-link' });
     await submit(component);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(fetchSpy.mock.calls.length).to.equal(1);
@@ -272,7 +267,7 @@ describe('WebFormRenderer', () => {
   });
 
   it('shows preview modal', async () => {
-    const component = await mountComponent(simpleForm, undefined, undefined, 'preview');
+    const component = await mountComponent(simpleForm, { actionType: 'preview' });
     const input = component.find('input');
     await input.setValue('test');
     await submit(component);
@@ -441,7 +436,7 @@ describe('WebFormRenderer', () => {
           status: 200,
           text: () => Promise.resolve(simpleSubmission),
         } as Response);
-      const component = await mountComponentForEdit(simpleForm, 'uuid:01f165e1-8814-43b8-83ec-741222b00f25', []);
+      const component = await mountComponent(simpleForm, { instanceId: 'uuid:01f165e1-8814-43b8-83ec-741222b00f25', actionType: 'edit' });
       const form = component.find('.odk-form');
       expect(form.exists()).to.equal(true);
     });
@@ -458,7 +453,7 @@ describe('WebFormRenderer', () => {
           status: 200,
           json: () => Promise.resolve({ currentVersion: { instanceId: '123' } }),
         } as Response);
-      const component = await mountComponentForEdit(simpleForm, 'uuid:01f165e1-8814-43b8-83ec-741222b00f25', []);
+      const component = await mountComponent(simpleForm, { instanceId: 'uuid:01f165e1-8814-43b8-83ec-741222b00f25', actionType: 'edit' });
       await submit(component);
       expect(fetchSpy).toHaveBeenCalledTimes(2);
       const putCall = fetchSpy.mock.calls[1]!;
@@ -497,7 +492,11 @@ describe('WebFormRenderer', () => {
           status: 200,
           blob: () => Promise.resolve(blob),
         } as Response);
-      const component = await mountComponentForEdit(imageUploaderXml, 'uuid:01f165e1-8814-43b8-83ec-741222b00f25', ['1746140510984.jpg']);
+      const component = await mountComponent(imageUploaderXml, {
+        instanceId: 'uuid:01f165e1-8814-43b8-83ec-741222b00f25',
+        submissionAttachments: ['1746140510984.jpg'],
+        actionType: 'edit'
+      });
       expect(fetchSpy).toHaveBeenCalledTimes(3);
 
       const form = component.find('.odk-form');
