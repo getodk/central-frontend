@@ -26,7 +26,7 @@ describe('useMarkerSprites', () => {
     const defaultPin = createPoint({});
 
     [colorPin, symbolPin, defaultPin].forEach((pin) => markerSprites.setPinSprite(pin));
-    markerSprites.showNewSprites();
+    markerSprites.update();
 
     expect(colorPin.get('odk_sprite_x')).toBe(0);
     expect(colorPin.get('odk_saved_sprite_x')).toBe(0);
@@ -52,7 +52,7 @@ describe('useMarkerSprites', () => {
     layer.getSource()?.addFeature(pin);
 
     markerSprites.setPinSprite(pin);
-    markerSprites.showNewSprites();
+    markerSprites.update();
 
     await vi.waitFor(() => expect(pin.get('odk_sprite_x')).toBeUndefined());
     expect(setStyle).not.toHaveBeenCalled();

@@ -32,7 +32,7 @@ interface MarkerStyle {
 export interface UseMarkerSprites {
   setCircleSprite: (feature: Feature) => void;
   setPinSprite: (feature: Feature) => void;
-  showNewSprites: () => void;
+  update: () => void;
 }
 
 const loadImage = async (src: string) => {
@@ -62,8 +62,8 @@ const getMarkerStyle = (feature: Feature): MarkerStyle => {
   }
 
   return {
-    color: feature.get(STYLE_PROPERTY.markerColor) as string | undefined,
-    symbol: feature.get(STYLE_PROPERTY.markerSymbol) as string | undefined,
+    color: feature.get(STYLE_PROPERTY['marker-color']) as string | undefined,
+    symbol: feature.get(STYLE_PROPERTY['marker-symbol']) as string | undefined,
   };
 };
 
@@ -77,7 +77,7 @@ export function useMarkerSprites(
 ): UseMarkerSprites {
   // Maps each sprite to its place in the sheet, so points that look the same share one sprite.
   const indexBySprite = new Map<string, number>();
-  let requestedSpriteSheetSrc: string | undefined;
+  let currentSpriteSheetSrc: string | undefined;
 
   const addSprite = (sprite: string) => {
     const index = indexBySprite.get(sprite) ?? indexBySprite.size;
@@ -134,7 +134,7 @@ export function useMarkerSprites(
     // The points with a sprite are not drawn until then.
     const image = await loadImage(spriteSheetSrc);
 
-    const isOutdated = spriteSheetSrc !== requestedSpriteSheetSrc;
+    const isOutdated = spriteSheetSrc !== currentSpriteSheetSrc;
     // A disposed layer has no source.
     const source = layer.getSource() as VectorSource | null;
     if (isOutdated || !source) {
@@ -144,26 +144,26 @@ export function useMarkerSprites(
     if (!image) {
       removeSprites(source);
       // Lets the next load of features try the sheet again.
-      requestedSpriteSheetSrc = undefined;
+      currentSpriteSheetSrc = undefined;
       return;
     }
 
     layer.setStyle(getStyle(spriteSheetSrc));
   };
 
-  const showNewSprites = () => {
+  const update = () => {
     if (!indexBySprite.size) {
       return;
     }
 
     const spriteSheetSrc = createSpriteSheet([...indexBySprite.keys()]);
-    if (spriteSheetSrc === requestedSpriteSheetSrc) {
+    if (spriteSheetSrc === currentSpriteSheetSrc) {
       return;
     }
 
-    requestedSpriteSheetSrc = spriteSheetSrc;
+    currentSpriteSheetSrc = spriteSheetSrc;
     void showSpriteSheet(spriteSheetSrc);
   };
 
-  return { setCircleSprite, setPinSprite, showNewSprites };
+  return { setCircleSprite, setPinSprite, update };
 }

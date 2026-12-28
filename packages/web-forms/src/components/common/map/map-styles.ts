@@ -40,8 +40,8 @@ export const SAVED_STROKE_PROPERTY = 'odk_saved_stroke';
 
 const FEATURE_STROKE_WIDTH = [
   'case',
-  ['has', STYLE_PROPERTY.strokeWidth],
-  ['get', STYLE_PROPERTY.strokeWidth],
+  ['has', STYLE_PROPERTY['stroke-width']],
+  ['get', STYLE_PROPERTY['stroke-width']],
   DEFAULT_STROKE_WIDTH,
 ];
 const SCALE_STROKE_WIDTH = ['*', FEATURE_STROKE_WIDTH, 1.5];
@@ -182,7 +182,7 @@ const REFERENCE_FEATURE_STYLE = {
   'stroke-color': ['get', STYLE_PROPERTY.stroke],
   'fill-color': ['get', STYLE_PROPERTY.fill],
   'circle-radius': 8,
-  'circle-fill-color': ['get', STYLE_PROPERTY.markerColor],
+  'circle-fill-color': ['get', STYLE_PROPERTY['marker-color']],
   'circle-stroke-color': CLEAR_STROKE_COLOR,
   'circle-stroke-width': 2,
 };
@@ -232,8 +232,8 @@ export function setDefaultColors(feature: Feature): void {
 
 export function setReferenceColors(feature: Feature): void {
   setMissingColors(feature, REFERENCE_COLOR, REFERENCE_FILL_COLOR);
-  if (!feature.get(STYLE_PROPERTY.markerColor)) {
-    feature.set(STYLE_PROPERTY.markerColor, REFERENCE_COLOR, true);
+  if (!feature.get(STYLE_PROPERTY['marker-color'])) {
+    feature.set(STYLE_PROPERTY['marker-color'], REFERENCE_COLOR, true);
   }
 }
 

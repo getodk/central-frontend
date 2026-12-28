@@ -18,7 +18,7 @@ const SPRITE_CENTER_X = SPRITE_WIDTH / 2;
 // The middle of the round head of the pin.
 const PIN_SYMBOL_Y = 32;
 const CIRCLE_SYMBOL_Y = SPRITE_HEIGHT / 2;
-const SYMBOL_FONT_SIZE = 30;
+const SYMBOL_FONT_SIZE = 34;
 // Centers the symbol vertically.
 const SYMBOL_OFFSET_Y = '0.35em';
 
@@ -31,7 +31,7 @@ const isDarkColor = (color: string) => {
 
 const drawSymbol = (symbol: string, backgroundColor: string, y: number) => {
   const color = isDarkColor(backgroundColor) ? LIGHT_SYMBOL_COLOR : DARK_SYMBOL_COLOR;
-  return `<text x="${SPRITE_CENTER_X}" y="${y}" dy="${SYMBOL_OFFSET_Y}" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="${SYMBOL_FONT_SIZE}" fill="${color}">${symbol}</text>`;
+  return `<text x="${SPRITE_CENTER_X}" y="${y}" dy="${SYMBOL_OFFSET_Y}" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-weight="bold" font-size="${SYMBOL_FONT_SIZE}" fill="${color}">${symbol}</text>`;
 };
 
 export const drawPin = (color: string, symbol?: string) => {
@@ -49,7 +49,9 @@ export const drawCircle = (color: string, symbol: string) => {
 };
 
 export const getSpritePosition = (index: number): SpritePosition => {
-  return [(index % COLUMNS) * SPRITE_WIDTH, Math.floor(index / COLUMNS) * SPRITE_HEIGHT];
+  const x = (index % COLUMNS) * SPRITE_WIDTH;
+  const y = Math.floor(index / COLUMNS) * SPRITE_HEIGHT;
+  return [x, y];
 };
 
 /**

@@ -131,7 +131,7 @@ export function useMapFeatures(
       setDefaultColors(feature);
       markerSprites.setPinSprite(feature);
     });
-    markerSprites.showNewSprites();
+    markerSprites.update();
 
     source.addFeatures(features);
     viewControls.fitToAllFeatures(source);

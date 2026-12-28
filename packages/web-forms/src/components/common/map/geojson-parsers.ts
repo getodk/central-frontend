@@ -10,36 +10,26 @@ import type { Feature, FeatureCollection, Geometry, LineString, Point, Polygon }
 const PROPERTY_PREFIX = 'odk_'; // Avoids conflicts with OpenLayers (for example, geometry).
 
 // WebGL style rules cannot read a property with a hyphen in its name.
-const getPropertyName = (key: string) => PROPERTY_PREFIX + key.replace('-', '_');
-
-const STYLE_NAME = {
-  markerColor: 'marker-color',
-  markerSymbol: 'marker-symbol',
-  stroke: 'stroke',
-  strokeWidth: 'stroke-width',
-  fill: 'fill',
-};
-
 export const STYLE_PROPERTY = {
-  markerColor: getPropertyName(STYLE_NAME.markerColor),
-  markerSymbol: getPropertyName(STYLE_NAME.markerSymbol),
-  stroke: getPropertyName(STYLE_NAME.stroke),
-  strokeWidth: getPropertyName(STYLE_NAME.strokeWidth),
-  fill: getPropertyName(STYLE_NAME.fill),
+  'marker-color': 'odk_marker_color',
+  'marker-symbol': 'odk_marker_symbol',
+  stroke: 'odk_stroke',
+  'stroke-width': 'odk_stroke_width',
+  fill: 'odk_fill',
 };
 
 const RESERVED_MAP_PROPERTIES = [
   'itextId',
   'geometry',
-  ...Object.values(STYLE_NAME),
+  ...Object.keys(STYLE_PROPERTY),
   '__version',
   '__trunkVersion',
   '__branchId',
 ];
 
 const HEX_COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
-// The last two digits of a hex color are its opacity, and this is 80%.
-const FILL_OPACITY = 'cc';
+// The last two digits of a hex color are its opacity, and this is 20%.
+const FILL_OPACITY = '33';
 const GRAPHEME_SEGMENTER = new Intl.Segmenter();
 // These characters break the marker image, and every styled point loses its style.
 const INVALID_SYMBOL = /^[\p{C}&<]/u;
@@ -47,6 +37,10 @@ const INVALID_SYMBOL = /^[\p{C}&<]/u;
 type Coordinates = [longitude: number, latitude: number];
 
 type ODKFeature = ReferenceGeometryItem | SelectItem | string;
+
+type StyleName = keyof typeof STYLE_PROPERTY;
+
+const isStyleName = (key: string): key is StyleName => Object.hasOwn(STYLE_PROPERTY, key);
 
 // Longitude is first for GeoJSON and latitude is second.
 export const toGeoJsonCoordinateArray = (
@@ -171,19 +165,19 @@ const parseMarkerSymbol = (value: string) => {
  * Returns the value in the type the map needs. An invalid style value returns undefined.
  */
 const parseReservedProperty = (key: string, value: string) => {
-  if (key === STYLE_NAME.stroke || key === STYLE_NAME.markerColor) {
+  if (key === 'stroke' || key === 'marker-color') {
     return parseColor(value);
   }
 
-  if (key === STYLE_NAME.markerSymbol) {
+  if (key === 'marker-symbol') {
     return parseMarkerSymbol(value);
   }
 
-  if (key === STYLE_NAME.fill) {
+  if (key === 'fill') {
     return parseColor(value, FILL_OPACITY);
   }
 
-  if (key === STYLE_NAME.strokeWidth) {
+  if (key === 'stroke-width') {
     return parseStrokeWidth(value);
   }
 
@@ -223,7 +217,7 @@ export const createFeatureCollectionAndProps = (odkFeatures: readonly ODKFeature
 
     normalizedFeature.properties.forEach(([key = '', value = '']) => {
       if (RESERVED_MAP_PROPERTIES.includes(key)) {
-        const propName = getPropertyName(key);
+        const propName = isStyleName(key) ? STYLE_PROPERTY[key] : PROPERTY_PREFIX + key;
         const parsedValue = parseReservedProperty(key, value.trim());
         if (parsedValue !== undefined) {
           reservedProps[propName] ??= parsedValue;

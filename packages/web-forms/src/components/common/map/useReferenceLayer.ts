@@ -39,7 +39,7 @@ export function useReferenceLayer(mapInstance: Map): UseReferenceLayer {
       setReferenceColors(feature);
       markerSprites.setCircleSprite(feature);
     });
-    markerSprites.showNewSprites();
+    markerSprites.update();
     referenceSource.clear(true);
     referenceSource.addFeatures(features);
   };
