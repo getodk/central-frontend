@@ -18,7 +18,7 @@ except according to the terms contained in the LICENSE file.
 </template>
 
 <script setup>
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import Multiselect from '../../multiselect.vue';
@@ -39,10 +39,10 @@ defineEmits(['update:modelValue']);
 
 const { reviewStates } = useReviewState();
 const { i18n: globalI18n } = inject('container');
-const options = reviewStates.map(reviewState => ({
+const options = computed(() => reviewStates.map(reviewState => ({
   value: odataLiteral(reviewState),
   text: globalI18n.t(`reviewState.${reviewState}`)
-}));
+})));
 
 const { t } = useI18n();
 const placeholder = (counts) => {
