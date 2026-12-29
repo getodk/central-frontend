@@ -11,21 +11,13 @@ except according to the terms contained in the LICENSE file.
 -->
 <template>
   <modal id="submission-delete" :state="state" :hideable="!awaitingResponse"
-    backdrop @hide="$emit('hide')" @shown="focusCheckbox">
+    backdrop @hide="$emit('hide')">
     <template #title>{{ $t('title') }}</template>
     <template #body>
       <div class="modal-introduction">
         <p>{{ $t('introduction[0]') }}</p>
         <p>{{ $t('introduction[1]') }}</p>
       </div>
-      <form v-if="checkbox">
-        <div class="checkbox">
-          <label>
-            <input ref="input" v-model="noConfirm" type="checkbox">
-            {{ $t('field.noConfirm') }}
-          </label>
-        </div>
-      </form>
       <div class="modal-actions">
         <button type="button" class="btn btn-link"
           :aria-disabled="awaitingResponse" @click="$emit('hide')">
@@ -41,8 +33,6 @@ except according to the terms contained in the LICENSE file.
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
-
 import Modal from '../modal.vue';
 import Spinner from '../spinner.vue';
 
@@ -51,23 +41,13 @@ defineOptions({
 });
 const props = defineProps({
   state: Boolean,
-  checkbox: Boolean,
   awaitingResponse: Boolean,
   submission: Object
 });
 const emit = defineEmits(['hide', 'delete']);
 
-const noConfirm = ref(false);
-watch(() => props.state, (state) => { if (!state) noConfirm.value = false; });
-
-const input = ref(null);
-const focusCheckbox = () => { if (props.checkbox) input.value.focus(); };
-
 const del = () => {
-  if (props.checkbox)
-    emit('delete', [props.submission, !noConfirm.value]);
-  else
-    emit('delete', [props.submission]);
+  emit('delete', props.submission);
 };
 </script>
 
@@ -79,11 +59,7 @@ const del = () => {
     "introduction": [
       "Are you sure you want to delete this Submission?",
       "This action will move the Submission to the Trash. After 30 days in the Trash, it will be permanently purged, but it can be restored before then."
-    ],
-    "field": {
-      // @transifexKey component.EntityDelete.field.noConfirm
-      "noConfirm": "Delete immediately without confirmation until I leave the page"
-    }
+    ]
   }
 }
 </i18n>

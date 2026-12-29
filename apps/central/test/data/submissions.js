@@ -215,3 +215,9 @@ export const submissionGeojson = (filterExpression = T) => ({
     .filter(submission => submission._geojson != null)
     .map(submission => submission._geojson)
 });
+
+extendedSubmissions.delete = (index) => {
+  const entity = extendedSubmissions.get(index);
+  if (entity == null) throw new Error('submission not found');
+  extendedSubmissions.update(index, { deletedAt: (new Date()).toISOString() });
+};

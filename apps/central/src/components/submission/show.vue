@@ -216,7 +216,7 @@ export default {
       const url = apiPaths.submissionXml(this.projectId, this.xmlFormId, this.instanceId);
       this.submissionXml.request({ url }).catch(noop);
     },
-    requestDelete([{ __id: instanceId }]) {
+    requestDelete({ __id: instanceId }) {
       this.request({
         method: 'DELETE',
         url: apiPaths.submission(this.projectId, this.xmlFormId, instanceId),
