@@ -52,7 +52,7 @@ describe('WebFormRenderer', () => {
     actionType?: 'edit' | 'new' | 'preview' | 'public-link';
     instanceId?: string;
     submissionAttachments?: string[];
-  };
+  }
 
   const mountComponent = async (xform: string, props?: MountProps) => {
     const component = mount(WebFormRenderer, {
@@ -63,13 +63,11 @@ describe('WebFormRenderer', () => {
       },
       props: {
         xform,
-        ...{
-          form: DEFAULT_FORM,
-          actionType: 'new',
-          instanceId: null,
-          submissionAttachments: [],
-          st: null
-        },
+        form: DEFAULT_FORM,
+        actionType: 'new',
+        instanceId: null,
+        submissionAttachments: [],
+        st: null,
         ...props
       }
     });
