@@ -101,6 +101,7 @@ export default defineConfig(({ mode }) => ({
       '@getodk/xforms-engine': resolve(__dirname, './packages/xforms-engine/src'),
       '@getodk/xpath': resolve(__dirname, './packages/xpath/src'),
       'primevue/menuitem': 'primevue/menu',
+      ...(mode === 'test' ? { '/apps/forms': resolve(__dirname, 'apps/forms') } : {}),
     }
   },
   define: {

@@ -2,11 +2,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRouter, createWebHistory } from 'vue-router';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createApp } from 'vue';
-import PrimeVue from 'primevue/config';
 import { webFormsPlugin } from '@getodk/web-forms';
 import { getClient } from '@sentry/vue';
 import WebFormRenderer from '../../src/components/web-form-renderer.vue';
 import initSentry from '../../src/utils/sentry';
+import { MAP_PROVIDER } from '../../src/utils/injection-keys';
 
 type FetchCall = [input: RequestInfo | URL, init?: RequestInit];
 
@@ -83,7 +83,10 @@ describe('Sentry headers', () => {
 
   it('should omit Sentry headers on real form attachment fetches', async () => {
     mount(WebFormRenderer, {
-      global: { plugins: [router, PrimeVue, webFormsPlugin] },
+      global: {
+        plugins: [router, webFormsPlugin],
+        provide: { [MAP_PROVIDER]: {} }
+      },
       props: {
         xform: formWithAttachmentXml,
         form: {
