@@ -24,8 +24,13 @@ describe('Reference geometry', () => {
   const OTHER_SHAPE =
     '2.004 32.0 0.0 0.0;2.004 32.002 0.0 0.0;2.006 32.002 0.0 0.0;2.004 32.0 0.0 0.0';
 
-  const datasetItem = (name: string, kind: string, geometry: string): XFormsElement => {
-    return t('item', t('name', name), t('kind', kind), t('geometry', geometry));
+  const datasetItem = (
+    name: string,
+    kind: string,
+    geometry: string,
+    ...styles: XFormsElement[]
+  ): XFormsElement => {
+    return t('item', t('name', name), t('kind', kind), t('geometry', geometry), ...styles);
   };
 
   const itemset = (nodeset: string, valueRef: string): XFormsElement => {
@@ -44,6 +49,10 @@ describe('Reference geometry', () => {
     return currentState.referenceGeometry;
   };
 
+  const geometriesOf = (scenario: Scenario, reference: string) => {
+    return referenceGeometryOf(scenario, reference)?.map((item) => item.geometry) ?? null;
+  };
+
   const DATASET_FORM = html(
     head(
       title('Reference geometry'),
@@ -54,7 +63,7 @@ describe('Reference geometry', () => {
         instance(
           'plots',
           datasetItem('well', 'point', POINT),
-          datasetItem('path', 'line', TRACE),
+          datasetItem('path', 'line', TRACE, t('stroke', '#ff0000'), t('stroke-width', '8')),
           datasetItem('field', 'area', SHAPE),
           datasetItem('unmapped', 'area', '')
         ),
@@ -79,12 +88,13 @@ describe('Reference geometry', () => {
         mainInstance(
           t(
             "data id='reference-geometry'",
-            t('plots jr:template=""', t('geometry')),
-            t('plots', t('geometry')),
+            t('plots jr:template=""', t('geometry'), t('fill')),
+            t('plots', t('geometry'), t('fill')),
             t('outside')
           )
         ),
         bind('/data/plots/geometry').type('geoshape'),
+        bind('/data/plots/fill').type('string'),
         bind('/data/outside').type('geoshape')
       )
     ),
@@ -93,17 +103,28 @@ describe('Reference geometry', () => {
         '/data/plots',
         repeat(
           '/data/plots',
-          input('/data/plots/geometry', itemset("/data/plots[./geometry != '']", 'geometry'))
+          input('/data/plots/geometry', itemset("/data/plots[./geometry != '']", 'geometry')),
+          input('/data/plots/fill')
         )
       ),
       input('/data/outside', itemset("/data/plots[./geometry != '']", 'geometry'))
     )
   );
 
-  it('lists the geometry of every dataset row that has one', async () => {
+  it('lists the geometry and style properties of every dataset row that has a geometry', async () => {
     const scenario = await Scenario.init('Reference geometry', DATASET_FORM);
 
-    expect(referenceGeometryOf(scenario, '/data/all')).toEqual([POINT, TRACE, SHAPE]);
+    expect(referenceGeometryOf(scenario, '/data/all')).toEqual([
+      { geometry: POINT, properties: [] },
+      {
+        geometry: TRACE,
+        properties: [
+          ['stroke', '#ff0000'],
+          ['stroke-width', '8'],
+        ],
+      },
+      { geometry: SHAPE, properties: [] },
+    ]);
   });
 
   it('is null for a question without an itemset', async () => {
@@ -114,31 +135,44 @@ describe('Reference geometry', () => {
 
   it('follows the choice filter as the answer it depends on changes', async () => {
     const scenario = await Scenario.init('Reference geometry', DATASET_FORM);
-    expect(referenceGeometryOf(scenario, '/data/filtered')).toEqual([]);
+    expect(geometriesOf(scenario, '/data/filtered')).toEqual([]);
 
     scenario.answer('/data/kind', 'line');
-    expect(referenceGeometryOf(scenario, '/data/filtered')).toEqual([TRACE]);
+    expect(geometriesOf(scenario, '/data/filtered')).toEqual([TRACE]);
 
     scenario.answer('/data/kind', 'area');
-    expect(referenceGeometryOf(scenario, '/data/filtered')).toEqual([SHAPE]);
+    expect(geometriesOf(scenario, '/data/filtered')).toEqual([SHAPE]);
   });
 
   it('follows the repeat as instances are answered, edited, added and removed', async () => {
     const scenario = await Scenario.init('Reference geometry from a repeat', REPEAT_FORM);
-    expect(referenceGeometryOf(scenario, '/data/outside')).toEqual([]);
+    expect(geometriesOf(scenario, '/data/outside')).toEqual([]);
 
     scenario.answer('/data/plots[1]/geometry', OTHER_SHAPE);
-    expect(referenceGeometryOf(scenario, '/data/outside')).toEqual([OTHER_SHAPE]);
+    expect(geometriesOf(scenario, '/data/outside')).toEqual([OTHER_SHAPE]);
 
     scenario.answer('/data/plots[1]/geometry', SHAPE);
-    expect(referenceGeometryOf(scenario, '/data/outside')).toEqual([SHAPE]);
+    expect(geometriesOf(scenario, '/data/outside')).toEqual([SHAPE]);
 
     scenario.createNewRepeat('/data/plots');
     scenario.answer('/data/plots[2]/geometry', OTHER_SHAPE);
-    expect(referenceGeometryOf(scenario, '/data/outside')).toEqual([SHAPE, OTHER_SHAPE]);
-    expect(referenceGeometryOf(scenario, '/data/plots[2]/geometry')).toEqual([SHAPE, OTHER_SHAPE]);
+    expect(geometriesOf(scenario, '/data/outside')).toEqual([SHAPE, OTHER_SHAPE]);
+    expect(geometriesOf(scenario, '/data/plots[2]/geometry')).toEqual([SHAPE, OTHER_SHAPE]);
 
     scenario.removeRepeat('/data/plots[1]');
-    expect(referenceGeometryOf(scenario, '/data/outside')).toEqual([OTHER_SHAPE]);
+    expect(geometriesOf(scenario, '/data/outside')).toEqual([OTHER_SHAPE]);
+  });
+
+  it('updates when a style property in a repeat changes and the geometry stays the same', async () => {
+    const scenario = await Scenario.init('Reference geometry from a repeat', REPEAT_FORM);
+    scenario.answer('/data/plots[1]/geometry', SHAPE);
+    expect(referenceGeometryOf(scenario, '/data/outside')).toEqual([
+      { geometry: SHAPE, properties: [] },
+    ]);
+
+    scenario.answer('/data/plots[1]/fill', '#00ff00');
+    expect(referenceGeometryOf(scenario, '/data/outside')).toEqual([
+      { geometry: SHAPE, properties: [['fill', '#00ff00']] },
+    ]);
   });
 });

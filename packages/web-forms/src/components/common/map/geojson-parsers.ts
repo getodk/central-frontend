@@ -4,25 +4,43 @@
  *
  * This file is for GeoJSON logic, which should not use OpenLayers types directly.
  */
-import type { SelectItem } from '@getodk/xforms-engine';
+import type { ReferenceGeometryItem, SelectItem } from '@getodk/xforms-engine';
 import type { Feature, FeatureCollection, Geometry, LineString, Point, Polygon } from 'geojson';
 
 const PROPERTY_PREFIX = 'odk_'; // Avoids conflicts with OpenLayers (for example, geometry).
 
+// WebGL style rules cannot read a property with a hyphen in its name.
+export const STYLE_PROPERTY = {
+  'marker-color': 'odk_marker_color',
+  'marker-symbol': 'odk_marker_symbol',
+  stroke: 'odk_stroke',
+  'stroke-width': 'odk_stroke_width',
+  fill: 'odk_fill',
+};
+
 const RESERVED_MAP_PROPERTIES = [
   'itextId',
   'geometry',
-  'marker-color',
-  'marker-symbol',
-  'stroke',
-  'stroke-width',
-  'fill',
+  ...Object.keys(STYLE_PROPERTY),
   '__version',
   '__trunkVersion',
   '__branchId',
 ];
 
+const HEX_COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+// The last two digits of a hex color are its opacity, and this is 20%.
+const FILL_OPACITY = '33';
+const GRAPHEME_SEGMENTER = new Intl.Segmenter();
+// These characters break the marker image, and every styled point loses its style.
+const INVALID_SYMBOL = /^[\p{C}&<]/u;
+
 type Coordinates = [longitude: number, latitude: number];
+
+type ODKFeature = ReferenceGeometryItem | SelectItem | string;
+
+type StyleName = keyof typeof STYLE_PROPERTY;
+
+const isStyleName = (key: string): key is StyleName => Object.hasOwn(STYLE_PROPERTY, key);
 
 // Longitude is first for GeoJSON and latitude is second.
 export const toGeoJsonCoordinateArray = (
@@ -108,24 +126,83 @@ export const parseGeoJSONGeometry = (coords: string): Geometry | undefined => {
   }
 };
 
-const normalizeODKFeature = (odkFeature: SelectItem | string) => {
-  if (typeof odkFeature === 'string') {
+const parseColor = (value: string, opacity = '') => {
+  const hex = HEX_COLOR.exec(value)?.[1];
+  if (!hex) {
+    return;
+  }
+
+  const digits = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex;
+  return `#${digits.toLowerCase()}${opacity}`;
+};
+
+const parseStrokeWidth = (value: string) => {
+  const width = Number(value);
+  if (value === '' || !Number.isFinite(width) || width < 0) {
+    return;
+  }
+  return width;
+};
+
+/**
+ * Returns the first character or emoji.
+ */
+const parseMarkerSymbol = (value: string) => {
+  // A null in a GeoJSON file arrives as the text "null".
+  if (value === 'null') {
+    return;
+  }
+
+  const [first] = GRAPHEME_SEGMENTER.segment(value);
+  if (!first || INVALID_SYMBOL.test(first.segment)) {
+    return;
+  }
+
+  return first.segment.toUpperCase();
+};
+
+/**
+ * Returns the value in the type the map needs. An invalid style value returns undefined.
+ */
+const parseReservedProperty = (key: string, value: string) => {
+  if (key === 'stroke' || key === 'marker-color') {
+    return parseColor(value);
+  }
+
+  if (key === 'marker-symbol') {
+    return parseMarkerSymbol(value);
+  }
+
+  if (key === 'fill') {
+    return parseColor(value, FILL_OPACITY);
+  }
+
+  if (key === 'stroke-width') {
+    return parseStrokeWidth(value);
+  }
+
+  return value;
+};
+
+const normalizeODKFeature = (odkFeature: ODKFeature) => {
+  const feature =
+    typeof odkFeature === 'string' ? { geometry: odkFeature, properties: [] } : odkFeature;
+
+  if ('geometry' in feature) {
     return {
-      label: odkFeature,
-      value: odkFeature,
-      properties: [['geometry', odkFeature]],
+      label: feature.geometry,
+      value: feature.geometry,
+      properties: [['geometry', feature.geometry], ...feature.properties],
     };
   }
 
   return {
-    ...odkFeature,
-    label: odkFeature.label?.asString,
+    ...feature,
+    label: feature.label?.asString,
   };
 };
 
-export const createFeatureCollectionAndProps = (
-  odkFeatures: ReadonlyArray<SelectItem | string> | undefined
-) => {
+export const createFeatureCollectionAndProps = (odkFeatures: readonly ODKFeature[] | undefined) => {
   const orderedExtraPropsMap = new Map<string, Array<[key: string, value: string]>>();
   const features: Feature[] = [];
 
@@ -133,14 +210,18 @@ export const createFeatureCollectionAndProps = (
     const normalizedFeature = normalizeODKFeature(odkFeature);
 
     const orderedProps: Array<[string, string]> = [];
-    const reservedProps: Record<string, string> = {
+    const reservedProps: Record<string, number | string> = {
       [PROPERTY_PREFIX + 'label']: normalizedFeature.label,
       [PROPERTY_PREFIX + 'value']: normalizedFeature.value,
     };
 
     normalizedFeature.properties.forEach(([key = '', value = '']) => {
       if (RESERVED_MAP_PROPERTIES.includes(key)) {
-        reservedProps[PROPERTY_PREFIX + key] ??= value.trim();
+        const propName = isStyleName(key) ? STYLE_PROPERTY[key] : PROPERTY_PREFIX + key;
+        const parsedValue = parseReservedProperty(key, value.trim());
+        if (parsedValue !== undefined) {
+          reservedProps[propName] ??= parsedValue;
+        }
       } else {
         orderedProps.push([key, value.trim()]);
       }
@@ -151,7 +232,7 @@ export const createFeatureCollectionAndProps = (
     }
 
     const geometry = reservedProps[PROPERTY_PREFIX + 'geometry'];
-    if (!geometry?.length) {
+    if (typeof geometry !== 'string' || !geometry.length) {
       // eslint-disable-next-line no-console -- Skip silently to match Collect behaviour.
       console.warn(`Missing or empty geometry for option: ${normalizedFeature.value}`);
       return;

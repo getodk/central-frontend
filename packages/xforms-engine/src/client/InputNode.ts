@@ -13,16 +13,27 @@ export type InputValue<V extends ValueType> = RuntimeValue<V>;
 
 export type InputNodeInputValue<V extends ValueType> = RuntimeInputValue<V>;
 
+export type MapStyleName = 'fill' | 'marker-color' | 'marker-symbol' | 'stroke-width' | 'stroke';
+
+export type MapStyleProperty = readonly [name: MapStyleName, value: string];
+
+export interface ReferenceGeometryItem {
+  // The geometry in ODK geo format.
+  readonly geometry: string;
+  // The map style properties that are set, as written in the form or dataset.
+  readonly properties: readonly MapStyleProperty[];
+}
+
 export interface InputNodeState<V extends ValueType>
   extends BaseValueNodeState<InputValue<V>>, BaseControlNodeState {
   get children(): null;
   get valueOptions(): null;
 
   /**
-   * Geometries to show on the map as reference, each in ODK geo format.
+   * Items to show on the map as reference.
    * Null when the question has no reference geometry.
    */
-  get referenceGeometry(): readonly string[] | null;
+  get referenceGeometry(): readonly ReferenceGeometryItem[] | null;
 
   /**
    * Reflects the current value of a {@link InputNode}. This value may be

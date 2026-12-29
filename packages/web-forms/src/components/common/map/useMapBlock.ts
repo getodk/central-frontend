@@ -17,9 +17,11 @@ import {
 } from '@getodk/web-forms/components/common/map/map-helpers.ts';
 import {
   getDrawStyles,
+  getMultiFeatureStyles,
   getSavedStyles,
-  getSelectedStyles,
-  getUnselectedStyles,
+  getScaleStrokeColor,
+  SAVED_STROKE_PROPERTY,
+  SELECTED_STROKE_PROPERTY,
 } from '@getodk/web-forms/components/common/map/map-styles.ts';
 import {
   FEATURE_ID_PROPERTY,
@@ -148,12 +150,13 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
   });
   const multiFeatureLayer = new WebGLVectorLayer({
     source: featuresSource,
-    style: [
-      ...getUnselectedStyles(FEATURE_ID_PROPERTY, SELECTED_ID_PROPERTY, SAVED_ID_PROPERTY),
-      ...getSelectedStyles(FEATURE_ID_PROPERTY, SELECTED_ID_PROPERTY, SAVED_ID_PROPERTY),
-      ...getSavedStyles(FEATURE_ID_PROPERTY, SAVED_ID_PROPERTY),
-    ],
-    variables: { [SAVED_ID_PROPERTY]: '', [SELECTED_ID_PROPERTY]: '' },
+    style: getMultiFeatureStyles(FEATURE_ID_PROPERTY, SELECTED_ID_PROPERTY, SAVED_ID_PROPERTY),
+    variables: {
+      [SAVED_ID_PROPERTY]: '',
+      [SELECTED_ID_PROPERTY]: '',
+      [SAVED_STROKE_PROPERTY]: getScaleStrokeColor(),
+      [SELECTED_STROKE_PROPERTY]: getScaleStrokeColor(),
+    },
   });
 
   const initMap = (
