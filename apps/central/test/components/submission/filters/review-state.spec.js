@@ -1,6 +1,8 @@
 import Multiselect from '../../../../src/components/multiselect.vue';
 import SubmissionFiltersReviewState from '../../../../src/components/submission/filters/review-state.vue';
 
+import { loadLocale } from '../../../../src/util/i18n';
+
 import { mergeMountOptions, mount } from '../../../util/lifecycle';
 
 const mountComponent = (options = undefined) =>
@@ -18,6 +20,19 @@ describe('SubmissionFiltersReviewState', () => {
       { value: "'edited'", text: 'Edited' },
       { value: "'approved'", text: 'Approved' },
       { value: "'rejected'", text: 'Rejected' }
+    ]);
+  });
+
+  it('updates the options after a locale change', async () => {
+    const component = mountComponent();
+    await loadLocale(component.vm.$container, 'es');
+    const { options } = component.getComponent(Multiselect).props();
+    options.map(({ text }) => text).should.eql([
+      'Recibido',
+      'Tiene problemas',
+      'Editado',
+      'Aprobado',
+      'Rechazado'
     ]);
   });
 
