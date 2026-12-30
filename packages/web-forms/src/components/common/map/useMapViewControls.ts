@@ -1,4 +1,7 @@
-import { toGeoJsonCoordinateArray } from '@getodk/web-forms/components/common/map/geojson-parsers.ts';
+import {
+  isNullLocation,
+  toGeoJsonCoordinateArray,
+} from '@getodk/web-forms/components/common/map/geojson-parsers.ts';
 import { createCurrentLocationStyle } from '@getodk/web-forms/components/common/map/map-styles.ts';
 import type { PlaceSearchResult } from '@getodk/web-forms/components/common/map/usePlaceSearch.ts';
 import type { TimerID } from '@getodk/common/types/timers.ts';
@@ -55,6 +58,7 @@ const GEOLOCATION_CACHE_MS = 1000; // Reduces map accuracy and location indicato
 const ANIMATION_TIME_MS = 1000;
 const DEBOUNCE_DELAY_MS = 500;
 const SMALL_DEVICE_WIDTH = 576;
+const FIT_PADDING = [70, 70, 70, 70];
 
 export function useMapViewControls(mapInstance: Map): UseMapViewControls {
   const watchLocation = shallowRef<LocationWatchID | undefined>();
@@ -85,28 +89,41 @@ export function useMapViewControls(mapInstance: Map): UseMapViewControls {
   const fitToExtent = (extent: Extent): void => {
     const view = mapInstance.getView();
     const center = getCenter(extent);
+    view.cancelAnimations();
+    if (isAtWorldZoom(view)) {
+      jumpToExtent(view, extent);
+      return;
+    }
+
     const distance = evaluateDistance(view, center);
-    const padding = [70, 70, 70, 70];
     if (distance === DISTANCE_CATEGORY.LONG) {
       view.animate(
         { zoom: INTERMEDIATE_ZOOM, duration: ANIMATION_TIME_MS, easing: easeOut },
         { center: center, duration: ANIMATION_TIME_MS, easing: easeOut },
-        () => {
-          view.fit(extent, {
-            padding,
-            duration: 0,
-            maxZoom: MAX_ZOOM,
-          });
+        (isCompleted: boolean) => {
+          if (isCompleted) {
+            jumpToExtent(view, extent);
+          }
         }
       );
       return;
     }
 
     view.fit(extent, {
-      padding,
+      padding: FIT_PADDING,
       duration: getZoomDuration(distance),
       maxZoom: MAX_ZOOM,
     });
+  };
+
+  const jumpToExtent = (view: View, extent: Extent): void => {
+    view.fit(extent, { padding: FIT_PADDING, duration: 0, maxZoom: MAX_ZOOM });
+  };
+
+  const isAtWorldZoom = (view: View) => {
+    const zoom = view.getZoom();
+    const worldZoom = view.getConstrainedZoom(MIN_ZOOM);
+    return zoom !== undefined && worldZoom !== undefined && zoom <= worldZoom;
   };
 
   const onGeolocationSuccess = (position: GeolocationPosition, onSuccess: () => void) => {
@@ -203,7 +220,11 @@ export function useMapViewControls(mapInstance: Map): UseMapViewControls {
     const sinRotation = Math.sin(rotation);
 
     const [featureCenterLong, featureCenterLat] = getCenter(extent);
-    if (!featureCenterLong || !featureCenterLat) {
+    if (
+      featureCenterLong == null ||
+      featureCenterLat == null ||
+      isNullLocation(featureCenterLat, featureCenterLong)
+    ) {
       return;
     }
     const targetCoordinates = [
@@ -248,6 +269,12 @@ export function useMapViewControls(mapInstance: Map): UseMapViewControls {
 
   const transitionToLocation = (targetCoords: Coordinate, targetZoom: number) => {
     const view = mapInstance.getView();
+    view.cancelAnimations();
+    if (isAtWorldZoom(view)) {
+      view.animate({ center: targetCoords, zoom: targetZoom, duration: 0 });
+      return;
+    }
+
     const distance = evaluateDistance(view, targetCoords);
     const zoomDuration = getZoomDuration(distance);
 
