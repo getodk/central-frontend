@@ -649,6 +649,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
     setupMapInteractions,
 
     isMapEmpty: () => featuresSource.isEmpty(),
+    updateMapSize: () => mapInstance?.updateSize(),
     fitToAllFeatures: () => mapViewControls?.fitToAllFeatures(featuresSource),
     getActiveBaseLayerId: () => baseLayer?.activeLayerId.value ?? DEFAULT_BASE_LAYER_ID,
     selectBaseLayer: (layerId: BaseLayerId) => baseLayer?.selectBaseLayer(layerId),
