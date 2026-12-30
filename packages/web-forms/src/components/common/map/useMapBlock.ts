@@ -362,6 +362,13 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
   const updateFeatureCollection = (features: FeatureCollection, savedFeature?: GeoJsonFeature) => {
     loadFeatureCollection(features);
     mapFeatures?.findAndSaveFeature(featuresSource, savedFeature, true);
+    fitIfNothingSaved();
+  };
+
+  const fitIfNothingSaved = () => {
+    if (currentMode.capabilities.canLoadMultiFeatures && !mapFeatures?.getSavedFeature()) {
+      mapViewControls?.fitToAllFeatures(featuresSource);
+    }
   };
 
   const updateVertexCoords = (newCoords: Coordinate) => {
@@ -436,6 +443,7 @@ export function useMapBlock(config: MapBlockConfig, events: MapBlockEvents) {
 
     currentState.value = STATES.LOADING;
     mapFeatures?.loadAndSaveSingleFeature(featuresSource, feature);
+    mapViewControls?.fitToAllFeatures(featuresSource);
     events.onFeaturePlacement?.();
     currentState.value = STATES.READY;
   };

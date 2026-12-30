@@ -115,7 +115,6 @@ export function useMapFeatures(
     source.clear(true);
     source.addFeature(feature);
     saveFeature(feature);
-    viewControls.fitToAllFeatures(source);
   };
 
   const loadFeatureCollection = (source: VectorSource, geoJSON: FeatureCollection): void => {
@@ -134,7 +133,6 @@ export function useMapFeatures(
     markerSprites.update();
 
     source.addFeatures(features);
-    viewControls.fitToAllFeatures(source);
   };
 
   const selectFeature = (feature: Feature | undefined, vertexIndex?: number) => {
