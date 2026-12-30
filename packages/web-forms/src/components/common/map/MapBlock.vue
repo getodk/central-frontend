@@ -160,6 +160,10 @@ watch(isFullScreen, async (newValue) => {
 	if (!newValue) {
 		await nextTick();
 		isAdvancedPanelOpen.value = false;
+		if (mapHandler.canViewProperties()) {
+			mapHandler.unselectFeature();
+		}
+		mapHandler.updateMapSize();
 		mapHandler.fitToAllFeatures();
 		mapHandler.stopWatchingCurrentLocation();
 	}
