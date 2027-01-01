@@ -88,17 +88,17 @@ describe('RangeControl', () => {
   describe('picker', () => {
     it('shows a dash when empty, and the first step saves the start value', async () => {
       const { component, question } = await mountQuestion(7);
-      const value = component.find('.range-picker-value');
+      const value = component.find('.spinner-column-value');
 
       expect(value.text()).toBe('–');
-      expect(component.find('.range-picker-step-up').attributes('disabled')).toBeUndefined();
-      expect(component.find('.range-picker-step-down').attributes('disabled')).toBeUndefined();
+      expect(component.find('.spinner-column-step-up').attributes('disabled')).toBeUndefined();
+      expect(component.find('.spinner-column-step-down').attributes('disabled')).toBeUndefined();
 
       await component.find('.range-picker').trigger('keydown', { key: 'ArrowUp' });
 
       expect(value.text()).toBe('1');
       expect(String(question.currentState.value)).toBe('1');
-      expect(component.find('.range-picker-step-down').attributes('disabled')).toBeDefined();
+      expect(component.find('.spinner-column-step-down').attributes('disabled')).toBeDefined();
     });
 
     it('starts at start and counts down with the down arrow on a reversed range', async () => {
@@ -107,7 +107,7 @@ describe('RangeControl', () => {
 
       await picker.trigger('keydown', { key: 'ArrowDown' });
       expect(String(question.currentState.value)).toBe('10');
-      expect(component.find('.range-picker-step-up').attributes('disabled')).toBeDefined();
+      expect(component.find('.spinner-column-step-up').attributes('disabled')).toBeDefined();
 
       await picker.trigger('keydown', { key: 'ArrowDown' });
       expect(String(question.currentState.value)).toBe('8');
